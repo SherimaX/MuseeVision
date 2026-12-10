@@ -2265,9 +2265,9 @@ namespace SeaGen
 			const double DxDz = (WallX(Y, Z + E) - WallX(Y, Z - E)) / (2.0 * E);
 			const double Up = FVector(1.0, -DxDy, -DxDz).GetSafeNormal().Z;
 			const double Crack = Ramp(0.8, 0.98, Ridged(FVector(Y * 0.11, Z * 0.012, 0.0), 1.0, 2, 58.0));
-			const double Life = 0.55 + 0.25 * Fbm(FVector(Y, Z, 3.0), 0.3, 2, 65.0);
+			const double Lichen = 0.55 + 0.25 * Fbm(FVector(Y, Z, 3.0), 0.3, 2, 65.0);
 			const double Shelf = Ramp(0.35, 0.75, Up);
-			return Mix(0.8 * Shelf, 0.4 * Ramp(0.2, 0.5, Up), 0.35 + 0.4 * Crack, Life * (1.0 - 0.6 * Shelf) * (1.0 - 0.5 * Crack));
+			return Mix(0.8 * Shelf, 0.4 * Ramp(0.2, 0.5, Up), 0.35 + 0.4 * Crack, Lichen * (1.0 - 0.6 * Shelf) * (1.0 - 0.5 * Crack));
 		}
 
 		/**

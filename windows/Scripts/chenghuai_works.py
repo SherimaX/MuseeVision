@@ -128,6 +128,21 @@ def masters():
     return {"silk": silk, "paper": paper}
 
 
+def readable_image(path):
+    """The image itself, or a PNG re-encoding (Import/images/, as import_wing.py makes) when Unreal's JPEG decoder rejects it."""
+    if os.path.basename(path) not in P.BAD_JPEGS:
+        return path
+    import subprocess
+    out_dir = os.path.join(P.IMPORT_DIR, "images")
+    os.makedirs(out_dir, exist_ok=True)
+    out = os.path.join(out_dir, os.path.splitext(os.path.basename(path))[0] + ".png")
+    if not os.path.exists(out):
+        script = ("Add-Type -AssemblyName System.Drawing; "
+                  f"$i = [System.Drawing.Image]::FromFile('{path}'); $i.Save('{out}', [System.Drawing.Imaging.ImageFormat]::Png); $i.Dispose()")
+        subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script], check=True)
+    return out
+
+
 def import_texture(path, name):
     dest = f"{TEXS}/{name}"
     pkg = os.path.join(P.PROJECT_DIR, "Content", dest[len("/Game/"):] + ".uasset")
@@ -166,7 +181,9 @@ def image_materials(work, M):
     """One material per image tile."""
     out = []
     for f in work["images"]:
-        t = import_texture(os.path.join(ART, f), "T_" + os.path.splitext(f)[0].replace("-", "_"))
+        # (Round 11: two of the handscroll's JPEGs are ones Unreal's decoder rejects (musee_paths.BAD_JPEGS): imported as
+        # they were, their textures had no readable source and failed the cook. import_wing's PNG copy instead.)
+        t = import_texture(readable_image(os.path.join(ART, f)), "T_" + os.path.splitext(f)[0].replace("-", "_"))
         if not t:
             warn(f"{f}: not imported")
             continue
@@ -479,7 +496,9 @@ ROCK = (5.3, -54.3)       # 石兄: 3 m inside the moon gate, on its axis (Garde
 WATER = -0.28
 
 
-LATE_GREEN = {"ORCHARD_FRUIT": 10, "CHINESE_PLUM": 10}
+# (Round 11: the approved inner-court rendering has the crabapples (西府海棠) in flower: they hold Qingming (term 4),
+# pink and white blossom over a few young leaves; the jujubes (plums) keep late summer's green.)
+LATE_GREEN = {"ORCHARD_FRUIT": 4, "CHINESE_PLUM": 10}
 # (Round 5: the references' trees are older and darker, their crowns uneven in tone: each species' leaves tinted down
 # and cooled a little, each twig's leaves a shade of their own (AMuseeTree.LeafTint, LeafVariation); a breath of
 # difference per tree from its seed so no two crowns match.)
@@ -695,7 +714,7 @@ def plants(eas):
             if a:
                 # (Round 5: green with fruit, as the court's trees, not today's yellow.)
                 N.set_prop(a, "follow_today", False)
-                N.set_prop(a, "solar_term", LATE_GREEN["ORCHARD_FRUIT"])
+                N.set_prop(a, "solar_term", 10)   # (round 11: the potted ones keep summer's fruit, as the reference's pomegranates)
                 a.tags = list(a.tags) + [unreal.Name(TAG)]
                 n += 1
     except Exception as ex:  # noqa: BLE001

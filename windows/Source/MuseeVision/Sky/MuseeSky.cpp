@@ -217,7 +217,11 @@ void AMuseeSky::UpdateMoonAndStars(const FDateTime& Utc)
 	// The stars show at night, and always inside the Sphere.
 	const MuseeEphemeris::FSun RealSun = MuseeEphemeris::Sun(Utc, Observer);
 	const bool bNight = FMath::RadiansToDegrees(RealSun.Altitude) < -6.0;
-	if (!bSphereMode)
+	// (2026-12-10: off. The colour followed the real sun's altitude for today's date and the hour, while the light comes
+	// from the idealised sun clock: in December, and every evening, the museum's noon-high sun was lit 3500-5200 K amber,
+	// and every room (the Salon, the Rotunda, Chenghuai) went yellow next to the 2026-09-26 build, which Andy preferred.
+	// The sun keeps the day's warm white, as then; bSunFollowsRealAltitude brings this back.)
+	if (!bSphereMode && bSunFollowsRealAltitude)
 	{
 		const double SunDegrees = FMath::RadiansToDegrees(RealSun.Altitude);
 		const FLinearColor Colour = SunColour(SunDegrees);
@@ -230,6 +234,13 @@ void AMuseeSky::UpdateMoonAndStars(const FDateTime& Utc)
 		const FLinearColor Inverse(Day.R / Colour.R, Day.G / Colour.G, Day.B / Colour.B, 1.f);
 		Atmosphere->SetSkyAndAerialPerspectiveLuminanceFactor(
 			FLinearColor(FMath::Lerp(1.f, Inverse.R, Keep), FMath::Lerp(1.f, Inverse.G, Keep), FMath::Lerp(1.f, Inverse.B, Keep), 1.f));
+	}
+	else if (!bSphereMode)
+	{
+		// Set back every time, not only left alone: OnConstruction runs this in the editor too, and the October code had
+		// saved its amber (and the sky's inverse tint) into the map at whatever hour the map was last saved.
+		Sun->SetLightColor(FLinearColor(FColor(0xFF, 0xF6, 0xEC)));
+		Atmosphere->SetSkyAndAerialPerspectiveLuminanceFactor(FLinearColor::White);
 	}
 	Stars->SetVisibility(bNight || bSphereMode);
 

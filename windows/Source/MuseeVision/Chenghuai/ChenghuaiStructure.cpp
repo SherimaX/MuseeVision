@@ -228,6 +228,14 @@ AChenghuaiStructure::AChenghuaiStructure()
 	// (the museum's histogram starts at EV100 0, which pinned a moonlit court's metering there: 3 stops under)
 	CourtExposure->Settings.bOverride_HistogramLogMin = true;
 	CourtExposure->Settings.HistogramLogMin = -8.f;
+	// (Round 11: under the museum's 6600 K white the courts were a yellow cast: the lime walls cream, the grey brick and
+	// the Taihu stone ochre, the leaves lime. A photographer in the sun balances near daylight: 5700 K here clears the
+	// lime to white and the stone to grey (the approved views), and a tenth off the saturation takes the game look off
+	// the greens and the reds. This wing's own volume only: the other rooms keep the museum's grade.)
+	CourtExposure->Settings.bOverride_WhiteTemp = true;
+	CourtExposure->Settings.WhiteTemp = 5700.f;
+	CourtExposure->Settings.bOverride_ColorSaturation = true;
+	CourtExposure->Settings.ColorSaturation = FVector4(0.9, 0.9, 0.9, 1.0);
 	// (Round 6: the references' tones: the same highlights, but mid-tones and shade a good deal darker (median 66-97 of
 	// 255 to our 120-137): deep shade under the eaves and in the galleries, not open-sky fill. A gamma under 1 on this
 	// wing's own volumes only (no global cvar), a breath more contrast; the sunlit lime and sky stay where they were.)

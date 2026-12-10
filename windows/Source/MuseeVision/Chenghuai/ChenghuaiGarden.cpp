@@ -192,9 +192,24 @@ namespace ChenghuaiGardenBuild
 		{
 			const FVector2D A(CH::Bridge[i][0], CH::Bridge[i][1]), B(CH::Bridge[i + 1][0], CH::Bridge[i + 1][1]);
 			const FVector2D D = (B - A).GetSafeNormal();
-			// Each run overlaps the next by half its width at the turns.
-			const FVector PA(A.X - D.X * 0.5, A.Y - D.Y * 0.5, Top - 0.5 * Thick), PB(B.X + D.X * 0.5, B.Y + D.Y * 0.5, Top - 0.5 * Thick);
-			Kit::Member(Out[CB::BlueStone], TEXT("Bridge slab"), PA, PB, FVector(-D.Y, D.X, 0.0), 1.0, Thick + 0.002 * (i % 2), 0.01);
+			// (Round 11: the runs used to overlap by half their width at the turns, and at these oblique turns the overlap
+			// left notched, saw-toothed corners (Andy: "like sharp corners"). Now each run is one slab cut on the turn's
+			// bisector (a mitre), so two runs meet along one straight joint, as the slabs of a Suzhou bridge meet over a pier;
+			// the two ends run 0.5 m on into the banks.)
+			auto Mitre = [&](int32 k, const FVector2D& Fallback) -> FVector2D   // half-width offset at plan point k
+			{
+				const FVector2D N(-Fallback.Y, Fallback.X);
+				if (k <= 0 || k >= 5) { return N * 0.5; }
+				const FVector2D P0(CH::Bridge[k - 1][0], CH::Bridge[k - 1][1]), P1(CH::Bridge[k][0], CH::Bridge[k][1]), P2(CH::Bridge[k + 1][0], CH::Bridge[k + 1][1]);
+				const FVector2D D0 = (P1 - P0).GetSafeNormal(), D1 = (P2 - P1).GetSafeNormal();
+				const FVector2D N0(-D0.Y, D0.X), N1(-D1.Y, D1.X);
+				const FVector2D M = (N0 + N1).GetSafeNormal();
+				return M * (0.5 / FMath::Max(0.3, FVector2D::DotProduct(M, N0)));
+			};
+			const FVector2D EA = i == 0 ? A - D * 0.5 : A, EB = i + 2 == 6 ? B + D * 0.5 : B;
+			const FVector2D OA = Mitre(i, D), OB = Mitre(i + 1, D);
+			const double Lift = 0.002 * (i % 2);   // each slab a breath off its neighbour, as laid stone is
+			Kit::Slab(Out[CB::BlueStone], TEXT("Bridge slab"), {EA - OA, EB - OB, EB + OB, EA + OA}, Top - Thick, Top + Lift);
 			// Piers every 1.6 m.
 			const double Len = FVector2D::Distance(A, B);
 			const int32 NP = FMath::Max(1, FMath::RoundToInt32(Len / 1.6));

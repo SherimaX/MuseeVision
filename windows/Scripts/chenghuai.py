@@ -268,8 +268,11 @@ def specs():
                       Specular=0.55, RainStreaks=0.35, SplashZone=0.25, MossCover=0.42, MossUp=1.0, MossFoot=0.8, DustUp=0.0)
     # (Tuned live 2026-10-25: rock_boulder_dry read flat and washed at 0.6 / 1.1 / 1.0; more of its colour, contrast and
     # relief bring out the water-worn pits. The standing rock below likewise.)
-    out["Rockery"] = MAT.spec("M_Ch_StoneRelief", rock, {"BaseColor": lin(0x6D6C68)},
-                              photo=("CH_TAIHU", dict(colour_amount=0.75, contrast=1.35, normal=1.4, rough_influence=0.5, relief_cm=3.0)))
+    # (Round 11: the photographed set's own ochre (colour 0.75) made the rockery a yellow-brown sandstone; Taihu stone is a
+    # grey limestone, blue-grey where it is clean, darker in its hollows (the approved views 18, 19). Its colour down to a
+    # trace, the base a cool grey; the relief, pits and moss as they were.)
+    out["Rockery"] = MAT.spec("M_Ch_StoneRelief", rock, {"BaseColor": lin(0x7A7D7E)},
+                              photo=("CH_TAIHU", dict(colour_amount=0.12, contrast=1.35, normal=1.4, rough_influence=0.5, relief_cm=3.0)))
     out["PondBed"] = MAT.spec("M_Stone", MAT.merged(NJ, UB, StrataAmount=0.0, PoreAmount=0.0, BlockTone=0.0, MacroVariation=0.1, Roughness=0.45,
                                                    ClearCoat=0.0, Specular=0.5),
                               {"BaseColor": lin(0x2A2A22)}, photo=("G5", dict(contrast=0.8, normal=0.7, rough_influence=0.4)))
@@ -284,12 +287,21 @@ def specs():
     # (Round 6: the references' red is a deep oxblood (hue about 10-15 degrees), ours read orange (about 36) and cloudy at
     # a distance: bluer and deeper (0x3F1F1B -> 0x441A1C), the 1.5 m drift and its wear nearly gone (it showed as
     # blotches), the crazing's colour quieter.)
-    out["RedLacquer"] = paint(0x441A1C, 0.6, 0.35, 0.18, wear=0.04, variation=0.015, tone=0.06,
-                              craze=dict(colour_amount=0.18, contrast=0.9, normal=0.6, scale=0.18))
+    # (Round 11, Andy: "the wood pillars pattern looks fake because they are repetitive, and the reflection is too dull".
+    # The crazing photo's colour (a 0.18 m repeat) and the drift read as the same blotches stacked up every column; real
+    # 油饰 on a column is one even, deep colour under a coat of oil whose sheen carries the sky and the court. The
+    # crazing's colour nearly gone (0.18 -> 0.03, its relief a breath), the tung oil a real coat (0.35 at 0.18 -> 0.6 at
+    # 0.09), the paint under it smoother (0.6 -> 0.5); tried live against round 10.)
+    # (Round 11b: the packaged build still showed square blotches in the columns' sheen close up: the crazing photo's
+    # cells were still driving the oil's roughness (rough_influence 0.6, the default) and its normal. On a 0.09 coat every
+    # cell reflects the sky differently, so the pattern came back in the reflection: roughness no longer follows the photo,
+    # its relief barely there.)
+    out["RedLacquer"] = paint(0x441A1C, 0.5, 0.6, 0.09, wear=0.04, variation=0.008, tone=0.06,
+                              craze=dict(colour_amount=0.02, contrast=0.4, normal=0.06, rough_influence=0.0, scale=0.18))
     # (Round 6: the painted halls' rafters and the brackets (雀替) are this green too: the references' deep blue-green,
     # not a mint that read flat in the sun (0x284A3D -> 0x19292B), matt as distemper, no oil.)
     out["GreenLacquer"] = paint(0x19292B, 0.62, 0.0, 0.25, wear=0.05, variation=0.02)
-    out["BlackLacquer"] = paint(0x161310, 0.42, 0.6, 0.1)
+    out["BlackLacquer"] = paint(0x161310, 0.42, 0.6, 0.1, craze=dict(colour_amount=0.05, normal=0.1, rough_influence=0.0))   # (round 11b: as the red, an even sheen)
     # 楠木, waxed, never painted: golden brown, a fine straight grain (CH_NANMU along each member), the silk of its
     # interlocked grain in the wax's anisotropic sheen (Chatoyance), F0 0.036.
     out["Nanmu"] = MAT.spec("M_Ch_Wood", MAT.merged(MAT.OAK_BOARDS, Roughness=0.36, BoardWidth=0.18, BoardTone=0.05, BoardHue=0.015, BoardJoint=0.1,
@@ -309,7 +321,7 @@ def specs():
     # beam). The milky wash over it in rounds 2-3 was the sky's sheen in the crazing's normal and a 0.5 specular, not the
     # paint: matt distemper now (specular 0.2, no coat, the crazing's relief a breath), under a cool soot tint.)
     out["PaintedBeam"] = image("ch_suhua", 0.75, 0.0, spec=0.2, craze=0.12, tint=(0.5, 0.56, 0.64), craze_contrast=1.0, craze_normal=0.05, gold=True)
-    out["Engraved"] = image("ch_shutiao", 0.6, 0.0, spec=0.5)
+    # (Round 11: "Engraved" is M_Ch_Engraved now, with the cut strokes' normal map: make_engraved.)
     out["Plaques"] = image("ch_plaques", 0.35, 0.45, craze=0.25)
     out["Brass"] = MAT.spec("M_Metal", {"Roughness": 0.36, "Metallic": 1.0, "Variation": 0.14, "NoiseScale": 0.1, "PatinaAmount": 0.25},
                             {"BaseColor": lin(0xC9A266), "PatinaColor": lin(0x4A4636)},
@@ -349,8 +361,8 @@ def specs():
                              photo=("CH_BRICKRUB", dict(contrast=0.75, normal=0.6, rough_influence=0.5)))
     # ---- 石兄: the standing Taihu rock (AMuseeTaihuRock's mesh, its RockMaterial): the same photographed limestone, paler
     #      where the rain washes it, dark in its hollows and streaks, moss on its ledges.
-    out["Taihu"] = MAT.spec("M_Ch_Stone", MAT.merged(rock, RainStreaks=0.4, MossCover=0.3), {"BaseColor": lin(0x7E7C76)},
-                            photo=("CH_TAIHU", dict(colour_amount=0.85, contrast=1.3, normal=1.3, rough_influence=0.5)))
+    out["Taihu"] = MAT.spec("M_Ch_Stone", MAT.merged(rock, RainStreaks=0.4, MossCover=0.3), {"BaseColor": lin(0x828585)},   # (round 11: grey, as the rockery)
+                            photo=("CH_TAIHU", dict(colour_amount=0.15, contrast=1.3, normal=1.3, rough_influence=0.5)))
     return out
 
 
@@ -386,8 +398,40 @@ def make_paper():
     rough.set_editor_property("r", 0.42)
     MEL.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
     mpc = unreal.load_asset(f"{P.MATERIALS}/MPC_Musee")
-    glow = S.multiply(m, S.multiply(m, base, S.scalar_param(m, "Glow", 90.0, -700, 700), -450, 650), S.daylight_factor(m, mpc, 0.0, -700, 800), -250, 650)
+    glow = S.multiply(m, S.multiply(m, base, S.scalar_param(m, "Glow", 45.0, -700, 700), -450, 650), S.daylight_factor(m, mpc, 0.0, -700, 800), -250, 650)
     MEL.connect_material_property(glow, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    MEL.recompile_material(m)
+    EAL.save_loaded_asset(m)
+    return m
+
+
+def make_engraved():
+    """
+    M_Ch_Engraved: the inscribed bluestones (书条石, 阴刻) from their atlas (chenghuai_textures.make_shutiao): its colour,
+    and its normal map, which carries the V-cut strokes, so the light models each groove's walls (round 11: the
+    M_Ch_Stone image it had has no relief, and the strokes read as print). Honed stone: roughness 0.55, the grooves'
+    dust rougher.
+    """
+    col = MAT.texture_asset("ch_shutiao")
+    nrm = MAT.texture_asset("ch_shutiao_n")
+    if col is None or nrm is None:
+        warn("M_Ch_Engraved: atlas missing (run chenghuai_textures.py shutiao)")
+        return None
+    nrm.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
+    nrm.set_editor_property("srgb", False)
+    EAL.save_loaded_asset(nrm)
+    m = S.new_material(FOLDER, "M_Ch_Engraved")
+    tc = MEL.create_material_expression(m, unreal.MaterialExpressionTextureSampleParameter2D, -700, -100)
+    tc.set_editor_property("parameter_name", "Texture")
+    tc.set_editor_property("texture", col)
+    MEL.connect_material_property(tc, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
+    tn = MEL.create_material_expression(m, unreal.MaterialExpressionTextureSampleParameter2D, -700, 250)
+    tn.set_editor_property("parameter_name", "Normal")
+    tn.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+    tn.set_editor_property("texture", nrm)
+    MEL.connect_material_property(tn, "RGB", unreal.MaterialProperty.MP_NORMAL)
+    rough = S.scalar_param(m, "Roughness", 0.55, -400, 100)
+    MEL.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
     MEL.recompile_material(m)
     EAL.save_loaded_asset(m)
     return m
@@ -461,8 +505,10 @@ def make_pond():
     mi = unreal.load_asset(path) if EAL.does_asset_exist(path) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(
         "MI_Ch_Pond", FOLDER, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
     MEL.set_material_instance_parent(mi, parent)
-    MEL.set_material_instance_vector_parameter_value(mi, "Absorption", unreal.LinearColor(0.06, 0.02, 0.06, 1))
-    MEL.set_material_instance_vector_parameter_value(mi, "Scattering", unreal.LinearColor(0.006, 0.014, 0.008, 1))
+    # (Round 11: it read black and flat; more of the red and blue taken out and ten times the green silt in suspension,
+    # so the water itself has a jade body under the reflections.)
+    MEL.set_material_instance_vector_parameter_value(mi, "Absorption", unreal.LinearColor(0.25, 0.08, 0.15, 1))
+    MEL.set_material_instance_vector_parameter_value(mi, "Scattering", unreal.LinearColor(0.06, 0.1, 0.07, 1))
     MEL.set_material_instance_scalar_parameter_value(mi, "Ripple", 0.025)
     MEL.set_material_instance_scalar_parameter_value(mi, "Roughness", 0.045)
     MEL.set_material_instance_scalar_parameter_value(mi, "ColorScaleBehindWater", 0.7)
@@ -510,7 +556,7 @@ def make_materials(rebuild_masters=False):
         m = unreal.load_asset(f"{P.MATERIALS}/{name}")
         if m:
             MAT.PARAMS[name] = MAT.parameter_names(m)
-    textures = {t: MAT.texture_asset(t) for t in ("ch_suhua", "ch_plaques", "ch_shutiao")}
+    textures = {t: MAT.texture_asset(t) for t in ("ch_suhua", "ch_plaques")}
     for t in textures.values():
         if t:
             t.set_editor_property("srgb", True)
@@ -529,6 +575,7 @@ def make_materials(rebuild_masters=False):
     paper = make_paper()
     for name, parent in (("MI_Ch_Paper", paper), ("MI_Ch_Glass", make_case_glass()),
                          ("MI_Ch_CaseLamp", make_lamp()), ("MI_Ch_LanternSilk", make_lantern()),
+                         ("MI_Ch_Engraved", make_engraved()),
                          ("MI_Ch_Guard", unreal.load_asset(f"{P.MATERIALS}/M_Plaster"))):
         path = f"{FOLDER}/{name}"
         mi = unreal.load_asset(path) if EAL.does_asset_exist(path) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(

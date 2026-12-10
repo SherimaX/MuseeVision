@@ -122,7 +122,7 @@ FString Label(const AActor* A)
 
 /** A file's exact write time and size ("missing" when it isn't there). Unreal's own file times drop the milliseconds,
  *  so two same-size edits within a second would look like one. */
-FString FileKey(const FString& Path)
+FString LookFileKey(const FString& Path)
 {
 #if PLATFORM_WINDOWS
 	WIN32_FILE_ATTRIBUTE_DATA A;
@@ -166,7 +166,7 @@ void UMuseeLiveLook::Tick(float DeltaTime)
 	const double Now = FPlatformTime::Seconds();
 	if (Now < NextPoll) { return; }
 	NextPoll = Now + 0.1;
-	const FString K = FileKey(LiveDir / TEXT("look.json"));   // a missing file is a state too: deleting it is a change
+	const FString K = LookFileKey(LiveDir / TEXT("look.json"));   // a missing file is a state too: deleting it is a change
 	if (K == LookKey) { return; }
 	LookKey = K;
 	const double T0 = FPlatformTime::Seconds();

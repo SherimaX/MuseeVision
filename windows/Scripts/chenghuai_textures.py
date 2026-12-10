@@ -541,9 +541,13 @@ SHUTIAO = [
 
 
 def engraved(src, seed):
-    """Calligraphy cut into bluestone (阴刻): the ink (from the red channel, so seals drop out) becomes V-cut grooves,
-    their floors paler with old lime dust, their upper walls in shadow, lower walls catching the light; the stone
-    honed, a little mottled, weathered at the edges."""
+    """Calligraphy cut into bluestone (阴刻): the ink (from the red channel, so seals drop out) becomes V-cut grooves.
+    (Round 11, Andy: "the characters on the stone wall look like printed text". The grooves were only painted, paler
+    than the stone, with a baked shade: flat in any light. Now the cut is real relief: a height field (a V-section from
+    the ink's blurred mask, 2-3 mm deep) turned into a normal map, so the sun and the sky light model each stroke's two
+    walls; the colour keeps only what a cut stone shows in diffuse light: the stroke's floor a little darker with
+    trapped dust and soot, a faint paler lip where the chisel bruised the honed face.)
+    Returns (colour, normal)."""
     import numpy as np
     from scipy import ndimage
     rng = np.random.default_rng(seed)
@@ -552,23 +556,31 @@ def engraved(src, seed):
     bg, ink = np.percentile(r, 70), np.percentile(r, 1.5)
     m = np.clip((bg - r) / max(bg - ink, 1e-3), 0, 1)
     m = np.clip((m - 0.25) / 0.5, 0, 1)
-    m = ndimage.gaussian_filter(m, 1.2)
     h, w = m.shape
+    # The V-section: the stroke's mask blurred is deepest along its middle; a second, finer blur keeps the edges crisp.
+    depth = 0.65 * ndimage.gaussian_filter(m, 1.6) + 0.35 * ndimage.gaussian_filter(m, 0.7)
     stone = np.array([0.33, 0.345, 0.35], np.float32)
     mott = ndimage.gaussian_filter(rng.standard_normal((h // 3 + 1, w // 3 + 1)), 2)
     mott = ndimage.zoom(mott, 3, order=1)[:h, :w]
     fine = rng.standard_normal((h, w)) * 0.012
-    base = stone[None, None, :] * (1 + 0.025 * mott[:, :, None] / (mott.std() + 1e-6)) + fine[:, :, None]
-    gy = np.gradient(ndimage.gaussian_filter(m, 2.0), axis=0)
-    shade = np.clip(-gy * 6.0, -0.25, 0.25)
-    groove = base * (1 + 0.28 * m[:, :, None]) + 0.05 * m[:, :, None]
-    out = groove + shade[:, :, None] * 0.5
-    return Image.fromarray((np.clip(out, 0, 1) * 255).astype("uint8"))
+    base = stone[None, None, :] * (1 + 0.035 * mott[:, :, None] / (mott.std() + 1e-6)) + fine[:, :, None]
+    lip = np.clip(ndimage.gaussian_filter(m, 2.5) - m, 0, 1)
+    out = base * (1 - 0.32 * depth[:, :, None]) + 0.05 * lip[:, :, None]
+    # The surface height (pixels): the honed face, a whisper of tool marks, the grooves cut into it.
+    height = -depth * 2.2 + ndimage.gaussian_filter(rng.standard_normal((h, w)), 1.0) * 0.02
+    gy, gx = np.gradient(height)
+    nx, ny, nz = -gx, gy, np.ones_like(gx)   # UV v runs down the image: its gradient flips for a tangent-space +Y
+    ln = np.sqrt(nx * nx + ny * ny + nz * nz)
+    nrm = np.stack([nx / ln, ny / ln, nz / ln], -1) * 0.5 + 0.5
+    colour = Image.fromarray((np.clip(out, 0, 1) * 255).astype("uint8"))
+    normal = Image.fromarray((np.clip(nrm, 0, 1) * 255).astype("uint8"))
+    return colour, normal
 
 
 def make_shutiao():
     cw, ch = SHUTIAO_CELL
     atlas = Image.new("RGB", (cw * SHUTIAO_GRID[0], ch * SHUTIAO_GRID[1]), (84, 88, 89))
+    atlas_n = Image.new("RGB", atlas.size, (128, 128, 255))
     art = os.path.join(REPO, "assets", "paintings")
     for k, (files, height, frac) in enumerate(SHUTIAO):
         ims = [Image.open(os.path.join(art, f)).convert("RGB") for f in files]
@@ -596,11 +608,14 @@ def make_shutiao():
         paper = tuple(int(v) for v in np.percentile(pa, 70, axis=0))
         canvas = Image.new("RGB", (cw, ch), paper)
         canvas.paste(piece, (cw - piece.width - int(0.02 * cw), (ch - text_h) // 2))
-        cell = engraved(canvas, 900 + k)
-        atlas.paste(cell, ((k % SHUTIAO_GRID[0]) * cw, (k // SHUTIAO_GRID[0]) * ch))
+        cell, cell_n = engraved(canvas, 900 + k)
+        at = ((k % SHUTIAO_GRID[0]) * cw, (k // SHUTIAO_GRID[0]) * ch)
+        atlas.paste(cell, at)
+        atlas_n.paste(cell_n, at)
     p = os.path.join(OUT, "T_ch_shutiao.png")
     atlas.save(p)
-    print("wrote", p)
+    atlas_n.save(os.path.join(OUT, "T_ch_shutiao_n.png"))
+    print("wrote", p, "and its normal map")
 
 
 if __name__ == "__main__":

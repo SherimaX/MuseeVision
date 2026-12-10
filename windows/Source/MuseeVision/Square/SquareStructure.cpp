@@ -822,9 +822,9 @@ void ASquareStructure::ApplyMaterials(bool bInstances)
 		if (UMaterialInterface* Loaded = Wanted.LoadSynchronous()) { return Loaded; }
 		return Fallback.IsNull() ? nullptr : Fallback.LoadSynchronous();
 	};
-	auto Set = [](UProceduralMeshComponent* Component, int32 Section, UMaterialInterface* Material)
+	auto Set = [](UProceduralMeshComponent* Component, int32 SectionIndex, UMaterialInterface* Material)
 	{
-		if (Component && Material) { Component->SetMaterial(Section, Material); }
+		if (Component && Material) { Component->SetMaterial(SectionIndex, Material); }
 	};
 	const TSoftObjectPtr<UMaterialInterface> NoFallback;
 	Set(Structure, 0, Pick(EarthMaterial, EarthFallbackMaterial));

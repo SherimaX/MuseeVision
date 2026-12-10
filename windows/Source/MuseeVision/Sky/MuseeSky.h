@@ -127,6 +127,10 @@ public:
 	/** The sun's colour for the real sun's altitude (degrees): the day's warm white from 35° up, golden below. */
 	static FLinearColor SunColour(double AltitudeDegrees);
 
+	/** The sun's colour from the real sun's altitude (SunColour); off: the day's warm white at every hour, as on 2026-09-26. */
+	UPROPERTY(EditAnywhere, Category = "Musee|Sky")
+	bool bSunFollowsRealAltitude = false;
+
 private:
 	void BuildStars();
 	void UpdateSun(const FDateTime& Local);

@@ -668,7 +668,7 @@ namespace ChenghuaiHouse
 	 * A couplet board curved round a column (抱柱联): a lacquer shell 22 mm thick hugging the column (axis X, Y; radius R)
 	 * over Span radians centred on the facing Dir (plan, unit), Z0 … Z1; its outer face the atlas cell.
 	 */
-	void ColumnCouplet(FChMeshes& Out, double X, double Y, double R, const FVector2D& Dir, double Span, double Z0, double Z1, int32 Which)
+	[[maybe_unused]] void ColumnCouplet(FChMeshes& Out, double X, double Y, double R, const FVector2D& Dir, double Span, double Z0, double Z1, int32 Which)
 	{
 		constexpr int32 Segs = 10;
 		const double Ri = R + 0.002, Ro = R + 0.024;
@@ -765,10 +765,9 @@ namespace ChenghuaiHouse
 			ChenghuaiPaint::Box(Out[CB::PaintedBeam], TEXT("Hall rear lintel"), Frame(0.0, 0.0, 1, 0, 0, 1), X0, X1, Y - 0.1, Y + 0.1, Z0, Z1, 4, 0.1, 0.9);
 			WallPlaque(Out, FVector(CH::Axis, Y + 0.1 + 0.026, 0.5 * (Z0 + Z1) + 0.02), FVector(0, 1, 0), 2.0, 0.64, P::Chenghuaitang);
 		}
-		// The couplet on the main hall's two middle veranda columns, facing the court: the first line on the right (east).
-		const double Zc0 = CH::HallPlinth + 1.3, Zc1 = CH::HallPlinth + 2.7;   // 1.4 m: the cell's 1 : 4 over the 0.35 m arc
-		ColumnCouplet(Out, CH::HallCols[1], CH::HallEave, 0.16, FVector2D(0, 1), 1.9, Zc0, Zc1, P::CoupletLeft);
-		ColumnCouplet(Out, CH::HallCols[2], CH::HallEave, 0.16, FVector2D(0, 1), 1.9, Zc0, Zc1, P::CoupletRight);
+		// (Round 11: the couplet boards on the main hall's two middle veranda columns are gone at Andy's word ("remove
+		// the poems on the pillar, it looks bad"); ColumnCouplet stays for another place. They hung at
+		// HallPlinth + 1.3 to + 2.7 on HallCols[1] and [2], P::CoupletLeft and P::CoupletRight.)
 	}
 
 	// ------------------------------------------------------------------------------------------------ the whole house

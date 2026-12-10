@@ -903,8 +903,8 @@ namespace SalonBuild
 					const double Width = W * FMath::Pow(FMath::Sin(kPi * FMath::Lerp(0.12, 1.0, V)), 0.7) * (1.0 - 0.25 * V);
 					const double Crown = FMath::Lerp(H0, H1, V) * FMath::Sqrt(FMath::Max(0.0, 1.0 - U * U));
 					const double Rib = Groove * FMath::Exp(-FMath::Square(U / 0.22)) * FMath::Sin(kPi * FMath::Min(1.0, V * 1.15));
-					const double Lift = Curl * FMath::Square(FMath::Max(0.0, V - 0.6) / 0.4) * FMath::Sqrt(FMath::Max(0.0, 1.0 - U * U));
-					return C + D * R + S * (U * Width) + N * (Crown - Rib + Lift - 0.002);
+					const double CurlLift = Curl * FMath::Square(FMath::Max(0.0, V - 0.6) / 0.4) * FMath::Sqrt(FMath::Max(0.0, 1.0 - U * U));
+					return C + D * R + S * (U * Width) + N * (Crown - Rib + CurlLift - 0.002);
 				}, Uv, [N](const FVector&) { return N; });
 		};
 		// A full flower (as the gilt rosettes of the Louvre's and the Petit Palais's coffers): twelve broad outer petals
