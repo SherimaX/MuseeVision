@@ -388,7 +388,7 @@ SCANNED_MATS = {
     "chinese-peachbloom": "/Game/Museum/Materials/USD/MI_peachbloom",
 }
 VESSEL_GLAZE = {"ding": (0.3, 0.6), "jun": (0.28, 0.7), "guan": (0.42, 0.5), "jian": (0.14, 0.9), "longquan": (0.2, 0.8),
-                "xuande": (0.12, 0.85), "wucai": (0.14, 0.85), "falangcai": (0.1, 0.9), "fishbowl": (0.32, 0.45), "tub": (0.3, 0.6)}
+                "xuande": (0.12, 0.85), "wucai": (0.14, 0.85), "falangcai": (0.1, 0.9), "fishbowl": (0.12, 0.85), "tub": (0.3, 0.6)}
 
 
 def place_scanned(eas, wid, x, y, deck, yaw, stand, label=None):
@@ -576,6 +576,10 @@ def plants(eas):
                  {"kind": N.enum("MuseeWaterPlant", "LOTUS"), "seed": 735, "plants": bowl})
     if a:
         a.set_actor_scale3d(unreal.Vector(1.0, 1.0, 0.4))                # the pads on the water, stalks low, as a bowl's
+        # (Round 11b, Andy: "you have stems out from the container": the extra leaves were scattered up to 0.8 m from
+        # each plant and their stalks rooted 0.1 m further, through the bowl's wall. Keep everything inside the water:
+        # the bowl's inner wall is 0.52 m at the stalks' roots, so the leaves keep to 0.42 m less their margin.)
+        N.set_prop(a, "basin_radii", N.v2(0.42, 0.42))
         N.set_prop(a, "follow_today", False)
         N.set_prop(a, "solar_term", 10)
         a.tags = list(a.tags) + [unreal.Name(TAG)]

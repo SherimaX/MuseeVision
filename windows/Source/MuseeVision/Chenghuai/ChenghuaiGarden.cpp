@@ -186,44 +186,62 @@ namespace ChenghuaiGardenBuild
 
 	void ZigzagBridge(FChMeshes& Out)
 	{
-		// Bluestone slabs on stone piers, 1.0 m wide, 0.12 over the water; a low kerb along each side (no rail: Suzhou).
-		const double Top = 0.1, Thick = 0.14;
-		for (int32 i = 0; i + 1 < 6; ++i)
+		// A Suzhou garden's zigzag bridge (曲桥), built as they are (round 11b, Andy: "study how steps are designed in real
+		// life"). Not one cast slab cut to the turns, but long granite slabs (金山石 条石), two side by side, 0.45 m wide and
+		// 0.16 thick, laid low over the water; their ends square-cut and butted on a square stone landing at every turn;
+		// each turn a right angle; under each landing and each slab joint a pier of squared stone, a cap stone across its
+		// head, standing on the pond's bed; no rail, the visitor close to the water. The joints are real: a few millimetres
+		// open between the two slabs and end to end, each slab a hair off its neighbour's height, as laid stone is.
+		Kit::FPart& G = Out[CB::Granite];
+		const double Top = 0.1, Thick = 0.16, Half = 0.45, Gap = 0.006, MaxSlab = 2.4;
+		const int32 NPts = 6;
+		int32 Count = 0;
+		auto Pier = [&](const FVector2D& P, const FVector2D& Along, const FVector2D& Across, double HalfAlong, double HalfAcross)
+		{
+			// The cap stone under the deck, the post under it (axis-aligned: the bridge's runs are east-west or north-south).
+			auto Box = [&](const TCHAR* Name, double HA, double HX, double Z0, double Z1)
+			{
+				const FVector2D E = Along.GetAbs() * HA + Across.GetAbs() * HX;
+				Kit::Box(G, Name, FVector(P.X - E.X, P.Y - E.Y, Z0), FVector(P.X + E.X, P.Y + E.Y, Z1));
+			};
+			Box(TEXT("Bridge pier cap"), HalfAlong, HalfAcross, Top - Thick - 0.12, Top - Thick);
+			Box(TEXT("Bridge pier"), HalfAlong - 0.05, HalfAcross - 0.06, PondBed - 0.1, Top - Thick - 0.12);
+		};
+		for (int32 i = 0; i + 1 < NPts; ++i)
 		{
 			const FVector2D A(CH::Bridge[i][0], CH::Bridge[i][1]), B(CH::Bridge[i + 1][0], CH::Bridge[i + 1][1]);
-			const FVector2D D = (B - A).GetSafeNormal();
-			// (Round 11: the runs used to overlap by half their width at the turns, and at these oblique turns the overlap
-			// left notched, saw-toothed corners (Andy: "like sharp corners"). Now each run is one slab cut on the turn's
-			// bisector (a mitre), so two runs meet along one straight joint, as the slabs of a Suzhou bridge meet over a pier;
-			// the two ends run 0.5 m on into the banks.)
-			auto Mitre = [&](int32 k, const FVector2D& Fallback) -> FVector2D   // half-width offset at plan point k
+			const FVector2D D = (B - A).GetSafeNormal(), N(-D.Y, D.X);
+			// The run's slabs from landing to landing (or 0.4 m into the bank at the bridge's two ends).
+			const FVector2D S0 = i == 0 ? A - D * 0.4 : A + D * (Half + Gap), S1 = i + 2 == NPts ? B + D * 0.4 : B - D * (Half + Gap);
+			const double Len = FVector2D::Distance(S0, S1);
+			const int32 Pieces = FMath::Max(1, FMath::CeilToInt32(Len / MaxSlab));
+			for (int32 p = 0; p < Pieces; ++p)
 			{
-				const FVector2D N(-Fallback.Y, Fallback.X);
-				if (k <= 0 || k >= 5) { return N * 0.5; }
-				const FVector2D P0(CH::Bridge[k - 1][0], CH::Bridge[k - 1][1]), P1(CH::Bridge[k][0], CH::Bridge[k][1]), P2(CH::Bridge[k + 1][0], CH::Bridge[k + 1][1]);
-				const FVector2D D0 = (P1 - P0).GetSafeNormal(), D1 = (P2 - P1).GetSafeNormal();
-				const FVector2D N0(-D0.Y, D0.X), N1(-D1.Y, D1.X);
-				const FVector2D M = (N0 + N1).GetSafeNormal();
-				return M * (0.5 / FMath::Max(0.3, FVector2D::DotProduct(M, N0)));
-			};
-			const FVector2D EA = i == 0 ? A - D * 0.5 : A, EB = i + 2 == 6 ? B + D * 0.5 : B;
-			const FVector2D OA = Mitre(i, D), OB = Mitre(i + 1, D);
-			const double Lift = 0.002 * (i % 2);   // each slab a breath off its neighbour, as laid stone is
-			Kit::Slab(Out[CB::BlueStone], TEXT("Bridge slab"), {EA - OA, EB - OB, EB + OB, EA + OA}, Top - Thick, Top + Lift);
-			// Piers every 1.6 m.
-			const double Len = FVector2D::Distance(A, B);
-			const int32 NP = FMath::Max(1, FMath::RoundToInt32(Len / 1.6));
-			for (int32 k = 0; k <= NP; ++k)
-			{
-				const FVector2D P = A + D * (Len * k / NP);
-				Kit::Box(Out[CB::BlueStone], TEXT("Bridge pier"), FVector(P.X - 0.25, P.Y - 0.25, PondBed - 0.1), FVector(P.X + 0.25, P.Y + 0.25, Top - Thick));
+				const FVector2D P0 = S0 + D * (Len * p / Pieces + (p > 0 ? 0.5 * Gap : 0.0));
+				const FVector2D P1 = S0 + D * (Len * (p + 1) / Pieces - (p + 1 < Pieces ? 0.5 * Gap : 0.0));
+				for (const double Side : {-1.0, 1.0})
+				{
+					const double Lift = 0.0025 * ((Count++ * 7) % 3) - 0.0025;   // laid stone: never quite one plane
+					const FVector2D In = N * (Side * 0.5 * Gap), OutE = N * (Side * Half);
+					TArray<FVector2D> Poly = Side < 0 ? TArray<FVector2D>{P0 + OutE, P1 + OutE, P1 + In, P0 + In}
+													  : TArray<FVector2D>{P0 + In, P1 + In, P1 + OutE, P0 + OutE};
+					Kit::Slab(G, TEXT("Bridge slab"), Poly, Top - Thick, Top + Lift);
+				}
+				if (p + 1 < Pieces) { Pier(S0 + D * (Len * (p + 1) / Pieces), D, N, 0.2, Half - 0.02); }
 			}
 			// The visitor's guard at the sides (not drawn: the edge is open, as it is in Suzhou).
 			for (const double S : {-1.0, 1.0})
 			{
-				const FVector2D O = FVector2D(-D.Y, D.X) * (0.52 * S);
+				const FVector2D O = N * ((Half + 0.02) * S);
 				Kit::Member(Out[CB::Guard], TEXT("Bridge guard"), FVector(A.X + O.X, A.Y + O.Y, 0.6), FVector(B.X + O.X, B.Y + O.Y, 0.6), FVector(0, 0, 1), 1.0, 0.04);
 			}
+		}
+		// The landings at the turns: one square stone each, on its own pier.
+		for (int32 k = 1; k + 1 < NPts; ++k)
+		{
+			const FVector2D P(CH::Bridge[k][0], CH::Bridge[k][1]);
+			Kit::Box(G, TEXT("Bridge landing"), FVector(P.X - Half, P.Y - Half, Top - Thick), FVector(P.X + Half, P.Y + Half, Top + 0.0015 * (k % 2)));
+			Pier(P, FVector2D(1, 0), FVector2D(0, 1), Half - 0.02, Half - 0.02);
 		}
 	}
 
@@ -322,14 +340,15 @@ namespace ChenghuaiGardenBuild
 				const double YN = B + 0.35 + j * (W + 0.3), YS = YN + W;
 				Kit::Box(P, TEXT("Engraved stone body"), FVector(X0, YN, Z0), FVector(X1 - 0.0008, YS, Z0 + H));
 				// The face: its cell of the atlas.
-				const double CU = (k % 3) / 3.0, CV = (k / 3) / 4.0;
+				// (Round 11b: the atlas is 4096 square now, the stones' 1360 × 484 cells at its top left.)
+				const double CW = 1360.0 / 4096.0, CH4 = 484.0 / 4096.0, CU = (k % 3) * CW, CV = (k / 3) * CH4;
 				P.Begin(TEXT("Engraved stone face"), false, TEXT("Engraved stone body"));
 				Kit::FMeshData& M = P.M;
 				const FVector N(1, 0, 0);
-				const int32 A = M.Vertex(FVector(X1, YN, Z0 + H), N, FVector2D(CU + 1.0 / 3.0, CV));
+				const int32 A = M.Vertex(FVector(X1, YN, Z0 + H), N, FVector2D(CU + CW, CV));
 				const int32 Bv = M.Vertex(FVector(X1, YS, Z0 + H), N, FVector2D(CU, CV));
-				const int32 C = M.Vertex(FVector(X1, YS, Z0), N, FVector2D(CU, CV + 0.25));
-				const int32 D = M.Vertex(FVector(X1, YN, Z0), N, FVector2D(CU + 1.0 / 3.0, CV + 0.25));
+				const int32 C = M.Vertex(FVector(X1, YS, Z0), N, FVector2D(CU, CV + CH4));
+				const int32 D = M.Vertex(FVector(X1, YN, Z0), N, FVector2D(CU + CW, CV + CH4));
 				M.Quad(A, Bv, C, D);
 			}
 		}

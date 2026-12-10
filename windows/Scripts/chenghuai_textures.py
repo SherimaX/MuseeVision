@@ -516,13 +516,34 @@ def make_plaques():
     atlas.paste(screen_heart(1024, 800), (1024, 2048))
     p = os.path.join(OUT, "T_ch_plaques.png")
     atlas.save(p)
-    print("wrote", p)
+    plaques_normal(atlas)
+    print("wrote", p, "and its normal map")
+
+
+def plaques_normal(atlas):
+    """T_ch_plaques_n: the gilt raised off the lacquer (round 11b, Andy: the hall's plaque "looks exactly like computer
+    font"): every gilt stroke and border a carved relief about 4 mm proud, its sides bevelled, so the sun and the sky
+    model the strokes and the gold catches the light along their edges, as carved and gilded characters do; the lacquer
+    board a breath uneven."""
+    import numpy as np
+    from scipy import ndimage
+    a = np.asarray(atlas.convert("RGB"), np.float32) / 255.0
+    r, b = a[:, :, 0], a[:, :, 2]
+    gold = np.clip(((r - b) / np.maximum(r, 0.02) - 0.45) * 4.0, 0, 1) * (r > 0.25)
+    height = np.clip(ndimage.gaussian_filter(gold, 1.6) * 1.5, 0, 1) * 4.0
+    height += ndimage.gaussian_filter(np.random.default_rng(5).standard_normal(gold.shape), 3.0) * 0.08
+    gy, gx = np.gradient(height)
+    nx, ny, nz = -gx, gy, np.ones_like(gx)
+    ln = np.sqrt(nx * nx + ny * ny + nz * nz)
+    nrm = np.stack([nx / ln, ny / ln, nz / ln], -1) * 0.5 + 0.5
+    Image.fromarray((np.clip(nrm, 0, 1) * 255).astype("uint8")).save(os.path.join(OUT, "T_ch_plaques_n.png"))
 
 
 # The twelve 书条石 in the garden walk's wall (遊目): 0.9 × 0.32 m bluestone slabs, each cut with a stretch of the
 # house's own calligraphy at its true size, read right to left along the walk (Wang Xizhi's Lanting first).
 SHUTIAO_CELL = (1360, 484)          # 0.9 × 0.32 m at about 1510 px/m
 SHUTIAO_GRID = (3, 4)
+SHUTIAO_ATLAS = 4096
 SHUTIAO = [
     # (image file(s) joined left to right, its height in m, the stone's slice: right edge as a fraction from the right)
     (["chinese-orchid-pavilion.jpg"], 0.245, 0.0),
@@ -577,10 +598,78 @@ def engraved(src, seed):
     return colour, normal
 
 
+def heart_relief(size, seed):
+    """The screen wall's heart (影壁心) as carved brick, colour and normal map (round 11b).
+    (Andy: "the characters on the stone wall are terrible, they look like printed text". The heart was a flat picture in
+    the plaques' atlas, under their glossy coat: the joints, the frame and 澄懷觀道 drawn as lines and an emboss with no
+    relief. Now a height field, as the brick carver cuts it: the square bricks set diagonally with sunk ground joints,
+    the frame's three stepped mouldings (线枋子), the corner flowers and a centre flower raised with bevelled sides; the colour only what rubbed grey brick shows: a quiet mottle, dust in the hollows, the
+    raised faces a little paler where hands and weather rubbed them.)"""
+    import numpy as np
+    from scipy import ndimage
+    rng = np.random.default_rng(seed)
+    S = size
+    def mask_draw(fn):
+        im = Image.new("L", (S, S), 0)
+        fn(ImageDraw.Draw(im))
+        return np.asarray(im, np.float32) / 255.0
+    step = S / 6
+    k_ = S / 1024
+    joints = mask_draw(lambda d: [(d.line([(k * step, 0), (k * step + S, S)], fill=255, width=int(5 * k_)),
+                                   d.line([(k * step, 0), (k * step - S, S)], fill=255, width=int(5 * k_))) for k in range(-8, 16)])
+    frame = np.zeros((S, S), np.float32)
+    for i, hgt in enumerate((3.0, 6.0, 4.0)):
+        o = int((18 + 18 * i) * k_)
+        band = mask_draw(lambda d, o=o: d.rectangle([o, o, S - o, S - o], outline=255, width=int(17 * k_)))
+        frame = np.maximum(frame, band * hgt)
+    flowers = mask_draw(lambda d: [d.pieslice([cx - r, cy - r, cx + r, cy + r], a0, a0 + 90, outline=255, width=int(9 * k_))
+                                   for (cx, cy, a0) in ((80 * k_, 80 * k_, 0), (S - 80 * k_, 80 * k_, 90), (S - 80 * k_, S - 80 * k_, 180),
+                                                        (80 * k_, S - 80 * k_, 270)) for r in (150 * k_, 115 * k_, 80 * k_)])
+    # The centre: no characters (a typeface, however carved, still reads as a computer's), but the carver's centre flower
+    # (中心花): a round medallion, eight petals round a seed head, as on the screen walls of Beijing's courtyard houses.
+    def centre(d):
+        c = S / 2
+        d.ellipse([c - 0.2 * S, c - 0.2 * S, c + 0.2 * S, c + 0.2 * S], outline=255, width=int(14 * k_))
+        for i in range(8):
+            a = math.radians(22.5 + 45 * i)
+            px, py = c + math.cos(a) * 0.105 * S, c + math.sin(a) * 0.105 * S
+            pet = Image.new("L", (S, S), 0)
+            ImageDraw.Draw(pet).ellipse([px - 0.07 * S, py - 0.035 * S, px + 0.07 * S, py + 0.035 * S], fill=255)
+            d.bitmap((0, 0), pet.rotate(-math.degrees(a), center=(px, py)), fill=255)
+        d.ellipse([c - 0.045 * S, c - 0.045 * S, c + 0.045 * S, c + 0.045 * S], fill=255)
+    chars = mask_draw(centre)
+    inner = int(80 * k_)
+    field = np.zeros((S, S), np.float32); field[inner:S - inner, inner:S - inner] = 1.0
+    # Heights in pixels of the 2048 map (about 1 mm a pixel at 1.8 m): bevelled by blurring before the clip.
+    ch_h = np.clip(ndimage.gaussian_filter(chars, 2.2 * k_) * 1.6, 0, 1) * 7.0
+    height = (frame + np.clip(ndimage.gaussian_filter(flowers, 1.2 * k_) * 1.5, 0, 1) * 2.5 * field
+              - ndimage.gaussian_filter(joints, 1.0 * k_) * 1.6 * field * (1 - np.clip(chars * 3, 0, 1))
+              + ch_h * field)
+    height = ndimage.gaussian_filter(height, 0.8 * k_) + ndimage.gaussian_filter(rng.standard_normal((S, S)), 1.2) * 0.04
+    # Colour: Beijing's rubbed grey brick, a mottle per brick and finer, dust in the hollows, the raised faces rubbed paler.
+    grey = np.array([132, 133, 129], np.float32) / 255
+    mott = ndimage.zoom(ndimage.gaussian_filter(rng.standard_normal((S // 16, S // 16)), 1.5), 16, order=1)[:S, :S]
+    fine = ndimage.gaussian_filter(rng.standard_normal((S, S)), 1.0)
+    cavity = np.clip(ndimage.gaussian_filter(height, 6 * k_) - height, 0, 4) / 4
+    raised = np.clip(height / 6.0, 0, 1)
+    shade = 1 + 0.025 * mott / (mott.std() + 1e-6) + 0.015 * fine / (fine.std() + 1e-6) - 0.22 * cavity + 0.06 * raised
+    colour = np.clip(grey[None, None, :] * shade[:, :, None], 0, 1)
+    gy, gx = np.gradient(height)
+    nx, ny, nz = -gx * 0.6, gy * 0.6, np.ones_like(gx)
+    ln = np.sqrt(nx * nx + ny * ny + nz * nz)
+    nrm = np.stack([nx / ln, ny / ln, nz / ln], -1) * 0.5 + 0.5
+    return (Image.fromarray((colour * 255).astype("uint8")), Image.fromarray((np.clip(nrm, 0, 1) * 255).astype("uint8")))
+
+
 def make_shutiao():
     cw, ch = SHUTIAO_CELL
-    atlas = Image.new("RGB", (cw * SHUTIAO_GRID[0], ch * SHUTIAO_GRID[1]), (84, 88, 89))
+    # (Round 11b: 4096 square, so the atlas has mips: the twelve stones' cells at the top left, the screen wall's carved
+    # heart (heart_relief) in the lower left quarter, 2048 px.)
+    atlas = Image.new("RGB", (SHUTIAO_ATLAS, SHUTIAO_ATLAS), (84, 88, 89))
     atlas_n = Image.new("RGB", atlas.size, (128, 128, 255))
+    heart, heart_n = heart_relief(SHUTIAO_ATLAS // 2, 800)
+    atlas.paste(heart, (0, SHUTIAO_ATLAS // 2))
+    atlas_n.paste(heart_n, (0, SHUTIAO_ATLAS // 2))
     art = os.path.join(REPO, "assets", "paintings")
     for k, (files, height, frac) in enumerate(SHUTIAO):
         ims = [Image.open(os.path.join(art, f)).convert("RGB") for f in files]

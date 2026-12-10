@@ -126,7 +126,9 @@ namespace Chenghuai
 	constexpr double WaterPavX0 = 13.0, WaterPavX1 = 16.4, WaterPavY0 = -50.6, WaterPavY1 = -46.1;
 	constexpr double HexCX = 10.6, HexCY = -28.3, HexR = 1.7, HexColR = 1.45;
 	/** The zigzag bridge (plan points) across the pond's waist. */
-	constexpr double Bridge[6][2] = {{5.2, -44.9}, {7.2, -44.9}, {8.2, -43.5}, {10.4, -43.5}, {11.4, -44.5}, {13.0, -44.5}};
+	// (Round 11b: square turns, as a Suzhou garden's 曲桥 turns: the oblique 54° and 45° turns were Andy's "not like real
+	// ones". Same ends, same water.)
+	constexpr double Bridge[6][2] = {{5.2, -44.9}, {7.5, -44.9}, {7.5, -43.6}, {10.3, -43.6}, {10.3, -44.5}, {13.0, -44.5}};
 	/** The pond (its edge: ChenghuaiGardenPlan.h): the water 0.28 m under the garden's ground. */
 	constexpr double WaterLevel = -0.28;
 	/** The rockery (假山): its foot and its upper level (outlines), heights to 2.6 m. */

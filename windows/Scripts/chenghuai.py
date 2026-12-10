@@ -75,6 +75,10 @@ def weathering(g, proj, c, rough, grime=None):
     """
     if grime is not None:
         c, rough = grime(g, proj, c, rough)
+    # Round 11b: per-piece tone from the mesh's vertex colour (VertexTone; 0 = off, and white is neutral): the roof's
+    # tiles, each its own firing (ChenghuaiRoof's TileRow paints it).
+    vc_r = g.mask(g.node(unreal.MaterialExpressionVertexColor), "R")
+    c = g.mul(c, g.sub(1.0, g.mul(g.scalar("VertexTone", 0.0, "Weather", 0, 1), g.one_minus(vc_r))))
     p, n = proj["p"], proj["n"]
     nz = g.mask(n, "B")
     z = g.mask(p, "B")
@@ -169,7 +173,7 @@ def brick(key, rough, colour, weather=True):
                     photo=(key, dict(contrast=1.4, normal=1.0, rough_influence=0.7)), switches=MAT.MACRO)
 
 
-def floor_tile(size, colour, rough, coat, joint, coat_rough=0.3, normal=0.7):
+def floor_tile(size, colour, rough, coat, joint, coat_rough=0.3, normal=0.7, rough_influence=0.5):
     """Square floor bricks (方砖): ground smooth, laid on the square with fine joints; the hall's soaked in tung oil."""
     s = MAT.merged(MAT.QUIET_DRAWN, MAT.STONE_FLOOR, StrataAmount=0.0, PoreAmount=0.1, PoreSize=0.004, VeinAmount=0.0,
                    CourseHeight=size, BlockLength=size, FloorSlab=size, FloorAspect=1.0, FloorStagger=0.0, WallJoints=1.0,
@@ -177,7 +181,7 @@ def floor_tile(size, colour, rough, coat, joint, coat_rough=0.3, normal=0.7):
                    RoughnessVariation=0.07, ClearCoat=coat, ClearCoatRoughness=coat_rough, SlabTilt=0.2, TrafficWear=0.9, RoughWear=0.12,
                    Specular=0.5)
     return MAT.spec("M_Ch_Stone", s, {"BaseColor": lin(colour)},
-                    photo=("K1", dict(block_shift=1.0, contrast=0.9, normal=normal, rough_influence=0.5)), switches=MAT.MACRO)
+                    photo=("K1", dict(block_shift=1.0, contrast=0.9, normal=normal, rough_influence=rough_influence)), switches=MAT.MACRO)
 
 
 def paint(colour, rough, coat, coat_rough=0.2, outdoor=True, wear=0.3, variation=0.05, tone=0.03, craze=None):
@@ -237,24 +241,31 @@ def specs():
     out["StoneKerb"] = MAT.spec("M_Ch_Stone", kerb, {"BaseColor": lin(0x9FA09A), "VeinColor": lin(0x8C8E89)},
                                 photo=("S3", dict(block_shift=1.0, contrast=1.6, normal=0.9, rough_influence=0.5)))
     blue = MAT.merged(MAT.QUIET_DRAWN, MAT.STONE_FLOOR, StrataAmount=0.03, PoreAmount=0.05, VeinAmount=0.0, FloorSlab=0.6, FloorAspect=1.5,
-                      FloorStagger=0.5, CourseHeight=0.35, BlockLength=0.9, JointWidth=0.003, JointDarkness=0.6, BlockTone=0.14, Roughness=0.62,
+                      FloorStagger=0.5, CourseHeight=0.35, BlockLength=0.9, JointWidth=0.003, JointDarkness=0.6, BlockTone=0.14, Roughness=0.48,
                       ClearCoat=0.0, Specular=0.52, TrafficWear=0.5, SplashZone=0.1, MossCover=0.1, MossUp=0.15, MossFoot=0.4)
     out["BlueStone"] = MAT.spec("M_Ch_Stone", blue, {"BaseColor": lin(0x5D615E)},
                                 photo=("S3", dict(block_shift=1.0, contrast=0.8, normal=0.8, rough_influence=0.5)), switches=MAT.MACRO)
+    # (Round 11b: the zigzag bridge's granite (金山石, Suzhou's own): long slabs with no drawn joint grid (the bridge's
+    # joints are geometry now), a pale speckled grey, the honed top worn by feet, algae and dark wet stone low on the piers.)
+    granite = MAT.merged(kerb, WallJoints=0.0, FloorJoints=0.0, BlockTone=0.0, VeinAmount=0.0, PoreAmount=0.12, Roughness=0.46,
+                         RainStreaks=0.05, SplashZone=0.25, MossCover=0.06, MossUp=0.05, MossFoot=0.45, TrafficWear=0.6, FootDirt=0.05,
+                         MacroVariation=0.1)
+    out["Granite"] = MAT.spec("M_Ch_Stone", granite, {"BaseColor": lin(0x6F716D), "VeinColor": lin(0x5E605B)},
+                              photo=("S3", dict(block_shift=1.0, contrast=1.1, normal=0.7, rough_influence=0.4)))
     # ---- Floors: 尺七方砖 soaked in tung oil (the hall, the ear rooms); 尺四 ground-jointed (the rest); the courts' paving
     #      (photographed: moss and dirt in its joints); city bricks on edge for the paths.
     # (The hall's oiled 金砖 hold dark, near-mirror reflections in life: the Salon's polished floor's coat (0.85 at 0.08), the
     # bricks' relief halved under it. A coat of 0.6 at 0.12 over the full relief only smeared the reflections.)
-    out["FloorLarge"] = floor_tile(0.54, 0x4F5153, 0.28, 0.85, 0.0015, coat_rough=0.07, normal=0.35)
-    out["FloorSmall"] = floor_tile(0.45, 0x585B5C, 0.64, 0.0, 0.002)
+    out["FloorLarge"] = floor_tile(0.54, 0x3E4042, 0.22, 1.0, 0.0015, coat_rough=0.05, normal=0.25, rough_influence=0.12)
+    out["FloorSmall"] = floor_tile(0.45, 0x585B5C, 0.48, 0.0, 0.002)
     # (Round 3: the courts' paving worn and patchy as in the references: the drift 0.08 -> 0.2, the traffic's polish and
     # the photograph's contrast up, a little more moss.)
-    court = MAT.merged(NJ, UB, StrataAmount=0.0, PoreAmount=0.0, BlockTone=0.0, MacroScale=4.0, MacroVariation=0.2, Roughness=0.82,
+    court = MAT.merged(NJ, UB, StrataAmount=0.0, PoreAmount=0.0, BlockTone=0.0, MacroScale=4.0, MacroVariation=0.2, Roughness=0.64,
                        RoughnessVariation=0.06, ClearCoat=0.0, TrafficWear=0.85, RoughWear=0.08, Specular=0.5, Waviness=0.12, WaveScale=0.7,
                        MossCover=0.14, MossUp=0.12, MossFoot=0.0)
     out["CourtPaving"] = MAT.spec("M_Ch_Stone", court, {"BaseColor": lin(0x6E6F6B)},
                                   photo=("CH_PAVING", dict(contrast=1.3, normal=1.0, rough_influence=0.7)), switches=MAT.MACRO)
-    out["CourtPath"] = MAT.spec("M_Ch_Stone", MAT.merged(court, MossCover=0.05, Roughness=0.8), {"BaseColor": lin(0x6A6C69)},
+    out["CourtPath"] = MAT.spec("M_Ch_Stone", MAT.merged(court, MossCover=0.05, Roughness=0.62), {"BaseColor": lin(0x6A6C69)},
                                 photo=("CH_BRICKRUB", dict(contrast=1.0, normal=1.0, rough_influence=0.7)), switches=MAT.MACRO)
     # ---- The garden's ground: pebble mosaic (花街铺地), earth under moss, the rockery's Taihu limestone (photographed,
     #      displaced 3 cm by its own relief: the stone's holes and ridges in the light), the pond's dark bed.
@@ -296,12 +307,32 @@ def specs():
     # cells were still driving the oil's roughness (rough_influence 0.6, the default) and its normal. On a 0.09 coat every
     # cell reflects the sky differently, so the pattern came back in the reflection: roughness no longer follows the photo,
     # its relief barely there.)
-    out["RedLacquer"] = paint(0x441A1C, 0.5, 0.6, 0.09, wear=0.04, variation=0.008, tone=0.06,
+    # (Round 11b, Andy: "the red pillars are single pieces of wood". The per-board tint (tone 0.06) laid M_Ch_Wood's
+    # board grid over every column in boxes, so a column read as patched panels; a column is one trunk under one ground
+    # of lime and hemp and one coat: no board tint, no joints.)
+    out["RedLacquer"] = paint(0x441A1C, 0.5, 0.6, 0.09, wear=0.04, variation=0.008, tone=0.0,
                               craze=dict(colour_amount=0.02, contrast=0.4, normal=0.06, rough_influence=0.0, scale=0.18))
+    # (Round 11b, Andy: "with actual wood texture. study architectures on how it's done". A garden house's columns are
+    # not a palace's: no thick 一麻五灰 ground, but a few coats of oil-and-iron-red (or 广漆) straight on the timber, so
+    # the trunk's grain telegraphs through the coat: it ripples the gloss (the normal, the coat's roughness) and shades
+    # the red faintly along the grain, the grain running unbroken the column's whole height (one trunk: the photograph
+    # along UV0's U, no block shift, a 2.4 m tile so no repeat reads on a 3.5 m column). The crazing gives way to it.)
+    s = MAT.merged(MAT.OAK_BOARDS, GrainAmount=0.0, FigureAmount=0.0, BoardWidth=1.0, BoardLength=40.0, BoardTone=0.0, BoardHue=0.0,
+                   BoardJoint=0.0, Variation=0.012, Roughness=0.3, ClearCoat=1.0, ClearCoatRoughness=0.05, LacquerWear=0.05,
+                   Anisotropy=-0.25, Specular=0.5, FootDirt=0.06, DustUp=0.06, SplashZone=0.15)
+    # (Round 11b, Andy: "everything in this room looks matte". A whole gloss pass: the oil coats full and smooth
+    # (clear coat 1, 0.05), the hall's waxed floor one even mirror-sheen, the worn paving, bluestone and granite under
+    # Lumen's 0.45 trace cutoff or near it, the roof's clay a dull sheen. Brick and plaster stay matt, as they are.)
+    out["RedLacquer"] = MAT.spec("M_Ch_Wood", s, {"BaseColor": lin(0x441A1C)},
+                                 photo=("CH_NANMU", dict(colour_amount=0.22, contrast=0.9, normal=0.45, rough_influence=0.3, use_uv0=True,
+                                                         swap_uv=False, block_shift=0.0, scale=2.4)))
     # (Round 6: the painted halls' rafters and the brackets (雀替) are this green too: the references' deep blue-green,
     # not a mint that read flat in the sun (0x284A3D -> 0x19292B), matt as distemper, no oil.)
-    out["GreenLacquer"] = paint(0x19292B, 0.62, 0.0, 0.25, wear=0.05, variation=0.02)
-    out["BlackLacquer"] = paint(0x161310, 0.42, 0.6, 0.1, craze=dict(colour_amount=0.05, normal=0.1, rough_influence=0.0))   # (round 11b: as the red, an even sheen)
+    # (Round 11b, Andy on the festooned gate's screen door: "the green panels look fake": the crazing photo's colour and
+    # relief at full strength printed one mottle on every leaf; now a breath of it, the green one even colour.)
+    out["GreenLacquer"] = paint(0x19292B, 0.45, 0.6, 0.1, wear=0.02, variation=0.01,
+                                craze=dict(colour_amount=0.05, contrast=0.5, normal=0.12, rough_influence=0.05))
+    out["BlackLacquer"] = paint(0x161310, 0.3, 1.0, 0.05, craze=dict(colour_amount=0.05, normal=0.1, rough_influence=0.0))   # (round 11b: as the red, an even sheen)
     # 楠木, waxed, never painted: golden brown, a fine straight grain (CH_NANMU along each member), the silk of its
     # interlocked grain in the wax's anisotropic sheen (Chatoyance), F0 0.036.
     out["Nanmu"] = MAT.spec("M_Ch_Wood", MAT.merged(MAT.OAK_BOARDS, Roughness=0.36, BoardWidth=0.18, BoardTone=0.05, BoardHue=0.015, BoardJoint=0.1,
@@ -322,7 +353,7 @@ def specs():
     # paint: matt distemper now (specular 0.2, no coat, the crazing's relief a breath), under a cool soot tint.)
     out["PaintedBeam"] = image("ch_suhua", 0.75, 0.0, spec=0.2, craze=0.12, tint=(0.5, 0.56, 0.64), craze_contrast=1.0, craze_normal=0.05, gold=True)
     # (Round 11: "Engraved" is M_Ch_Engraved now, with the cut strokes' normal map: make_engraved.)
-    out["Plaques"] = image("ch_plaques", 0.35, 0.45, craze=0.25)
+    # (Round 11b: "Plaques" is M_Ch_Plaque now: carved gilt in relief, the gold metal: make_plaque.)
     out["Brass"] = MAT.spec("M_Metal", {"Roughness": 0.36, "Metallic": 1.0, "Variation": 0.14, "NoiseScale": 0.1, "PatinaAmount": 0.25},
                             {"BaseColor": lin(0xC9A266), "PatinaColor": lin(0x4A4636)},
                             photo=("M1", dict(colour_amount=0.4, normal=0.4, rough_influence=0.5, metal_amount=1.0)))
@@ -352,12 +383,14 @@ def specs():
     # (Tuned live 2026-10-25: 0x4D4F4D read paler than the brick walls, near white where a roof is seen at a grazing
     # angle; now a darker blue-grey, rougher and drier (less specular, the photograph's polish damped), with the
     # photograph's contrast and relief lowered, which also hides the faint rows left in CH_ROOFCLAY.)
-    out["Tiles"] = MAT.spec("M_Ch_Stone", MAT.merged(roof, Roughness=0.92, Specular=0.3), {"BaseColor": lin(0x373A3C)},
+    # (Round 11b: each tile its own tone from the vertex colour (VertexTone 1): the base a touch lighter for the average
+    # darkening.)
+    out["Tiles"] = MAT.spec("M_Ch_Stone", MAT.merged(roof, Roughness=0.74, Specular=0.45, VertexTone=1.0), {"BaseColor": lin(0x3E4144)},
                             photo=("CH_ROOFCLAY", dict(colour_amount=0.55, contrast=0.75, normal=0.4, rough_influence=0.3)))
     out["RoofMortar"] = MAT.spec("M_Ch_Plaster", {"Roughness": 0.93, "Variation": 0.06, "GrainAmount": 0.04, "RainStreaks": 0.2},
                                  {"BaseColor": lin(0x8A877F)}, photo=("CH_LIME", dict(colour_amount=0.5, normal=0.6, rough_influence=0.3)))
     # (Tuned live 2026-10-25: darker than the tiles now, the ridge a crisp dark line along the top; as dry as they are.)
-    out["Ridges"] = MAT.spec("M_Ch_Stone", MAT.merged(roof, MossCover=0.06, RainStreaks=0.1, Roughness=0.92, Specular=0.3), {"BaseColor": lin(0x313537)},
+    out["Ridges"] = MAT.spec("M_Ch_Stone", MAT.merged(roof, MossCover=0.06, RainStreaks=0.1, Roughness=0.78, Specular=0.42), {"BaseColor": lin(0x313537)},
                              photo=("CH_BRICKRUB", dict(contrast=0.75, normal=0.6, rough_influence=0.5)))
     # ---- 石兄: the standing Taihu rock (AMuseeTaihuRock's mesh, its RockMaterial): the same photographed limestone, paler
     #      where the rain washes it, dark in its hollows and streaks, moss on its ledges.
@@ -400,6 +433,62 @@ def make_paper():
     mpc = unreal.load_asset(f"{P.MATERIALS}/MPC_Musee")
     glow = S.multiply(m, S.multiply(m, base, S.scalar_param(m, "Glow", 45.0, -700, 700), -450, 650), S.daylight_factor(m, mpc, 0.0, -700, 800), -250, 650)
     MEL.connect_material_property(glow, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    MEL.recompile_material(m)
+    EAL.save_loaded_asset(m)
+    return m
+
+
+def make_plaque():
+    """
+    M_Ch_Plaque: the plaques and couplet boards (round 11b): black lacquer with carved, gilded characters. The atlas's
+    colour; its normal map (chenghuai_textures.plaques_normal) raises every gilt stroke with bevelled sides; the gilt
+    (the atlas's saturated gold, (r - b) / r over 0.45) is metal, bright and fairly smooth, the lacquer a satin.
+    """
+    col = MAT.texture_asset("ch_plaques")
+    nrm = MAT.texture_asset("ch_plaques_n")
+    if col is None or nrm is None:
+        warn("M_Ch_Plaque: atlas missing (run chenghuai_textures.py plaques)")
+        return None
+    nrm.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
+    nrm.set_editor_property("srgb", False)
+    EAL.save_loaded_asset(nrm)
+    m = S.new_material(FOLDER, "M_Ch_Plaque")
+    X = unreal.MaterialExpression
+    def node(cls, x, y, **props):
+        e = MEL.create_material_expression(m, cls, x, y)
+        for k, v in props.items():
+            e.set_editor_property(k, v)
+        return e
+    tc = node(unreal.MaterialExpressionTextureSampleParameter2D, -1200, -200, parameter_name="PlaqueTexture", texture=col)
+    tn = node(unreal.MaterialExpressionTextureSampleParameter2D, -700, 400, parameter_name="PlaqueNormal", texture=nrm,
+              sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+    # The gold mask: (r - b) / max(r, 0.02), less 0.45, times 4, saturated.
+    sub = node(unreal.MaterialExpressionSubtract, -950, 0)
+    MEL.connect_material_expressions(tc, "R", sub, "A")
+    MEL.connect_material_expressions(tc, "B", sub, "B")
+    mx = node(unreal.MaterialExpressionMax, -950, 100, const_b=0.02)
+    MEL.connect_material_expressions(tc, "R", mx, "A")
+    div = node(unreal.MaterialExpressionDivide, -800, 50)
+    MEL.connect_material_expressions(sub, "", div, "A")
+    MEL.connect_material_expressions(mx, "", div, "B")
+    off = node(unreal.MaterialExpressionSubtract, -650, 50, const_b=0.45)
+    MEL.connect_material_expressions(div, "", off, "A")
+    mul = node(unreal.MaterialExpressionMultiply, -500, 50, const_b=4.0)
+    MEL.connect_material_expressions(off, "", mul, "A")
+    mask = node(unreal.MaterialExpressionSaturate, -380, 50)
+    MEL.connect_material_expressions(mul, "", mask, "")
+    # Gold's base colour is its reflectance: the atlas's gilt brightened toward leaf gold.
+    gold = node(unreal.MaterialExpressionConstant3Vector, -650, -350, constant=unreal.LinearColor(1.0, 0.76, 0.36, 1.0))
+    lerp_c = node(unreal.MaterialExpressionLinearInterpolate, -250, -200)
+    MEL.connect_material_expressions(tc, "RGB", lerp_c, "A")
+    MEL.connect_material_expressions(gold, "", lerp_c, "B")
+    MEL.connect_material_expressions(mask, "", lerp_c, "Alpha")
+    MEL.connect_material_property(lerp_c, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    MEL.connect_material_property(mask, "", unreal.MaterialProperty.MP_METALLIC)
+    lerp_r = node(unreal.MaterialExpressionLinearInterpolate, -250, 150, const_a=0.38, const_b=0.24)
+    MEL.connect_material_expressions(mask, "", lerp_r, "Alpha")
+    MEL.connect_material_property(lerp_r, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    MEL.connect_material_property(tn, "RGB", unreal.MaterialProperty.MP_NORMAL)
     MEL.recompile_material(m)
     EAL.save_loaded_asset(m)
     return m
@@ -575,12 +664,14 @@ def make_materials(rebuild_masters=False):
     paper = make_paper()
     for name, parent in (("MI_Ch_Paper", paper), ("MI_Ch_Glass", make_case_glass()),
                          ("MI_Ch_CaseLamp", make_lamp()), ("MI_Ch_LanternSilk", make_lantern()),
-                         ("MI_Ch_Engraved", make_engraved()),
+                         ("MI_Ch_Engraved", make_engraved()), ("MI_Ch_Plaques", make_plaque()),
                          ("MI_Ch_Guard", unreal.load_asset(f"{P.MATERIALS}/M_Plaster"))):
         path = f"{FOLDER}/{name}"
         mi = unreal.load_asset(path) if EAL.does_asset_exist(path) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(
             name, FOLDER, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
         MEL.set_material_instance_parent(mi, parent)
+        if name == "MI_Ch_Plaques":
+            MEL.clear_all_material_instance_parameters(mi)   # (it was an M_Ch_Stone instance: its overrides don't apply)
         MEL.update_material_instance(mi)
         EAL.save_loaded_asset(mi)
         made.append(name)

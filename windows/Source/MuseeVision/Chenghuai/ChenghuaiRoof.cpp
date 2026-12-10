@@ -187,6 +187,20 @@ namespace ChenghuaiRoof
 		// Each row its own slice of the tile texture (U across, V down), so no two rows repeat.
 		const double RowU = 17.0 * Kit::Hash01(FMath::RoundToInt32(Centre * 100.0), bUpper ? 3 : 7);
 		Part.Begin(bUpper ? TEXT("Upper tile row") : TEXT("Pan row"));
+		// (Round 11b, Andy: "these grey tiles look too fake": every tile one grey, row after row. Each tile (a course of
+		// a row) now its own firing, in the vertex colour the material reads as darkening (VertexTone): reduction-fired
+		// clay varies tile to tile, a few run darker, a replaced one now and then paler; and the pans, the channels the
+		// rain runs down, carry the dirt and the lichen's dark, so the covers stand out over them as on a real roof.)
+		const int32 RowKey = FMath::RoundToInt32(Centre * 100.0) * 2 + (bUpper ? 1 : 0);
+		auto CourseTone = [&](int32 Course) -> FColor
+		{
+			const double H = Kit::Hash01(RowKey * 977 + Course, 11), Odd = Kit::Hash01(RowKey * 977 + Course, 13);
+			double Dark = 0.16 * H + (bUpper ? 0.0 : 0.2);
+			if (Odd > 0.94) { Dark += 0.18; }        // a tile fired darker
+			else if (Odd < 0.03) { Dark -= 0.12; }   // a newer replacement, paler
+			const uint8 V = static_cast<uint8>(FMath::Clamp(255.0 * (1.0 - FMath::Clamp(Dark, 0.0, 0.6)), 0.0, 255.0));
+			return FColor(V, V, V, 255);
+		};
 		for (int32 e = 0; e < NP; ++e)
 		{
 			const int32 J0 = e, J1 = (e + 1) % NP;
@@ -207,6 +221,7 @@ namespace ChenghuaiRoof
 			{
 				M.Vertex(PointAt(J0, K), NormalAt(J0, K, N0), FVector2D(RowU + Shape.P[J0].X, ArcAt(DOf(J0, K))));
 				M.Vertex(PointAt(J1, K), NormalAt(J1, K, N1), FVector2D(RowU + Shape.P[J1].X, ArcAt(DOf(J1, K))));
+				M.Paint(M.Positions.Num() - 2, CourseTone((K + 1) / 4));
 			}
 			for (int32 k = 0; k + 1 < Ks.Num(); ++k)
 			{

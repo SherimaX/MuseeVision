@@ -424,13 +424,20 @@ namespace ChenghuaiHouse
 		Kit::Box(Out[CB::RedLacquer], TEXT("Door frame"), FVector(CH::ChuihuaColX1 - 0.24, CH::ChuihuaFrontY - 0.07, F), FVector(CH::ChuihuaColX1 - 0.12, CH::ChuihuaFrontY + 0.07, DH));
 		Kit::Box(Out[CB::RedLacquer], TEXT("Door head"), FVector(CH::ChuihuaColX0 + 0.12, CH::ChuihuaFrontY - 0.07, DH), FVector(CH::ChuihuaColX1 - 0.12, CH::ChuihuaFrontY + 0.07, LintelBottom + 0.002));
 		Kit::Box(Out[CB::RedLacquer], TEXT("Door sill"), FVector(CH::ChuihuaColX0 + 0.12, CH::ChuihuaFrontY - 0.08, F), FVector(CH::ChuihuaColX1 - 0.12, CH::ChuihuaFrontY + 0.08, F + 0.12));
-		// The green screen door (屏门) on the back columns' line, shut: four panels, a red disc with a character on each.
-		for (int32 k = 0; k < 4; ++k)
+		// The green screen door (屏门) on the back columns' line, shut: four leaves.
+		// (Round 11, Andy: "I can see through it ... the texts on the other side look like they're from a computer". The
+		// leaves stood 2 cm apart, so the court showed through three slits; now they fill the frame and lap a few
+		// millimetres at each joint (the joint a hairline shadow, as a shut 屏门's are), and the printed 斗方 discs
+		// with their characters are gone: plain green leaves.)
 		{
-			const double X0 = CH::ChuihuaColX0 + 0.14 + 0.63 * k, X1 = X0 + 0.61;
-			Kit::Box(Out[CB::GreenLacquer], TEXT("Screen panel"), FVector(X0, CH::ChuihuaScreenY - 0.03, F + 0.13), FVector(X1, CH::ChuihuaScreenY + 0.03, DH - 0.02));
-			ChenghuaiPaint::AtlasDisc(Out[CB::Plaques], FVector(0.5 * (X0 + X1), CH::ChuihuaScreenY + 0.032, F + 1.75), FVector(0, 1, 0), FVector::UpVector, 0.16,
-									  ChenghuaiPlaques::Rect(ChenghuaiPlaques::DiscZhai - k));
+			const double X0F = CH::ChuihuaColX0 + 0.12, Leaf = (CH::ChuihuaColX1 - CH::ChuihuaColX0 - 0.24) / 4.0;
+			for (int32 k = 0; k < 4; ++k)
+			{
+				const double X0 = X0F + Leaf * k - (k > 0 ? 0.004 : 0.0), X1 = X0F + Leaf * (k + 1);
+				const double Proud = 0.003 * (k % 2);   // alternate leaves a hair proud, so the laps never z-fight
+				Kit::Box(Out[CB::GreenLacquer], TEXT("Screen panel"), FVector(X0, CH::ChuihuaScreenY - 0.03 - Proud, F + 0.12),
+						 FVector(X1, CH::ChuihuaScreenY + 0.03 + Proud, DH - 0.015));
+			}
 		}
 		Kit::Box(Out[CB::RedLacquer], TEXT("Screen head"), FVector(CH::ChuihuaColX0 + 0.12, CH::ChuihuaScreenY - 0.06, DH - 0.02), FVector(CH::ChuihuaColX1 - 0.12, CH::ChuihuaScreenY + 0.06, DH + 0.12));
 		Kit::Box(Out[CB::RedLacquer], TEXT("Screen board"), FVector(CH::ChuihuaColX0 + 0.12, CH::ChuihuaScreenY - 0.025, DH + 0.12), FVector(CH::ChuihuaColX1 - 0.12, CH::ChuihuaScreenY + 0.025, LintelBottom + 0.002));
@@ -451,8 +458,10 @@ namespace ChenghuaiHouse
 		// The heart: 1.8 m square, its face 2 cm back in a moulded frame; the carving is the plaques' atlas (cell 20).
 		const double HC = 1.8, CZ = 0.55 + 0.25 + 0.5 * HC + 0.1;
 		Kit::Box(Out[CB::BrickFine], TEXT("Heart frame"), FVector(-0.5 * HC - 0.1, Y0 - 0.001, CZ - 0.5 * HC - 0.1), FVector(0.5 * HC + 0.1, Y0 + 0.035, CZ + 0.5 * HC + 0.1));
-		ChenghuaiPaint::AtlasQuad(Out[CB::Plaques], FVector(0.0, Y0 + 0.036, CZ), FVector(0, 1, 0), FVector::UpVector, 0.5 * HC, 0.5 * HC,
-								  ChenghuaiPlaques::Rect(ChenghuaiPlaques::ScreenHeart));
+		// (Round 11b: carved, not printed: the engraved atlas's lower left quarter, colour and normal map, honed; Andy found
+		// the plaques' picture of it, characters and all, "printed text".)
+		ChenghuaiPaint::AtlasQuad(Out[CB::Engraved], FVector(0.0, Y0 + 0.036, CZ), FVector(0, 1, 0), FVector::UpVector, 0.5 * HC, 0.5 * HC,
+								  FBox2D(FVector2D(0.0, 0.5), FVector2D(0.5, 1.0)));
 		// Cornice and roof.
 		for (int32 k = 0; k < 4; ++k)
 		{

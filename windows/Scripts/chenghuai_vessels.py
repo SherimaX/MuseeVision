@@ -273,7 +273,7 @@ COURT = {
     # at the rim and the foot.
     "fishbowl": dict(profile=[(0.0, 0.01), (0.34, 0.01), (0.36, 0.0), (0.4, 0.0), (0.42, 0.04), (0.5, 0.2), (0.55, 0.42), (0.56, 0.58),
                               (0.575, 0.63), (0.585, 0.655), (0.57, 0.668), (0.545, 0.66), (0.535, 0.6), (0.52, 0.42), (0.46, 0.18),
-                              (0.36, 0.06), (0.0, 0.05)], glaze=(62, 74, 60), rim=(88, 72, 52), foot=(100, 82, 62), height=0.668, open=True),
+                              (0.36, 0.06), (0.0, 0.05)], glaze=(44, 62, 46), rim=(92, 66, 44), foot=(104, 80, 58), height=0.668, open=True),
     # A pomegranate's tub: a dark-glazed pot 0.62 across and 0.46 high.
     "tub": dict(profile=[(0.0, 0.01), (0.2, 0.01), (0.21, 0.0), (0.24, 0.0), (0.25, 0.03), (0.28, 0.2), (0.305, 0.4), (0.315, 0.445),
                          (0.31, 0.46), (0.29, 0.455), (0.285, 0.4), (0.26, 0.22), (0.23, 0.06), (0.0, 0.05)],
@@ -282,27 +282,57 @@ COURT = {
 
 
 def paint_court(name, spec):
-    """A plain glaze: mottled, pooling darker low on the wall, thin (the body showing) at the rim and the foot."""
+    """A stoneware glaze as it fires: thin and breaking brown over the body at the rim and the foot (a soft band, not a
+    line), pooling deeper and darker low on the wall, run in fine vertical streaks where it flowed in the kiln, iron
+    specks, and a gentle mottle.
+    (Round 11b, Andy on the court's lotus bowl: "looks like plastic": one flat green with a broad 8% mottle under a clear
+    coat read as moulded plastic; real 鱼缸 glaze has the runs, the breaks and the depth.)"""
     import numpy as np
     from scipy import ndimage
     rng = np.random.default_rng(len(name) * 7)
     walk = spec["profile"]
     vs = arc(walk)
     lip = max(range(len(walk)), key=lambda i: (walk[i][1], walk[i][0]))
-    out = np.zeros((TEX_H // 2, TEX_W // 2, 3), np.float32)
-    H, W = out.shape[:2]
+    H, W = TEX_H // 2, TEX_W // 2
     g = np.array(spec["glaze"], np.float32) / 255
+    rim = np.array(spec["rim"], np.float32) / 255
+    foot = np.array(spec["foot"], np.float32) / 255
+    v = (np.arange(H) + 0.5) / H
+    # Where each row sits: the outer wall runs from the foot (vs[4]) up to the lip; inside, back down.
+    v_foot, v_lip = vs[min(4, len(vs) - 1)], vs[lip]
+    up = np.clip((v - v_foot) / max(1e-3, v_lip - v_foot), 0, 1)          # 0 at the foot, 1 at the lip (outside)
+    inside = v > v_lip
+    # The glaze's thickness: thin at the lip (breaking to the body's brown), thick low on the wall where it pooled.
+    break_rim = np.exp(-((v - v_lip) / 0.025) ** 2)
+    break_foot = np.clip((v_foot + 0.02 - v) / 0.03, 0, 1)
+    pool = np.where(inside, 0.0, np.clip(1.0 - up / 0.35, 0, 1) * (1 - break_foot))
+    # Runs: noise stretched down the wall, finer near the lip where the glaze ran thin.
+    runs = ndimage.gaussian_filter(rng.standard_normal((H // 16, W)), (0.6, 1.2))
+    runs = ndimage.zoom(runs, (H / runs.shape[0], 1), order=1)[:H, :W]
+    runs /= runs.std() + 1e-6
     mott = ndimage.gaussian_filter(rng.standard_normal((H // 4, W // 4)), 2.0)
     mott = ndimage.zoom(mott, 4, order=1)[:H, :W]
+    mott /= mott.std() + 1e-6
+    fine = ndimage.gaussian_filter(rng.standard_normal((H, W)), 1.0)
+    fine /= fine.std() + 1e-6
+    out = np.empty((H, W, 3), np.float32)
+    deep = g * np.array([0.72, 0.78, 0.74], np.float32)                   # pooled glaze: deeper, a touch bluer
     for r in range(H):
-        v = (r + 0.5) / H
-        k = min(range(len(vs) - 1), key=lambda i: 0 if vs[i] <= v <= vs[i + 1] else min(abs(vs[i] - v), abs(vs[i + 1] - v)))
-        col = g.copy()
-        if k < 4:
-            col = np.array(spec["foot"], np.float32) / 255
-        elif abs(k - lip) <= 1:
-            col = np.array(spec["rim"], np.float32) / 255
-        out[r] = col * (1 + 0.08 * mott[r:r + 1].T[:, 0][:, None] / (mott.std() + 1e-6)) if False else col[None, :] * (1 + 0.08 * mott[r][:, None] / (mott.std() + 1e-6))
+        col = g * (1 - pool[r]) + deep * pool[r]
+        t = max(break_rim[r], break_foot[r])
+        body = foot if break_foot[r] > break_rim[r] else rim
+        col = col * (1 - t) + body * t
+        if inside[r]:
+            col = col * 0.82                                                 # the inside, under water and algae
+        shade = 1 + 0.07 * runs[r] * (0.5 + 0.5 * up[r]) + 0.04 * mott[r] + 0.02 * fine[r]
+        out[r] = col[None, :] * shade[:, None]
+        # Where a run thins over the shoulder the body's brown shows through it.
+        thin = np.clip(runs[r] - 1.2, 0, 1) * 0.35 * up[r] * (not inside[r])
+        out[r] = out[r] * (1 - thin[:, None]) + rim[None, :] * thin[:, None]
+    # Iron specks: small dark spots in the glaze.
+    specks = (rng.random((H, W)) > 0.9993).astype(np.float32)
+    specks = ndimage.gaussian_filter(specks, 0.7) * 6
+    out *= (1 - np.clip(specks, 0, 0.4))[:, :, None]
     return walk, np.clip(out, 0, 1)
 
 

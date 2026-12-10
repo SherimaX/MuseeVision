@@ -30,6 +30,7 @@ namespace ChenghuaiBuild
 		Rockery,         // 青石 / 太湖石: the rockery, the pond's edging stones
 		PondBed,         // the pond's dark stone bed
 		BlueStone,       // 青石 bluestone slabs: the garden's steps, the bridge, the water pavilion's base
+		Granite,         // 金山石 granite: the zigzag bridge's long slabs and its piers (no joint grid: the joints are real)
 		Engraved,        // 书条石: the twelve engraved stones in the walk's wall (an atlas, T_ch_shutiao)
 		// Timber (the Frame component, with collision).
 		RedLacquer,      // 铁红 iron-oxide red: columns, lattice frames, doors

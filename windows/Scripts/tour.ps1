@@ -135,6 +135,8 @@ $Tour = @(
     @{ Id = "ch-gallery";     Pose = "-15.65,-30.4,0.45,-90,2"; Hour = 14 },
     @{ Id = "ch-tianqing";    Pose = "-16.9,-36.2,0.45,180,-4"; Hour = 14 },
     @{ Id = "ch-hall";        Pose = "-9.2,-46.2,0.75,-90,8";   Hour = 14 },
+    @{ Id = "ch-hallfloor";   Pose = "-9.2,-46.6,0.75,-90,-30"; Hour = 14 },   # the oiled floor's traced reflections
+    @{ Id = "ch-pillars";     Pose = "-15.65,-33.4,0.45,90,2";  Hour = 14 },   # the gallery's columns, their oil's sheen
     @{ Id = "ch-qingbi";      Pose = "-14.0,-49.0,0.75,180,0";   Hour = 14 },
     @{ Id = "ch-changnan";    Pose = "-2.4,-36.2,0.45,0,-4";    Hour = 14 },
     @{ Id = "ch-rear";        Pose = "-9.2,-53.2,0,180,4";      Hour = 14 },

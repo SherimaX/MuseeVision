@@ -31,7 +31,7 @@ namespace ChenghuaiActor
 	const TCHAR* PartNames[CB::PartCount] = {
 		TEXT("BrickFine"), TEXT("BrickHairline"), TEXT("BrickPointed"), TEXT("PlasterWhite"), TEXT("PlasterRoom"), TEXT("StoneKerb"),
 		TEXT("FloorLarge"), TEXT("FloorSmall"), TEXT("CourtPaving"), TEXT("CourtPath"), TEXT("GardenPebble"), TEXT("GardenGround"),
-		TEXT("Rockery"), TEXT("PondBed"), TEXT("BlueStone"), TEXT("Engraved"),
+		TEXT("Rockery"), TEXT("PondBed"), TEXT("BlueStone"), TEXT("Granite"), TEXT("Engraved"),
 		TEXT("RedLacquer"), TEXT("RafterRed"), TEXT("PaintedBeam"), TEXT("GreenLacquer"), TEXT("BlackLacquer"), TEXT("Nanmu"), TEXT("Chestnut"),
 		TEXT("Paper"), TEXT("Brass"), TEXT("Plaques"), TEXT("CaseSilk"), TEXT("CaseLamp"), TEXT("LanternSilk"),
 		TEXT("Tiles"), TEXT("RoofMortar"), TEXT("Ridges"), TEXT("Glass"), TEXT("Guard")};
