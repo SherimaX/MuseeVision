@@ -175,6 +175,8 @@ namespace ChenghuaiKit
 	}
 
 	/** A closed box. */
+	inline double Hash01(int32 I, int32 K);
+
 	inline void Box(FPart& Part, const FString& Name, const FVector& Lo, const FVector& Hi)
 	{
 		Part.Begin(Name);
@@ -183,13 +185,22 @@ namespace ChenghuaiKit
 		// (Round 11c: a standing timber member's grain runs up it. The faces' metre UVs ran U across, so a post's oak or the
 		// red's telegraphed grain lay sideways; on a box clearly taller than it is wide, the side faces' U runs up it.)
 		const FVector D = Hi - Lo;
-		if (Part.bGrainUp && FMath::Abs(D.Z) > 1.5 * FMath::Max(FMath::Abs(D.X), FMath::Abs(D.Y)))
+		if (!Part.bGrainUp) { return; }
+		if (FMath::Abs(D.Z) > 1.5 * FMath::Max(FMath::Abs(D.X), FMath::Abs(D.Y)))
 		{
 			for (int32 i = First; i < Part.M.Positions.Num(); ++i)
 			{
 				if (FMath::Abs(Part.M.Normals[i].Z) < 0.7) { Part.M.UVs[i] = FVector2D(Part.M.Positions[i].Z, Part.M.UVs[i].X); }
 			}
 		}
+		// (11q: a box's face UVs were its absolute world metres, tens of metres out; the timber's wear photograph on
+		// them came back as ribs a few centimetres apart across every flat member (the same photograph in world
+		// projection: none). Each timber box's UVs now start near zero, each at its own place in the photograph.)
+		FVector2D Min(TNumericLimits<double>::Max(), TNumericLimits<double>::Max());
+		for (int32 i = First; i < Part.M.Positions.Num(); ++i) { Min = FVector2D(FMath::Min(Min.X, Part.M.UVs[i].X), FMath::Min(Min.Y, Part.M.UVs[i].Y)); }
+		const int32 Seed = FMath::RoundToInt32(Lo.X * 37.0 + Lo.Y * 61.0 + Lo.Z * 13.0);
+		const FVector2D Shift = FVector2D(FMath::Floor(Min.X), FMath::Floor(Min.Y)) - FVector2D(2.0 * Hash01(Seed, 3), 2.0 * Hash01(Seed, 5));
+		for (int32 i = First; i < Part.M.Positions.Num(); ++i) { Part.M.UVs[i] -= Shift; }
 	}
 
 	/**

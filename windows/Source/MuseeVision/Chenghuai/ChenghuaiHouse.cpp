@@ -850,6 +850,33 @@ namespace ChenghuaiBuild
 		ChenghuaiHouse::BuildHouse(Out);
 		BuildGarden(Out);
 		BuildDisplay(Out);
+		// (11q: the timber's UVs are world metres, tens of metres out, and the procedural mesh keeps its UVs at half
+		// precision: a centimetre or more a step out there, different at every vertex row along a member, so the wear
+		// photograph jumped row to row and came back as ribs across every long flat member (in world projection: none).
+		// Each solid's UVs are moved by whole metres to start near zero; the photograph's place on it is unchanged.)
+		for (int32 p = 0; p < PartCount; ++p)
+		{
+			FPart& Part = Out[p];
+			if (!Part.bGrainUp) { continue; }
+			auto& M = Part.M;
+			for (int32 g = 0; g < Part.Groups.Num(); ++g)
+			{
+				const int32 I0 = Part.Groups[g].FirstIndex;
+				const int32 I1 = g + 1 < Part.Groups.Num() ? Part.Groups[g + 1].FirstIndex : M.Indices.Num();
+				TSet<int32> Verts;
+				FVector2D Min(TNumericLimits<double>::Max(), TNumericLimits<double>::Max());
+				for (int32 i = I0; i < I1; ++i)
+				{
+					const int32 V = M.Indices[i];
+					if (!M.UVs.IsValidIndex(V) || Verts.Contains(V)) { continue; }
+					Verts.Add(V);
+					Min = FVector2D(FMath::Min(Min.X, M.UVs[V].X), FMath::Min(Min.Y, M.UVs[V].Y));
+				}
+				if (Verts.Num() == 0) { continue; }
+				const FVector2D Shift(FMath::Floor(Min.X), FMath::Floor(Min.Y));
+				for (const int32 V : Verts) { M.UVs[V] -= Shift; }
+			}
+		}
 		return Out;
 	}
 

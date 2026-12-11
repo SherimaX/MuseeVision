@@ -482,11 +482,18 @@ def derive_paintwear():
         x, y = rng.uniform(0, n, 2)
         cv2.ellipse(worn, (int(x), int(y)), (int(rng.uniform(6, 30)), int(rng.uniform(3, 10))), 0, 0, 360, 1.0, -1, cv2.LINE_AA)
     worn = cv2.GaussianBlur(worn, (0, 0), 3)
-    lum = 1.0 + 0.025 * grain + 0.10 * fade + 0.04 * blot - 0.35 * checks - 0.06 * craze
+    # (11q: the grain and the crazing are a millimetre's detail; drawn into the colour and the sheen they beat against
+    # the pixel grid on a flat member a few metres off and came back as ribs a hand apart (A/B against the veneer:
+    # gone with it). They stay, softened to the scale a visitor sees, and quieter; the patches, checks and worn places
+    # carry the age.)
+    grain = cv2.GaussianBlur(grain, (0, 0), 2.5)
+    grain /= grain.std() + 1e-9
+    craze = cv2.GaussianBlur(craze, (0, 0), 1.5)
+    lum = 1.0 + 0.012 * grain + 0.10 * fade + 0.04 * blot - 0.35 * checks - 0.025 * craze
     colour = np.clip(0.45 * lum, 0, 1)[..., None] * np.ones(3, np.float32)
     ground = np.array([0.55, 0.52, 0.48], np.float32)
     colour = colour * (1 - 0.6 * worn[..., None]) + ground * 0.6 * worn[..., None]
-    rough = np.clip(0.5 + 0.12 * fade + 0.05 * blot + 0.15 * craze + 0.2 * worn, 0, 1)
+    rough = np.clip(0.5 + 0.12 * fade + 0.05 * blot + 0.04 * craze + 0.2 * worn, 0, 1)
     ao = np.clip(1.0 - 0.6 * checks - 0.1 * craze, 0, 1)
     h_mm = 0.02 * grain - 0.3 * checks - 0.04 * craze - 0.05 * worn
     mm = 1000.0 / px_m
