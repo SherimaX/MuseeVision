@@ -176,6 +176,73 @@ namespace ChenghuaiRockery
 
 	double RockeryHeight(const FVector2D& P) { return FMath::Max(0.0, Height(P)); }
 
+	/**
+	 * A weathered bank stone (round 11c, Andy: the pond's stones "had the same issues as the old bridge": each was an
+	 * extruded outline, sharp-rimmed, a flat lid on vertical walls, a row of drums). Now a rounded block as water and
+	 * frost leave one: a superellipsoid (boxy in plan, its top and foot rounded over) roughened by six smooth waves of its
+	 * own, a slope to its top, its underside flattened where it beds. Normals from the surface itself, no hard edge.
+	 */
+	void Boulder(FPart& Part, const FVector& C, double RX, double RY, double RZ, double Yaw, int32 Seed, double Flat, double Water)
+	{
+		Part.Begin(TEXT("Edge rock"));
+		// (11m: at 0.5-0.75 / 0.4-0.6 and 7 % of waves they read as pale pillows. Boxier now, as the references' bank
+		// stones are blocks with flattish faces, and their waves stronger, a few sharp enough to read as old breaks.)
+		constexpr int32 NU = 28, NV = 14;
+		const double EH = 0.28 + 0.2 * Kit::Hash01(Seed, 41), EV = 0.22 + 0.15 * Kit::Hash01(Seed, 43);
+		FVector Dirs[6];
+		double Freq[6], Phase[6], Amp[6];
+		for (int32 k = 0; k < 6; ++k)
+		{
+			const double A = 6.2831853 * Kit::Hash01(Seed * 7 + k, 45), B = FMath::Acos(2.0 * Kit::Hash01(Seed * 7 + k, 47) - 1.0);
+			Dirs[k] = FVector(FMath::Sin(B) * FMath::Cos(A), FMath::Sin(B) * FMath::Sin(A), FMath::Cos(B));
+			Freq[k] = (k < 2 ? 1.6 : (k < 4 ? 3.4 : 7.0)) * (0.8 + 0.4 * Kit::Hash01(Seed * 7 + k, 49));
+			Phase[k] = 6.2831853 * Kit::Hash01(Seed * 7 + k, 51);
+			Amp[k] = k < 2 ? 0.09 : (k < 4 ? 0.05 : 0.025);
+		}
+		const double SlopeX = 0.25 * (Kit::Hash01(Seed, 53) - 0.5), SlopeY = 0.25 * (Kit::Hash01(Seed, 55) - 0.5);
+		const FQuat Q(FVector::UpVector, Yaw);
+		auto Sp = [](double X, double E) { return FMath::Sign(X) * FMath::Pow(FMath::Abs(X), E); };
+		auto At = [&](double U, double V) -> FVector
+		{
+			const double Th = 6.2831853 * U, Ph = -1.5707963 + 3.1415927 * V;
+			const double CP = FMath::Cos(Ph);
+			FVector D(Sp(CP, EV) * Sp(FMath::Cos(Th), EH), Sp(CP, EV) * Sp(FMath::Sin(Th), EH), Sp(FMath::Sin(Ph), EV));
+			double Bump = 0.0;
+			const FVector Dn = D.GetSafeNormal();
+			for (int32 k = 0; k < 6; ++k) { Bump += Amp[k] * FMath::Sin(FVector::DotProduct(Dn, Dirs[k]) * Freq[k] * 3.1415927 + Phase[k]); }
+			FVector L(D.X * RX, D.Y * RY, D.Z * RZ);
+			L *= 1.0 + Bump;
+			if (L.Z > 0.0) { L.Z += RZ * (SlopeX * D.X + SlopeY * D.Y); }
+			L.Z = FMath::Max(L.Z, -Flat * RZ);
+			return C + Q.RotateVector(L);
+		};
+		const double Circ = 3.1415927 * (RX + RY);
+		Kit::GridPatch(Part.M, NU, NV, [&](int32 I, int32 J, FVector& P, FVector& N, FVector2D& UV)
+		{
+			const double U = double(I) / NU, V = double(J) / NV;
+			P = At(U, V);
+			if (J == 0 || J == NV) { N = FVector(0, 0, J == 0 ? -1.0 : 1.0); }
+			else
+			{
+				const double E = 1e-3;
+				const FVector DU = At(U + E, V) - At(U - E, V), DV = At(U, V + E) - At(U, V - E);
+				N = FVector::CrossProduct(DU, DV).GetSafeNormal();
+				if (FVector::DotProduct(N, P - C) < 0.0) { N = -N; }
+			}
+			UV = FVector2D(U * Circ, V * 3.1415927 * RZ);
+		});
+		// Each stone its own tone, and wet-dark from a hand above the water down (M_Ch_StoneRelief's VertexTone).
+		const double Tone = 0.72 + 0.28 * Kit::Hash01(Seed, 57);
+		FMeshData& M = Part.M;
+		while (M.Colors.Num() < M.Positions.Num()) { M.Colors.Add(FColor::White); }
+		for (int32 i = M.Positions.Num() - (NU + 1) * (NV + 1); i < M.Positions.Num(); ++i)
+		{
+			const double Wet = FMath::Clamp((Water + 0.12 - M.Positions[i].Z) / 0.12, 0.0, 1.0);
+			const uint8 V = static_cast<uint8>(255.0 * Tone * (1.0 - 0.4 * Wet));
+			M.Colors[i] = FColor(V, V, V, 255);
+		}
+	}
+
 	void EdgeRocks(FPart& Part, const TArray<FVector2D>& Edge, double Ground, double Water)
 	{
 		const int32 N = Edge.Num();
@@ -202,20 +269,15 @@ namespace ChenghuaiRockery
 					if (Layer == 2 && Kit::Hash01(Id, 21) > 0.4) { continue; }
 					const double R = (Layer == 0 ? 0.46 : (Layer == 1 ? 0.32 : 0.36)) * (0.6 + 0.8 * Kit::Hash01(Id, 1 + Layer));
 					const FVector2D C = Layer == 2 ? P + ToWater * (0.22 + 0.15 * Kit::Hash01(Id, 23)) : P;
-					TArray<FVector2D> Outline;
-					const int32 NS = 11;
-					const double Rot = Kit::Hash01(Id, 9 + Layer) * 6.28;
-					for (int32 k = 0; k < NS; ++k)
-					{
-						const double T = Rot + 6.2831853 * k / NS;
-						const double Rr = R * (0.55 + 0.7 * Kit::Hash01(Id * 13 + k, 3 + Layer));
-						Outline.Add(C + FVector2D(FMath::Cos(T) * Rr * 1.3, FMath::Sin(T) * Rr) .GetRotated(FMath::RadiansToDegrees(FMath::Atan2(Along.Y, Along.X))));
-					}
+					const double Rot = (Kit::Hash01(Id, 9 + Layer) - 0.5) * 0.9;
 					double Z0 = Layer == 0 ? Water - 0.35 : Ground - 0.05;
 					double Z1 = Layer == 0 ? Ground - 0.06 + 0.16 * Kit::Hash01(Id, 5) : Ground + 0.05 + 0.45 * Kit::Hash01(Id, 7);
 					if (Layer == 2) { Z0 = Ground - 0.04 + 0.05 * Kit::Hash01(Id, 25); Z1 = Z0 + 0.09 + 0.06 * Kit::Hash01(Id, 27); }
 					if (Layer == 1 && Kit::Hash01(Id, 11) < 0.45) { continue; }   // not every stone has a second
-					Kit::Prism(Part, TEXT("Edge rock"), Outline, Z0, Z1, true);
+					// (rounded over, so it stands a little prouder than the old prism's lid; its foot bedded)
+					const double HZ = 0.5 * (Z1 - Z0) * 1.12;
+					Boulder(Part, FVector(C.X, C.Y, 0.5 * (Z0 + Z1) + 0.03), R * 1.2 * (0.85 + 0.3 * Kit::Hash01(Id, 31 + Layer)),
+							R * (0.75 + 0.3 * Kit::Hash01(Id, 33 + Layer)), HZ, FMath::Atan2(Along.Y, Along.X) + Rot, Id * 3 + Layer, Layer == 0 ? 0.45 : 0.7, Water);
 				}
 				++Id;
 				S += 0.6 + 0.35 * Kit::Hash01(Id, 2);

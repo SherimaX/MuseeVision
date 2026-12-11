@@ -30,6 +30,8 @@ namespace ChenghuaiKit
 	{
 		FMeshData M;
 		TArray<FGroup> Groups;
+		/** Timber: a standing box's side faces take their grain (U) up it (Kit::Box). */
+		bool bGrainUp = false;
 
 		/** Starts the next solid. Runs of different sections with the same Assembly are checked as one solid. */
 		void Begin(const FString& Name, bool bClosed = true, const FString& Assembly = FString())
@@ -176,7 +178,18 @@ namespace ChenghuaiKit
 	inline void Box(FPart& Part, const FString& Name, const FVector& Lo, const FVector& Hi)
 	{
 		Part.Begin(Name);
+		const int32 First = Part.M.Positions.Num();
 		Part.M.Box(Lo, Hi, FMeshData::AllFaces);
+		// (Round 11c: a standing timber member's grain runs up it. The faces' metre UVs ran U across, so a post's oak or the
+		// red's telegraphed grain lay sideways; on a box clearly taller than it is wide, the side faces' U runs up it.)
+		const FVector D = Hi - Lo;
+		if (Part.bGrainUp && FMath::Abs(D.Z) > 1.5 * FMath::Max(FMath::Abs(D.X), FMath::Abs(D.Y)))
+		{
+			for (int32 i = First; i < Part.M.Positions.Num(); ++i)
+			{
+				if (FMath::Abs(Part.M.Normals[i].Z) < 0.7) { Part.M.UVs[i] = FVector2D(Part.M.Positions[i].Z, Part.M.UVs[i].X); }
+			}
+		}
 	}
 
 	/**

@@ -294,7 +294,9 @@ def specs():
     # (Round 11: the photographed set's own ochre (colour 0.75) made the rockery a yellow-brown sandstone; Taihu stone is a
     # grey limestone, blue-grey where it is clean, darker in its hollows (the approved views 18, 19). Its colour down to a
     # trace, the base a cool grey; the relief, pits and moss as they were.)
-    out["Rockery"] = MAT.spec("M_Ch_StoneRelief", rock, {"BaseColor": lin(0x7A7D7E)},
+    # (Round 11c: the pond's bank stones carry their own tone and a wet-dark band at the water in vertex colour; the
+    # rockery's mass has none, white, so VertexTone leaves it as it was.)
+    out["Rockery"] = MAT.spec("M_Ch_StoneRelief", MAT.merged(rock, VertexTone=1.0), {"BaseColor": lin(0x7A7D7E)},
                               photo=("CH_TAIHU", dict(colour_amount=0.12, contrast=1.35, normal=1.4, rough_influence=0.5, relief_cm=3.0)))
     out["PondBed"] = MAT.spec("M_Stone", MAT.merged(NJ, UB, StrataAmount=0.0, PoreAmount=0.0, BlockTone=0.0, MacroVariation=0.1, Roughness=0.45,
                                                    ClearCoat=0.0, Specular=0.5),
@@ -330,30 +332,58 @@ def specs():
     # the red faintly along the grain, the grain running unbroken the column's whole height (one trunk: the photograph
     # along UV0's U, no block shift, a 2.4 m tile so no repeat reads on a 3.5 m column). The crazing gives way to it.)
     s = MAT.merged(MAT.OAK_BOARDS, GrainAmount=0.0, FigureAmount=0.0, BoardWidth=1.0, BoardLength=40.0, BoardTone=0.0, BoardHue=0.0,
-                   BoardJoint=0.0, Variation=0.0, Roughness=0.3, ClearCoat=1.0, ClearCoatRoughness=0.05, LacquerWear=0.0,
-                   Anisotropy=0.0, Specular=0.5, FootDirt=0.06, DustUp=0.06, SplashZone=0.15)
+                   BoardJoint=0.0, Variation=0.0, Roughness=0.52, ClearCoat=0.15, ClearCoatRoughness=0.34, LacquerWear=0.0,
+                   Anisotropy=0.0, Specular=0.4, FootDirt=0.08, DustUp=0.08, SplashZone=0.15)
+    # (11p: the gallery's panels and the door frames carried ribbed stripes, fanning to the vanishing point: the coat
+    # mirroring the rafters overhead, every rafter a stripe, sharp because the coat (0.24) and the wear's smoother
+    # patches (down to 0.37) were under Lumen's 0.45 trace cutoff. An old oil is a satin: the coat thin and soft (0.15
+    # at 0.34), the paint 0.52, so the sky and the eaves come back as a broad sheen, not a picture.)
     # (Round 11b, Andy: "everything in this room looks matte". A whole gloss pass: the oil coats full and smooth
     # (clear coat 1, 0.05), the hall's waxed floor one even mirror-sheen, the worn paving, bluestone and granite under
     # Lumen's 0.45 trace cutoff or near it, the roof's clay a dull sheen. Brick and plaster stay matt, as they are.)
     # (The drift and the wear were read in the world box projection, whose axis changes at 45° round a drum: two
     # different patches met in a hard vertical line on every column. Off: the coat's variety is the grain's, in UV0.)
-    out["RedLacquer"] = MAT.spec("M_Ch_Wood", s, {"BaseColor": lin(0x441A1C)},
-                                 photo=("CH_NANMU", dict(colour_amount=0.22, contrast=0.9, normal=0.08, rough_influence=0.12, use_uv0=True,
-                                                         swap_uv=False, block_shift=0.0, scale=2.4)))
+    # (Round 11c, Andy on 11k: "they are too glossy now. real wood have the slight textures". Oil on timber is a satin:
+    # the coat half as thick and softer (1.0 at 0.05 -> 0.45 at 0.2), the paint under it 0.4, so the sky no longer
+    # mirrors whole in a column; the grain telegraphs through it again, in the relief (0.08 -> 0.35) and in the sheen,
+    # which dulls a little along the grain's open lines (rough_influence 0.12 -> 0.45). Still under the 0.45 trace cutoff.)
+    # (Round 11c, Andy on 11m: "color on wood still feels fake". Measured in the shots: the red sat at hue 356-358, a
+    # crimson on the magenta side, and where the coat caught the sky it washed to a pink (saturation 0.28). Real iron-
+    # oxide red (铁红) under old tung oil is on the other side of red, toward brown and orange (hue 5-12), and its oil
+    # is too old to mirror the sky: the base turned to 0x4A1E16, the coat thinner and softer (0.45 at 0.2 -> 0.3 at
+    # 0.24), the specular down, the dust and the foot's dirt a little more.)
+    # (11o: no normal from the wear: its relief is a few hundredths of a millimetre, and in an 8-bit normal map that is
+    # 15 levels, which the sun drew as ribs across every member. The wear is in the colour, the sheen and the occlusion.
+    # And the red a little greyer: it measured 0.65 saturated in the sun, a new coat's; an old one's chalks toward 0.55.)
+    out["RedLacquer"] = MAT.spec("M_Ch_Wood", s, {"BaseColor": lin(0x47221C)},
+                                 photo=("CH_PAINTWEAR", dict(colour_amount=1.0, contrast=1.0, normal=0.0, rough_influence=0.5, use_uv0=True,
+                                                             swap_uv=False, block_shift=0.0)))
+    # (Round 11c, Andy on a red post: "this feels way too uniform". One flat red under a sideways veneer smear. Now the
+    # coat's own wear along each member (chenghuai_pbr.derive_paintwear, 2 m a tile, U up a post since Kit::Box turns
+    # a tall box's grain upright): long faded and re-oiled patches, the grain faintly through, the timber's checks, the
+    # oil's crazing, a few places worn to the ground; the sheen varies with them.)
     # (Round 6: the painted halls' rafters and the brackets (雀替) are this green too: the references' deep blue-green,
     # not a mint that read flat in the sun (0x284A3D -> 0x19292B), matt as distemper, no oil.)
     # (Round 11b, Andy on the festooned gate's screen door: "the green panels look fake": the crazing photo's colour and
     # relief at full strength printed one mottle on every leaf; now a breath of it, the green one even colour.)
-    out["GreenLacquer"] = paint(0x19292B, 0.35, 1.0, 0.06, wear=0.02, variation=0.01,
-                                craze=dict(colour_amount=0.05, contrast=0.5, normal=0.12, rough_influence=0.05))
-    out["BlackLacquer"] = paint(0x161310, 0.3, 1.0, 0.05, craze=dict(colour_amount=0.05, normal=0.1, rough_influence=0.0))   # (round 11b: as the red, an even sheen)
+    out["GreenLacquer"] = paint(0x19292B, 0.42, 0.4, 0.22, wear=0.02, variation=0.01,
+                                craze=dict(colour_amount=0.05, contrast=0.5, normal=0.3, rough_influence=0.3))   # (11c: satin, as the red)
+    out["BlackLacquer"] = paint(0x161310, 0.4, 0.45, 0.2, craze=dict(colour_amount=0.05, normal=0.3, rough_influence=0.3))   # (round 11b: as the red, an even sheen)
     # 楠木, waxed, never painted: golden brown, a fine straight grain (CH_NANMU along each member), the silk of its
     # interlocked grain in the wax's anisotropic sheen (Chatoyance), F0 0.036.
-    out["Nanmu"] = MAT.spec("M_Ch_Wood", MAT.merged(MAT.OAK_BOARDS, Roughness=0.36, BoardWidth=0.18, BoardTone=0.05, BoardHue=0.015, BoardJoint=0.1,
-                                                    Specular=0.45, ClearCoat=0.12, ClearCoatRoughness=0.22, Anisotropy=-0.55, Chatoyance=0.7),
-                            {"BaseColor": lin(0x4E2F1F)},   # (round 6: the references' dark interior hardwood; 0x74532E read pale pine)
-                            photo=("CH_NANMU", dict(contrast=0.9, normal=0.7, rough_influence=0.8, use_uv0=True, swap_uv=False, block_shift=1.0,
-                                                    scale=1.2)))
+    # (Round 11c, Andy: "study zitan wood". The display furniture (the tables, cases, pedestals, the hall's carved
+    # screens) is 紫檀 now, as the court's and a great collector's was: Pterocarpus santalinus, so dense it sinks; cut
+    # orange, it darkens over years to a deep red-purple that reads near black in a dim hall, red where the light
+    # rakes it. Its grain is very fine and tight, the pores too small to see ("泥料"), the figure faint: wavy hairlines
+    # (牛毛纹) in an interlocked grain that shimmers as one walks past. It is never lacquered: wax rubbed in hot (烫蜡)
+    # and a century of hands (包浆) give a soft, deep, even lustre, "like congealed fat" (凝脂), not a mirror. So: a dark
+    # aubergine-red base, the grain photograph at a third of its relief and a tighter 0.6 m, a satin wax coat (0.35 at
+    # 0.18), a little chatoyance, no board joints (each member is one piece), the members' arrises eased.)
+    out["Nanmu"] = MAT.spec("M_Ch_Wood", MAT.merged(MAT.OAK_BOARDS, Roughness=0.34, BoardWidth=0.18, BoardTone=0.03, BoardHue=0.01, BoardJoint=0.0,
+                                                    Specular=0.5, ClearCoat=0.35, ClearCoatRoughness=0.18, Anisotropy=-0.25, Chatoyance=0.45),
+                            {"BaseColor": lin(0x2B1517)},
+                            photo=("CH_NANMU", dict(colour_amount=0.25, contrast=0.7, normal=0.25, rough_influence=0.3, use_uv0=True, swap_uv=False,
+                                                    block_shift=1.0, scale=0.6)))
     # The rafters and the boarding over them (椽, 望板): the same iron red, darkened by a century of lamp smoke and dust
     # (the renderings' dark ceilings; the bright red bounced pink onto every wall under it).
     # (Tuned live 2026-10-25: darker and greyer, with no drift, wear or board tint: those read as camouflage blotches. The
@@ -399,12 +429,20 @@ def specs():
     # photograph's contrast and relief lowered, which also hides the faint rows left in CH_ROOFCLAY.)
     # (Round 11b: each tile its own tone from the vertex colour (VertexTone 1): the base a touch lighter for the average
     # darkening.)
-    out["Tiles"] = MAT.spec("M_Ch_Stone", MAT.merged(roof, Roughness=0.44, Specular=0.32, VertexTone=1.0, ClearCoat=0.0), {"BaseColor": lin(0x3E4144)},   # (11i: a clear coat glazed the clay like porcelain)
-                            photo=("CH_ROOFCLAY", dict(colour_amount=0.55, contrast=0.75, normal=0.4, rough_influence=0.3)))
+    # (Round 11c, Andy: "i still don't like the tiles on the roof. i don't feel any textures as in real life". The
+    # roof photograph, its layout inpainted away, was box-projected at 3 m, its colour, contrast and relief damped: on
+    # the curved tiles its axes met in bright stripes and the rest read as smooth grey plastic. Now CH_CLAYSKIN, quilted
+    # from inside real tiles only (chenghuai_pbr.derive_clayskin), laid along each tile in UV0 (metres across and down
+    # it, no projection seams), at full strength: the sandy grain, pits, chips and lichen, the sheen broken up by it.
+    # 11m: at 0.5 / 0.4 the sky's sheen silvered the whole roof and hid the clay; fired clay is rough, 0.66 / 0.28.)
+    out["Tiles"] = MAT.spec("M_Ch_Stone", MAT.merged(roof, Roughness=0.66, Specular=0.28, VertexTone=1.0, ClearCoat=0.0, MossCover=0.05,
+                                                     PoreAmount=0.0), {"BaseColor": lin(0x45484A)},   # (11i: a clear coat glazed the clay like porcelain)
+                            photo=("CH_CLAYSKIN", dict(colour_amount=0.85, contrast=1.0, normal=1.0, rough_influence=0.6, use_uv0=True,
+                                                       block_shift=0.0)))
     out["RoofMortar"] = MAT.spec("M_Ch_Plaster", {"Roughness": 0.45, "Variation": 0.06, "GrainAmount": 0.04, "RainStreaks": 0.2},
                                  {"BaseColor": lin(0x8A877F)}, photo=("CH_LIME", dict(colour_amount=0.5, normal=0.6, rough_influence=0.3)))
     # (Tuned live 2026-10-25: darker than the tiles now, the ridge a crisp dark line along the top; as dry as they are.)
-    out["Ridges"] = MAT.spec("M_Ch_Stone", MAT.merged(roof, MossCover=0.06, RainStreaks=0.1, Roughness=0.44, Specular=0.32, ClearCoat=0.0), {"BaseColor": lin(0x313537)},
+    out["Ridges"] = MAT.spec("M_Ch_Stone", MAT.merged(roof, MossCover=0.06, RainStreaks=0.1, Roughness=0.66, Specular=0.28, ClearCoat=0.0, PoreAmount=0.0), {"BaseColor": lin(0x313537)},
                              photo=("CH_BRICKRUB", dict(contrast=0.75, normal=0.6, rough_influence=0.5)))
     # ---- 石兄: the standing Taihu rock (AMuseeTaihuRock's mesh, its RockMaterial): the same photographed limestone, paler
     #      where the rain washes it, dark in its hollows and streaks, moss on its ledges.
@@ -461,37 +499,67 @@ RELIEF_CM = {"StepStone": 0.25, "Granite": 0.3, "StoneKerb": 0.2, "BlueStone": 0
 
 def make_paper():
     """
-    M_Ch_Paper: mulberry paper laminated in glass (桑皮纸 夹层). Two-sided foliage: the paper takes the sun on its outer face
-    and glows on the inner (the lattice's shadow in it, as in a real paper window); a thin glossy sheen of the glass over it;
-    a little emissive by day (MPC_Musee Daylight) for the sky's diffuse light through it, which Lumen doesn't carry.
+    M_Ch_Paper: the windows' mulberry paper (桑皮纸 / 高丽纸). Two-sided foliage: the paper takes the sun on its outer face
+    and glows on the inner (the lattice's shadow in it, as in a real paper window), a little emissive by day (MPC_Musee
+    Daylight) for the sky's diffuse light through it, which Lumen doesn't carry.
+    (Round 11c, Andy: "all the textures of the window papers needs to be really refined". It was one flat cream under a
+    soft noise and a glassy 0.42 sheen: card, or plastic. Now the paper itself (chenghuai_textures.make_paper, 0.4 m a
+    tile along each sheet in UV0): its formation's thick and thin flocs, its long bast fibres, a few specks of bark, the
+    mould's laid and chain lines, its cockle. Seen by reflected light the fibres barely show; with the light through it
+    they do, so the transmission and the day glow both follow the paper's thickness (T_ch_paper_t), thin places bright.
+    Paper is not glazed: a dry 0.62, a low specular.)
     """
+    col_t = MAT.texture_asset("ch_paper")
+    trn_t = MAT.texture_asset("ch_paper_t")
+    nrm_t = MAT.texture_asset("ch_paper_n")
+    for t in (trn_t, nrm_t):
+        if t is not None:
+            t.set_editor_property("srgb", False)
+    if nrm_t is not None:
+        nrm_t.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
+    if trn_t is not None:
+        trn_t.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_GRAYSCALE)
+    for t in (trn_t, nrm_t):
+        if t is not None:
+            EAL.save_loaded_asset(t)
     m = S.new_material(FOLDER, "M_Ch_Paper")
     m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
     m.set_editor_property("two_sided", True)
-    tone = MEL.create_material_expression(m, unreal.MaterialExpressionNoise, -900, 0)
-    try:
-        tone.set_editor_property("scale", 12.0)
-        tone.set_editor_property("levels", 3)
-    except Exception:  # noqa: BLE001
-        pass
-    wp = MEL.create_material_expression(m, unreal.MaterialExpressionWorldPosition, -1100, 0)
-    MEL.connect_material_expressions(wp, "", tone, "Position")
-    base = S.constant3(m, lin(0xCBBFA5), -900, -200)     # old mulberry paper, aged: a warm, darker cream (round 3; 0xE6DCC6 read white)
-    var = S.multiply(m, tone, S.scalar_param(m, "Variation", 0.04, -900, 150), -700, 100)
-    one = MEL.create_material_expression(m, unreal.MaterialExpressionConstant, -700, 250)
-    one.set_editor_property("r", 1.0)
-    add = MEL.create_material_expression(m, unreal.MaterialExpressionAdd, -550, 100)
-    MEL.connect_material_expressions(var, "", add, "A")
-    MEL.connect_material_expressions(one, "", add, "B")
-    col = S.multiply(m, base, add, -400, -100)
+    def node(cls, x, y, **props):
+        e = MEL.create_material_expression(m, cls, x, y)
+        for k, v in props.items():
+            e.set_editor_property(k, v)
+        return e
+    uv = node(unreal.MaterialExpressionTextureCoordinate, -1500, 0, u_tiling=1.0 / 0.4, v_tiling=1.0 / 0.4)
+    tc = node(unreal.MaterialExpressionTextureSampleParameter2D, -1200, -250, parameter_name="PaperColour", texture=col_t)
+    tt = node(unreal.MaterialExpressionTextureSampleParameter2D, -1200, 100, parameter_name="PaperThrough", texture=trn_t,
+              sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_GRAYSCALE)
+    tn = node(unreal.MaterialExpressionTextureSampleParameter2D, -1200, 450, parameter_name="PaperNormal", texture=nrm_t,
+              sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+    for t in (tc, tt, tn):
+        MEL.connect_material_expressions(uv, "", t, "UVs")
+    tint_p = node(unreal.MaterialExpressionVectorParameter, -1000, -400, parameter_name="PaperTint", default_value=unreal.LinearColor(0.92, 0.9, 0.86, 1.0))
+    col = S.multiply(m, tc, tint_p, -800, -250, a_out="RGB", b_out="RGB")
     MEL.connect_material_property(col, "", unreal.MaterialProperty.MP_BASE_COLOR)
-    sss = S.multiply(m, S.constant3(m, lin(0xEFE7D6), -700, 400), S.scalar_param(m, "Transmission", 0.3, -700, 500), -450, 400)
+    # the relief: the normal map toward flat by NormalStrength
+    flat = node(unreal.MaterialExpressionConstant3Vector, -1000, 600, constant=unreal.LinearColor(0.0, 0.0, 1.0, 1.0))
+    ns = S.scalar_param(m, "NormalStrength", 0.7, -1000, 700)
+    ln = node(unreal.MaterialExpressionLinearInterpolate, -800, 500)
+    MEL.connect_material_expressions(flat, "", ln, "A")
+    MEL.connect_material_expressions(tn, "RGB", ln, "B")
+    MEL.connect_material_expressions(ns, "", ln, "Alpha")
+    MEL.connect_material_property(ln, "", unreal.MaterialProperty.MP_NORMAL)
+    sss = S.multiply(m, S.multiply(m, S.constant3(m, lin(0xEFE7D6), -900, 250), S.scalar_param(m, "Transmission", 0.35, -900, 330), -700, 250),
+                     tt, -500, 250, b_out="R")
     MEL.connect_material_property(sss, "", unreal.MaterialProperty.MP_SUBSURFACE_COLOR)
-    rough = MEL.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 300)
-    rough.set_editor_property("r", 0.42)
+    rough = node(unreal.MaterialExpressionConstant, -500, 400, r=0.62)
     MEL.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    spec = node(unreal.MaterialExpressionConstant, -500, 450, r=0.35)
+    MEL.connect_material_property(spec, "", unreal.MaterialProperty.MP_SPECULAR)
     mpc = unreal.load_asset(f"{P.MATERIALS}/MPC_Musee")
-    glow = S.multiply(m, S.multiply(m, base, S.scalar_param(m, "Glow", 45.0, -700, 700), -450, 650), S.daylight_factor(m, mpc, 0.0, -700, 800), -250, 650)
+    base = S.constant3(m, lin(0xCBBFA5), -900, 700)
+    glow = S.multiply(m, S.multiply(m, S.multiply(m, base, S.scalar_param(m, "Glow", 45.0, -900, 800), -700, 750), tt, -550, 750, b_out="R"),
+                      S.daylight_factor(m, mpc, 0.0, -700, 850), -350, 750)
     MEL.connect_material_property(glow, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     MEL.recompile_material(m)
     EAL.save_loaded_asset(m)

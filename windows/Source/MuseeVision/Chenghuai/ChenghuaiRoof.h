@@ -67,7 +67,10 @@ namespace ChenghuaiRoof
 		double TopHalf = 0.12;
 		double PanCourse = 0.19;
 		double TopCourse = 0.19;
-		double Lip = 0.009;
+		// (Round 11c, Andy: the roof "just not feeling like real lighting". A grey clay tile is 12-18 mm thick, and its
+		// lower edge stands that high over the course below: the sun draws a thin shadow under every course, the line
+		// that makes a real roof read as tiles in raking light. 9 mm cast almost none.)
+		double Lip = 0.016;
 
 		static FTileStyle Tong()
 		{

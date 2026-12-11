@@ -61,6 +61,10 @@ namespace ChenghuaiBuild
 	struct FChMeshes
 	{
 		FPart Parts[PartCount];
+		FChMeshes()
+		{
+			for (const int32 T : {RedLacquer, RafterRed, GreenLacquer, BlackLacquer, Nanmu, Chestnut}) { Parts[T].bGrainUp = true; }
+		}
 		FPart& operator[](int32 I) { return Parts[I]; }
 		const FPart& operator[](int32 I) const { return Parts[I]; }
 	};

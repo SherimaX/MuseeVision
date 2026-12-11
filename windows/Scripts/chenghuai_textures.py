@@ -734,6 +734,79 @@ def make_shutiao():
     print("wrote", p, "and its normal map")
 
 
+def make_paper(n=2048, tile_m=0.4, seed=7):
+    """窗户纸 (round 11c, Andy: "all the textures of the window papers needs to be really refined"): hand-made mulberry
+    bark paper (桑皮纸 / 高丽纸) as a window is pasted with, 0.4 m a tile, tiling. Built as such paper forms on the
+    bamboo mould: a cloud of uneven formation (flocs a few millimetres to a centimetre, thick and thin), through it tens
+    of thousands of long bast fibres (3 to 30 mm, laid every which way), a few specks of brown bark, the mould's
+    faint laid lines (1 mm) and chain lines (3 cm), and the sheet's gentle cockle. Writes T_ch_paper (the colour, as it
+    is seen by reflected light), T_ch_paper_t (how much light comes through: thin places bright, fibre bundles and specks
+    dark, as a paper window is seen from inside with the sun on it) and T_ch_paper_n (the relief)."""
+    import cv2
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    px_mm = n / (tile_m * 1000.0)
+    fy = np.fft.fftfreq(n)[:, None]
+    fx = np.fft.fftfreq(n)[None, :]
+    def blurred_noise(sigma_px):
+        g = np.exp(-2.0 * (np.pi * sigma_px) ** 2 * (fx ** 2 + fy ** 2))
+        a = np.real(np.fft.ifft2(np.fft.fft2(rng.standard_normal((n, n))) * g))
+        return (a - a.mean()) / (a.std() + 1e-9)
+    formation = 0.6 * blurred_noise(1.5 * px_mm) + 0.4 * blurred_noise(5.0 * px_mm)
+    cockle = blurred_noise(25.0 * px_mm)
+    # The fibres, drawn on a canvas a margin wider and folded back, so the tile wraps.
+    pad = int(32 * px_mm)
+    W = n + 2 * pad
+    fib = np.zeros((W, W), np.float32)
+    bark = np.zeros((W, W), np.float32)
+    def stroke(canvas, count, len_mm, width, val_lo, val_hi):
+        for _ in range(count):
+            x, y = rng.uniform(pad, pad + n, 2)                      # centred in the tile; their ends wrap
+            ang = rng.uniform(0, np.pi)
+            L = rng.uniform(*len_mm) * px_mm
+            bend = rng.normal(0, 0.25)
+            pts = []
+            for t in np.linspace(-0.5, 0.5, 6):
+                a = ang + bend * t
+                pts.append((x + np.cos(a) * L * t, y + np.sin(a) * L * t))
+            cv2.polylines(canvas, [np.int32(np.array(pts) * 16)], False, float(rng.uniform(val_lo, val_hi)), width, cv2.LINE_AA, shift=4)
+    stroke(fib, 70000, (3, 30), 1, 0.25, 1.0)
+    stroke(fib, 6000, (8, 40), 2, 0.3, 0.8)
+    stroke(bark, 70, (0.3, 2.0), 1, 0.4, 0.9)
+    onehot = np.zeros((W, n), np.float32)
+    onehot[np.arange(W), (np.arange(W) - pad) % n] = 1.0
+    def fold(c):
+        return onehot.T @ c @ onehot
+    fib = fold(fib)
+    bark = np.clip(fold(bark), 0, 1)
+    fib = fib / (np.percentile(fib, 99.5) + 1e-6)
+    yy = np.arange(n)[:, None]
+    xx = np.arange(n)[None, :]
+    laid = np.sin(2 * np.pi * yy / px_mm) * 0.5 + 0.5                     # 1 mm
+    chain = np.exp(-((((xx * 14.0 / n) % 1.0) - 0.5) * (n / 14.0 / px_mm)) ** 2 / 0.8)   # every ~29 mm, 14 to the tile
+    density = 1.0 + 0.10 * formation + 0.28 * (fib - fib.mean()) + 0.02 * laid + 0.025 * chain + 0.5 * bark
+    # The colour by reflected light: an aged warm cream, a little greyer and warmer where thicker, the bark brown.
+    cream = np.array([0.86, 0.81, 0.70], np.float32)
+    brown = np.array([0.42, 0.33, 0.24], np.float32)
+    col = cream[None, None, :] * (1.0 - 0.09 * (density - 1.0))[..., None]
+    col = col * (1.0 - 0.6 * bark[..., None]) + brown[None, None, :] * 0.6 * bark[..., None]
+    # The light through it: Beer's law on the local thickness.
+    trans = np.exp(-0.9 * (density - 1.0)) * (1.0 - 0.6 * bark)
+    trans = trans / np.percentile(trans, 99.0)
+    # The relief: fibres proud, the formation's flocs, the cockle; a fraction of a millimetre.
+    h_mm = 0.025 * fib + 0.015 * formation + 0.12 * cockle + 0.01 * laid
+    gy, gx = np.gradient(cv2.GaussianBlur(h_mm.astype(np.float32), (0, 0), 0.6))
+    mm = 1.0 / px_mm
+    nrm = np.dstack([-gx / mm, -gy / mm, np.ones_like(gx)])
+    nrm /= np.linalg.norm(nrm, axis=2, keepdims=True)
+    def save(a, name):
+        Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, name))
+    save(col, "T_ch_paper.png")
+    save(np.clip(trans, 0, 1), "T_ch_paper_t.png")
+    save(nrm * 0.5 + 0.5, "T_ch_paper_n.png")
+    print(f"paper: {n} px over {tile_m} m, fibres {fib.mean():.3f}, transmission {trans.min():.2f}..{trans.max():.2f}")
+
+
 if __name__ == "__main__":
     import sys
     os.makedirs(OUT, exist_ok=True)
@@ -744,3 +817,5 @@ if __name__ == "__main__":
         make_plaques()
     if not only or "shutiao" in only:
         make_shutiao()
+    if not only or "paper" in only:
+        make_paper()

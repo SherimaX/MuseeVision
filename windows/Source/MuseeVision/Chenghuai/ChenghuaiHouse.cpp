@@ -451,9 +451,41 @@ namespace ChenghuaiHouse
 		// Against the court wall's south face: a stone plinth (须弥座), the rubbed-brick body, the carved square heart
 		// (影壁心) framed by moulded bricks, a corbelled cornice and a little tiled roof with a ridge.
 		const double X0 = -CH::ScreenHalf, X1 = CH::ScreenHalf, Y0 = CH::ScreenY1, Y1 = CH::ScreenY0;   // y −27.55 (face) … −28.1
-		Kit::Box(Out[CB::StoneKerb], TEXT("Screen plinth"), FVector(X0 - 0.08, Y1, -0.05), FVector(X1 + 0.08, Y0 + 0.08, 0.18));
-		Kit::Box(Out[CB::StoneKerb], TEXT("Screen plinth waist"), FVector(X0 - 0.02, Y1, 0.18), FVector(X1 + 0.02, Y0 + 0.03, 0.42));
-		Kit::Box(Out[CB::StoneKerb], TEXT("Screen plinth top"), FVector(X0 - 0.07, Y1, 0.42), FVector(X1 + 0.07, Y0 + 0.07, 0.55));
+		// (Round 11c, Andy: "these white stones at the bottom is still not good": three sharp boxes in the kerb stone, its
+		// photographed blocks printed on them in patches. Now a 须弥座 as one is cut: courses stepping out and back (圭角
+		// at the foot, 下枋, the lower 枭 moulding, the recessed 束腰 waist, the upper 枭, the 上枋 cap), each course laid
+		// as long stones 0.9 to 1.6 m with 2 mm joints staggered course to course, every arris eased, each stone its own
+		// tone, in the unbroken step granite.)
+		{
+			Kit::FPart& Stone = Out[CB::StepStone];
+			const Kit::FLocal W;   // world axes: U = x along the wall, V = y out of it
+			struct FCourse { double Z0, Z1, Proud, R; };
+			const FCourse Courses[] = {{-0.05, 0.10, 0.09, 0.01}, {0.10, 0.20, 0.065, 0.012}, {0.20, 0.24, 0.035, 0.012}, {0.24, 0.40, 0.01, 0.008},
+									   {0.40, 0.44, 0.035, 0.012}, {0.44, 0.55, 0.07, 0.014}};
+			int32 C = 0;
+			for (const FCourse& K : Courses)
+			{
+				const double U0 = X0 - K.Proud, U1 = X1 + K.Proud;
+				TArray<double> Cuts = {U0};
+				double At = U0 + 0.5 + 0.8 * Kit::Hash01(C * 29 + 3, 5);
+				int32 Guard = 0;
+				while (At < U1 - 0.5 && ++Guard < 8)
+				{
+					Cuts.Add(At);
+					At += 0.9 + 0.7 * Kit::Hash01(C * 31 + Guard, 9);
+				}
+				Cuts.Add(U1);
+				for (int32 j = 0; j + 1 < Cuts.Num(); ++j)
+				{
+					const int32 First = Stone.M.Positions.Num();
+					Kit::LRoundBox(Stone, TEXT("Screen plinth stone"), W, Cuts[j] + (j > 0 ? 0.002 : 0.0), Cuts[j + 1] - (j + 2 < Cuts.Num() ? 0.002 : 0.0),
+								   Y1, Y0 + K.Proud, K.Z0 + (C > 0 ? 0.0015 : 0.0), K.Z1, K.R);
+					const uint8 V = static_cast<uint8>(255.0 * (0.82 + 0.18 * Kit::Hash01(C * 53 + j, 23)));
+					Stone.M.Paint(First, FColor(V, V, V, 255));
+				}
+				++C;
+			}
+		}
 		Kit::Box(Out[CB::BrickFine], TEXT("Screen body"), FVector(X0, Y1, 0.55), FVector(X1, Y0, 3.1));
 		// The heart: 1.8 m square, its face 2 cm back in a moulded frame; the carving is the plaques' atlas (cell 20).
 		const double HC = 1.8, CZ = 0.55 + 0.25 + 0.5 * HC + 0.1;

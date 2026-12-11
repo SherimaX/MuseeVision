@@ -267,9 +267,32 @@ namespace ChenghuaiParts
 				if (H.Kind == EHole::Door)
 				{
 					// The leaves, open, folded back against the reveal.
+					// (Round 11c, Andy: "this door is also way too glossy": each leaf was one flat 5 cm slab, its whole face one
+					// mirror. A 板门 is boards: four or five vertical boards, tongued, their joints a fine V-groove, each lying
+					// a hair out of the others' plane, held by battens (穿带) across the face against the wall; every arris
+					// eased. The sheen breaks board by board as on a real door.)
 					const double LW = 0.5 * (HB - HA - 0.2);
-					Kit::LBox(Out[CB::RedLacquer], TEXT("Door leaf"), L, HA + 0.1, HA + 0.15, VC + 0.05, VC + 0.05 + LW, F + 0.07, F + H.Z1 - 0.13);
-					Kit::LBox(Out[CB::RedLacquer], TEXT("Door leaf"), L, HB - 0.15, HB - 0.1, VC + 0.05, VC + 0.05 + LW, F + 0.07, F + H.Z1 - 0.13);
+					const double Z0L = F + 0.07, Z1L = F + H.Z1 - 0.13;
+					auto Leaf = [&](double UA, double UB, double Wall, int32 Seed)
+					{
+						const int32 NB = FMath::Clamp(FMath::RoundToInt32(LW / 0.17), 3, 6);
+						const double BW = LW / NB;
+						for (int32 b = 0; b < NB; ++b)
+						{
+							const double Off = 0.0012 * (Kit::Hash01(Seed * 19 + b, 3) - 0.5);
+							Kit::LRoundBox(Out[CB::RedLacquer], TEXT("Door board"), L, UA + 0.006 + Off, UB - 0.006 + Off,
+										   VC + 0.05 + b * BW + (b > 0 ? 0.0015 : 0.0), VC + 0.05 + (b + 1) * BW - (b + 1 < NB ? 0.0015 : 0.0), Z0L, Z1L, 0.004);
+						}
+						// the battens, on the face against the wall, a third and two thirds up
+						for (const double T : {0.22, 0.78})
+						{
+							const double ZB = FMath::Lerp(Z0L, Z1L, T);
+							Kit::LRoundBox(Out[CB::RedLacquer], TEXT("Door batten"), L, Wall < 0.0 ? UA - 0.025 : UB, Wall < 0.0 ? UA + 0.006 : UB + 0.025,
+										   VC + 0.08, VC + 0.02 + LW, ZB - 0.05, ZB + 0.05, 0.006);
+						}
+					};
+					Leaf(HA + 0.1, HA + 0.15, -1.0, 1);
+					Leaf(HB - 0.15, HB - 0.1, 1.0, 2);
 				}
 				break;
 			}

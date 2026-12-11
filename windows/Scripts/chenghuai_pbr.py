@@ -56,6 +56,8 @@ SETS = {
 DERIVED = {
     "CH_BRICKRUB": ("CH_BRICK", 1.10, "rubbed dry-laid grey brick (干摆, 丝缝): Bricks061's joints filled flush, a hairline left"),
     "CH_CRAZE": ("CH_CRAZESRC", 0.30, "fine crazing of old lacquer (断纹), from mud_cracked_dry_riverbed_002's relief"),
+    "CH_PAINTWEAR": ("CH_NANMU", 2.0, "old iron red's wear along a member (油饰): grain telegraphing, fade, checks, crazing, worn places"),
+    "CH_CLAYSKIN": ("CH_ROOFSRC", 3.0, "grey fired clay's skin (小青瓦), quilted from inside grey_roof_tiles' tiles, for each tile's own UV"),
     "CH_ROOFCLAY": ("CH_ROOFSRC", 3.0, "weathered grey fired clay with lichen (小青瓦), grey_roof_tiles with its layout taken out"),
 }
 
@@ -342,6 +344,162 @@ def derive_roofclay():
     print(f"CH_ROOFCLAY: gaps {gap.mean() * 100:.1f} % of the face inpainted")
 
 
+def derive_clayskin():
+    """小青瓦's skin, for each modelled tile's own face (UV0, in metres): grey_roof_tiles' clay taken only from inside its
+    tiles, never across a gap or a tile's edge, and quilted (feathered patches, wrapping) into 3 m with nothing of the
+    photographed layout left: the sandy grain of reduction-fired clay, its pits and chips, soot, a little lichen (its
+    yellow quietened: a north-China roof is grey and dark-mossed). Each patch's own shading down its tile is levelled,
+    so the modelled tiles' own light reads, and only finer detail, and a breath of each tile's tone, remains."""
+    import cv2
+    rng = np.random.default_rng(11)
+    src = os.path.join(OUT, "CH_ROOFSRC")
+    d = os.path.join(OUT, "CH_CLAYSKIN")
+    os.makedirs(d, exist_ok=True)
+    col = arr(os.path.join(src, "Color.png"))
+    h = arr(os.path.join(src, "Height.png"), "L")
+    orm = arr(os.path.join(src, "ORM.png"))
+    n_px = h.shape[0]
+    mm = DERIVED["CH_CLAYSKIN"][1] * 1000.0 / n_px   # (the source's 3 m on 4096 px, the output's too)
+    tile = 150.0 / mm
+    blur = lambda a, s: cv2.GaussianBlur(a, (0, 0), s)   # noqa: E731
+    # Not clay: the gaps (well below the faces round them) and a tile's edges (steep steps in the relief), well clear.
+    gap = (h < blur(h, tile / 4) - 0.05).astype(np.uint8)
+    gy, gx = np.gradient(blur(h, 3.0))
+    edge = (np.hypot(gx, gy) > np.percentile(np.hypot(gx, gy), 82)).astype(np.uint8)
+    lum0 = col.mean(2)
+    dark = (lum0 < blur(lum0, 12) - 0.05).astype(np.uint8)       # the shadow line under every tile's lip
+    dark = cv2.morphologyEx(dark, cv2.MORPH_OPEN, np.ones((1, 9), np.uint8)) | cv2.morphologyEx(dark, cv2.MORPH_OPEN, np.ones((9, 1), np.uint8))
+    bad = cv2.dilate(np.maximum(np.maximum(gap, edge), dark), np.ones((7, 7), np.uint8)).astype(np.float32)
+    # Levelled: the tile-scale shading out of colour, occlusion and relief, the grain kept.
+    lum = col.mean(2)
+    flat = np.clip(col / np.maximum(blur(lum, tile / 5), 1e-3)[..., None] * lum.mean(), 0, 1)
+    flat_l = flat.mean(2, keepdims=True)
+    flat = np.clip(flat_l + (flat - flat_l) * 0.35, 0, 1)          # the lichen's yellow quietened
+    ao = np.clip(orm[..., 0] / np.maximum(blur(orm[..., 0], tile / 5), 1e-3), 0, 1)
+    rough = orm[..., 1]
+    hp = (h - blur(h, tile / 5)) * 4.0
+    # The relief: the photograph's own normals (its sand, pits and chips), the tile-scale tilt taken out.
+    n0 = arr(os.path.join(src, "Normal.png")) * 2.0 - 1.0
+    nd = n0 - blur(n0, tile / 5) + np.array([0, 0, 1], np.float32)
+    P, S = 160, 128                                              # patch and step (inside one tile): 32 px overlaps, feathered
+    N = 4096
+    ramp = np.ones(P, np.float32)
+    o = P - S
+    ramp[:o] = np.linspace(0.02, 1.0, o)
+    ramp[-o:] = np.linspace(1.0, 0.02, o)
+    win = np.outer(ramp, ramp)[..., None]
+    chans = np.dstack([flat, ao[..., None], rough[..., None], hp[..., None], nd])
+    acc = np.zeros((N, N, chans.shape[2]), np.float32)
+    wsum = np.zeros((N, N, 1), np.float32)
+    integral = cv2.integral(bad)
+    def dirt(y, x):
+        return integral[y + P, x + P] - integral[y, x + P] - integral[y + P, x] + integral[y, x]
+    picked = missed = 0
+    for gy0 in range(0, N, S):
+        for gx0 in range(0, N, S):
+            # the cleanest of many places: least of a gap, an edge or a lip's shadow in it
+            ys0 = rng.integers(0, n_px - P, 600)
+            xs0 = rng.integers(0, n_px - P, 600)
+            cost = [dirt(a, b) for a, b in zip(ys0, xs0)]
+            i = int(np.argmin(cost))
+            y, x = ys0[i], xs0[i]
+            missed += cost[i] > 0.02 * P * P
+            patch = chans[y:y + P, x:x + P].copy()
+            k = rng.integers(0, 2)                                   # mirrored at random, never rotated (the light)
+            if k:
+                patch = patch[:, ::-1]
+                patch[..., 6] = -patch[..., 6]                       # (mirrored: the normal's x turns)
+            # each patch's mean pulled most of the way to the whole's: a breath of its own tone left
+            m = patch[..., :3].reshape(-1, 3).mean(0)
+            patch[..., :3] = patch[..., :3] - m * 0.75 + flat.reshape(-1, 3).mean(0) * 0.75
+            ys = (np.arange(P) + gy0) % N
+            xs = (np.arange(P) + gx0) % N
+            acc[np.ix_(ys, xs)] += patch * win
+            wsum[np.ix_(ys, xs)] += win
+            picked += 1
+    out = acc / np.maximum(wsum, 1e-6)
+    c, a_o, r, hh = out[..., :3], out[..., 3], out[..., 4], out[..., 5]
+    nrm = out[..., 6:9]
+    nrm = nrm / np.maximum(np.linalg.norm(nrm, axis=2, keepdims=True), 1e-6)
+    save8(c, os.path.join(d, "Color.png"))
+    save8(nrm * 0.5 + 0.5, os.path.join(d, "Normal.png"))
+    Image.merge("RGB", [Image.fromarray((np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)) for x in (a_o, r, np.zeros_like(a_o))]).save(
+        os.path.join(d, "ORM.png"))
+    save8((hh - hh.min()) / max(1e-6, hh.max() - hh.min()), os.path.join(d, "Height.png"))
+    write_set("CH_CLAYSKIN", "derived", "grey_roof_tiles (Poly Haven)", "4k", DERIVED["CH_CLAYSKIN"][1], DERIVED["CH_CLAYSKIN"][2])
+    print(f"CH_CLAYSKIN: {picked} patches ({missed} over 2 % unclean), {bad.mean() * 100:.0f} % of the source excluded")
+
+
+def derive_paintwear():
+    """油饰's wear, for the iron red along each member (UV0, U along the grain), 2 m a tile, its colour neutral (the
+    material's base gives the red): an old oil-and-iron-red coat on timber as it weathers. The trunk's grain telegraphing
+    through it, faint (CH_NANMU, high-passed); slow fade and re-oiling, in long patches along the grain (the sun bleaches
+    and chalks the oil there, lighter and rougher; where it was oiled again, deeper and smoother); the timber's own
+    checks, a few long fine dark cracks along the grain the coat has followed open; the oil's fine crazing (CH_CRAZE),
+    faint; and a few small worn places, the paint gone thin to the grey ground (地仗) under it."""
+    import cv2
+    rng = np.random.default_rng(23)
+    d = os.path.join(OUT, "CH_PAINTWEAR")
+    os.makedirs(d, exist_ok=True)
+    n = 2048
+    tile_m = DERIVED["CH_PAINTWEAR"][1]
+    px_m = n / tile_m
+    fy = np.fft.fftfreq(n)[:, None]
+    fx = np.fft.fftfreq(n)[None, :]
+    def noise(su_m, sv_m):
+        g = np.exp(-2.0 * np.pi ** 2 * ((fx * su_m * px_m) ** 2 + (fy * sv_m * px_m) ** 2))
+        a = np.real(np.fft.ifft2(np.fft.fft2(rng.standard_normal((n, n))) * g))
+        return (a - a.mean()) / (a.std() + 1e-9)
+    # the grain: the veneer photograph (1 m) twice over, high-passed
+    w = arr(os.path.join(OUT, "CH_NANMU", "Color.png")).mean(2)
+    w = cv2.resize(np.tile(w, (2, 2)), (n, n), interpolation=cv2.INTER_AREA)
+    grain = w - cv2.GaussianBlur(w, (0, 0), 12)
+    grain /= grain.std() + 1e-9
+    fade = noise(0.35, 0.08)                     # long patches along the grain (U is x)
+    blot = noise(0.06, 0.02)
+    # checks: long fine cracks along the grain, wrapping
+    checks = np.zeros((n, n), np.float32)
+    for _ in range(18):
+        x0, y0 = rng.uniform(0, n, 2)
+        L = rng.uniform(0.15, 0.7) * px_m
+        xs = np.linspace(0, L, 60)
+        ys = y0 + np.cumsum(rng.normal(0, 0.25, 60))
+        pts = np.stack([(x0 + xs) % n, ys % n], 1)
+        for k in range(59):
+            if abs(pts[k + 1, 0] - pts[k, 0]) < n / 2 and abs(pts[k + 1, 1] - pts[k, 1]) < n / 2:
+                t = 1.0 - abs(k / 59 - 0.5) * 2
+                cv2.line(checks, tuple(np.int32(pts[k] * 16)), tuple(np.int32(pts[k + 1] * 16)), float(0.5 + 0.5 * t), 1, cv2.LINE_AA, shift=4)
+    checks = np.clip(cv2.GaussianBlur(checks, (0, 0), 0.6) * 1.5, 0, 1)
+    # the crazing: CH_CRAZE's crack lines (its 0.3 m made 1/6 of the tile, so it wraps)
+    cz = arr(os.path.join(OUT, "CH_CRAZE", "Height.png"), "L")
+    cz = cv2.resize(cz, (n // 6, n // 6), interpolation=cv2.INTER_AREA)
+    cz = np.tile(cz, (6, 6))[:n, :n]
+    cz = cv2.resize(cz, (n, n))
+    craze = np.clip((np.median(cz) - cz) * 6.0, 0, 1)
+    # worn places: a few small soft patches to the ground
+    worn = np.zeros((n, n), np.float32)
+    for _ in range(14):
+        x, y = rng.uniform(0, n, 2)
+        cv2.ellipse(worn, (int(x), int(y)), (int(rng.uniform(6, 30)), int(rng.uniform(3, 10))), 0, 0, 360, 1.0, -1, cv2.LINE_AA)
+    worn = cv2.GaussianBlur(worn, (0, 0), 3)
+    lum = 1.0 + 0.025 * grain + 0.10 * fade + 0.04 * blot - 0.35 * checks - 0.06 * craze
+    colour = np.clip(0.45 * lum, 0, 1)[..., None] * np.ones(3, np.float32)
+    ground = np.array([0.55, 0.52, 0.48], np.float32)
+    colour = colour * (1 - 0.6 * worn[..., None]) + ground * 0.6 * worn[..., None]
+    rough = np.clip(0.5 + 0.12 * fade + 0.05 * blot + 0.15 * craze + 0.2 * worn, 0, 1)
+    ao = np.clip(1.0 - 0.6 * checks - 0.1 * craze, 0, 1)
+    h_mm = 0.02 * grain - 0.3 * checks - 0.04 * craze - 0.05 * worn
+    mm = 1000.0 / px_m
+    nrm = normal_from_height(cv2.GaussianBlur(h_mm.astype(np.float32), (0, 0), 0.7), mm)
+    save8(colour, os.path.join(d, "Color.png"))
+    save8(nrm * 0.5 + 0.5, os.path.join(d, "Normal.png"))
+    Image.merge("RGB", [Image.fromarray((np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)) for x in (ao, rough, np.zeros_like(ao))]).save(
+        os.path.join(d, "ORM.png"))
+    save8((h_mm - h_mm.min()) / max(1e-6, h_mm.max() - h_mm.min()), os.path.join(d, "Height.png"))
+    write_set("CH_PAINTWEAR", "derived", "angli_veneer + mud_cracked_dry_riverbed_002 (Poly Haven)", "2k", tile_m, DERIVED["CH_PAINTWEAR"][2])
+    print("CH_PAINTWEAR: written")
+
+
 def srgb_to_linear(c):
     c = c / 255.0
     return np.where(c > 0.04045, ((c + 0.055) / 1.055) ** 2.4, c / 12.92)
@@ -396,5 +554,9 @@ if __name__ == "__main__":
         derive_craze()
     if "--derive" in sys.argv or not os.path.exists(os.path.join(OUT, "CH_ROOFCLAY", "ORM.png")):
         derive_roofclay()
+    if "--derive" in sys.argv or not os.path.exists(os.path.join(OUT, "CH_PAINTWEAR", "ORM.png")):
+        derive_paintwear()
+    if "--derive" in sys.argv or not os.path.exists(os.path.join(OUT, "CH_CLAYSKIN", "ORM.png")):
+        derive_clayskin()
     credits()
     stats()

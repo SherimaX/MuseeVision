@@ -201,6 +201,22 @@ namespace ChenghuaiRoof
 			const uint8 V = static_cast<uint8>(FMath::Clamp(255.0 * (1.0 - FMath::Clamp(Dark, 0.0, 0.6)), 0.0, 255.0));
 			return FColor(V, V, V, 255);
 		};
+		// (Round 11c: the light in the tiles' own hollows, which the sky light alone leaves too even: the foot of each
+		// course, in the overlap under the tile above's edge, darkest and fading up the tile; and a pan's sides, the
+		// gutter under the covers' edges, where the sky reaches least. Painted into the tone the material darkens by.)
+		double HalfW = 1e-3;
+		for (int32 j = 0; j < NP; ++j) { HalfW = FMath::Max(HalfW, FMath::Abs(Shape.P[j].X)); }
+		auto Occluded = [&](const FColor& C, int32 J, int32 K) -> FColor
+		{
+			const double D = DOf(J, K);
+			double Phi = FMath::Fmod(FMath::Max(ArcAt(D) - Phase + CourseLength, 0.0), CourseLength) / CourseLength;
+			if (Phi > 1.0 - 0.5 * LipRun / CourseLength) { Phi = 0.0; }   // the foot of the step, not the top of the rise
+			double Keep = 1.0;
+			if (Shape.bTop[J]) { Keep *= 1.0 - 0.28 * FMath::Square(1.0 - FMath::Clamp(Phi, 0.0, 1.0)); }
+			if (!bUpper) { Keep *= 1.0 - 0.3 * FMath::Square(FMath::Abs(Shape.P[J].X) / HalfW); }
+			const uint8 V = static_cast<uint8>(FMath::Clamp(C.R * Keep, 0.0, 255.0));
+			return FColor(V, V, V, 255);
+		};
 		for (int32 e = 0; e < NP; ++e)
 		{
 			const int32 J0 = e, J1 = (e + 1) % NP;
@@ -221,7 +237,9 @@ namespace ChenghuaiRoof
 			{
 				M.Vertex(PointAt(J0, K), NormalAt(J0, K, N0), FVector2D(RowU + Shape.P[J0].X, ArcAt(DOf(J0, K))));
 				M.Vertex(PointAt(J1, K), NormalAt(J1, K, N1), FVector2D(RowU + Shape.P[J1].X, ArcAt(DOf(J1, K))));
-				M.Paint(M.Positions.Num() - 2, CourseTone((K + 1) / 4));
+				const FColor Tone = CourseTone((K + 1) / 4);
+				M.Paint(M.Positions.Num() - 2, Occluded(Tone, J0, K));
+				M.Paint(M.Positions.Num() - 1, Occluded(Tone, J1, K));
 			}
 			for (int32 k = 0; k + 1 < Ks.Num(); ++k)
 			{

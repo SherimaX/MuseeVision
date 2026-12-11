@@ -210,7 +210,7 @@ namespace ChenghuaiDisplayImpl
 	{
 		FPart& W = Out[CB::Nanmu];
 		const double T = 0.035, Leg = 0.045, In = 0.06;
-		Kit::LBox(W, TEXT("Table top"), L, U0, U1, V0, V1, F + H - T, F + H);
+		Kit::LRoundBox(W, TEXT("Table top"), L, U0, U1, V0, V1, F + H - T, F + H, 0.003);
 		if (bUpturned)
 		{
 			for (int32 e = 0; e < 2; ++e)
@@ -225,15 +225,15 @@ namespace ChenghuaiDisplayImpl
 			for (int32 b = 0; b < 2; ++b)
 			{
 				const double U = a ? U1 - In - Leg : U0 + In, V = b ? V1 - 0.03 - Leg : V0 + 0.03;
-				Kit::LBox(W, TEXT("Table leg"), L, U, U + Leg, V, V + Leg, F, F + H - T);
+				Kit::LRoundBox(W, TEXT("Table leg"), L, U, U + Leg, V, V + Leg, F, F + H - T, 0.003);
 			}
 		}
 		for (int32 b = 0; b < 2; ++b)
 		{
 			const double V = b ? V1 - 0.03 - Leg + 0.01 : V0 + 0.03 + 0.005;
-			Kit::LBox(W, TEXT("Table apron"), L, U0 + In, U1 - In, V, V + 0.02, F + H - T - 0.07, F + H - T);
+			Kit::LRoundBox(W, TEXT("Table apron"), L, U0 + In, U1 - In, V, V + 0.02, F + H - T - 0.07, F + H - T, 0.003);
 			// The stretchers low between the legs at the ends (a 条案's).
-			Kit::LBox(W, TEXT("Table stretcher"), L, b ? U1 - In - Leg : U0 + In, (b ? U1 - In - Leg : U0 + In) + Leg, V0 + 0.05, V1 - 0.05, F + 0.14, F + 0.17);
+			Kit::LRoundBox(W, TEXT("Table stretcher"), L, b ? U1 - In - Leg : U0 + In, (b ? U1 - In - Leg : U0 + In) + Leg, V0 + 0.05, V1 - 0.05, F + 0.14, F + 0.17, 0.003);
 		}
 	}
 
