@@ -369,6 +369,29 @@ def gilt_text(size, text, box, vertical=False, colour=GILT, weight=1.0):
     d = ImageDraw.Draw(layer)
     n = len(text)
     x0, y0, x1, y1 = box
+    # Round 11b (Andy: the hall's plaque "looks exactly like computer font"): a board whose text is a list of keys in
+    # lanting_chars carries Wang Xizhi's own characters, collected from the Orchid Pavilion Preface (集王字), each
+    # scaled into its cell as the carver would trace it, a little off the grid as a hand sets them.
+    if isinstance(text, (list, tuple)):
+        import lanting_chars
+        rng = random.Random(hash(tuple(text)) & 0xFFFF)
+        step = ((y1 - y0) if vertical else (x1 - x0)) / n
+        cw, chh = ((x1 - x0), step) if vertical else (step, (y1 - y0))
+        for i, key in enumerate(text):
+            g = lanting_chars.extract(key)
+            if g is None:
+                continue
+            # (the specks of the old paper's grain away; the stroke edges cut clean, as a carver would)
+            g = g.filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(1.2)).point(lambda v: 255 if v > 90 else int(v * 2.8 * (v > 50)))
+            # One scale for the whole scroll (a small character stays small, as written), capped to the cell.
+            k = min(cw * 0.84 / g.width, chh * 0.84 / g.height, chh * 0.8 / 112.0)
+            g = g.resize((max(1, int(g.width * k)), max(1, int(g.height * k))), Image.LANCZOS)
+            cx = 0.5 * (x0 + x1) if vertical else x0 + step * (i + 0.5)
+            cy = y0 + step * (i + 0.5) if vertical else 0.5 * (y0 + y1)
+            cx += rng.uniform(-0.02, 0.02) * cw
+            cy += rng.uniform(-0.03, 0.03) * chh
+            layer.paste(g, (int(cx - g.width / 2), int(cy - g.height / 2)), g)
+        return layer.filter(ImageFilter.MaxFilter(3))
     if vertical:
         step = (y1 - y0) / n
         fs = int(min(step * 0.86, (x1 - x0) * 0.86) * weight)
@@ -501,7 +524,11 @@ def screen_heart(size, seed):
 def make_plaques():
     atlas = Image.new("RGB", (4096, 4096), LACQUER)
     # Rows 0-2: horizontal boards (read right to left: the first character on the right).
-    names = ["臨池", "天青", "昌南", "清閟", "停雲", "舒卷", "臥遊", "林泉", "知魚", "見山", "遊目", "澄懷堂"]
+    # (Round 11b: the boards' names collected from the Orchid Pavilion Preface (集王字: lanting_chars), each a phrase of
+    # it near the room's old name: 臨文 (臨池), 天朗 (天青), 流觴 (昌南: the wine cups), 清流 (清閟), 惠風 (停雲), 俯仰 (舒卷),
+    # 暢敘 (臥遊), 茂林 (林泉), 曲水 (知魚), 山陰 (見山), 遊目, and the hall's 騁懷 (遊目騁懷, the wing's own sound).)
+    names = [["臨", "文"], ["天", "朗"], ["流2", "觴"], ["清", "流"], ["惠", "風"], ["俯", "仰"], ["暢", "敘"], ["茂", "林"],
+             ["曲", "水"], ["山", "陰"], ["遊", "目"], ["騁", "懷"]]
     for i, n in enumerate(names):
         b = board(1024, 512, n[::-1], seed=500 + i)
         atlas.paste(b, (1024 * (i % 4), 512 * (i // 4)))

@@ -34,7 +34,7 @@ def main(argv):
     steps = [a for a in argv if not a.startswith("-")]
     import chenghuai
     if "materials" in steps:
-        chenghuai.make_materials()
+        chenghuai.make_materials(rebuild_masters="masters" in steps)   # ("masters": the four Ch graphs rebuilt too)
         log(f"materials in {time.time() - t0:.0f} s")
     les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)

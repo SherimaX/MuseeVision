@@ -222,10 +222,12 @@ namespace ChenghuaiGardenBuild
 				for (const double Side : {-1.0, 1.0})
 				{
 					const double Lift = 0.0025 * ((Count++ * 7) % 3) - 0.0025;   // laid stone: never quite one plane
-					const FVector2D In = N * (Side * 0.5 * Gap), OutE = N * (Side * Half);
-					TArray<FVector2D> Poly = Side < 0 ? TArray<FVector2D>{P0 + OutE, P1 + OutE, P1 + In, P0 + In}
-													  : TArray<FVector2D>{P0 + In, P1 + In, P1 + OutE, P0 + OutE};
-					Kit::Slab(G, TEXT("Bridge slab"), Poly, Top - Thick, Top + Lift);
+					// (Round 11b: a dressed slab's arrises are eased (1 cm), never knife-sharp: they catch a line of light,
+					// as worked granite does; a box's razor edges are the first thing that reads as computer-made.)
+					const FVector2D Mid = N * (Side * 0.25 * (Gap + 2.0 * Half));
+					const double ZM = 0.5 * (Top - Thick + Top + Lift);
+					Kit::Member(G, TEXT("Bridge slab"), FVector(P0.X + Mid.X, P0.Y + Mid.Y, ZM), FVector(P1.X + Mid.X, P1.Y + Mid.Y, ZM),
+								FVector(N.X, N.Y, 0.0), Half - 0.5 * Gap, Thick + Lift, 0.012);
 				}
 				if (p + 1 < Pieces) { Pier(S0 + D * (Len * (p + 1) / Pieces), D, N, 0.2, Half - 0.02); }
 			}
@@ -240,7 +242,8 @@ namespace ChenghuaiGardenBuild
 		for (int32 k = 1; k + 1 < NPts; ++k)
 		{
 			const FVector2D P(CH::Bridge[k][0], CH::Bridge[k][1]);
-			Kit::Box(G, TEXT("Bridge landing"), FVector(P.X - Half, P.Y - Half, Top - Thick), FVector(P.X + Half, P.Y + Half, Top + 0.0015 * (k % 2)));
+			const double LTop = Top + 0.0015 * (k % 2), LZ = 0.5 * (Top - Thick + LTop);
+			Kit::Member(G, TEXT("Bridge landing"), FVector(P.X - Half, P.Y, LZ), FVector(P.X + Half, P.Y, LZ), FVector(0, 1, 0), 2.0 * Half, LTop - (Top - Thick), 0.012);
 			Pier(P, FVector2D(1, 0), FVector2D(0, 1), Half - 0.02, Half - 0.02);
 		}
 	}

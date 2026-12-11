@@ -305,7 +305,11 @@ namespace ChenghuaiKit
 			F.Origin = Base;
 			F.AxisA = F.NormA = E1 * FMath::Cos(T) + E2 * FMath::Sin(T);
 			F.AxisB = F.NormB = W;
-			F.S = UVRadius * 2.0 * UE_DOUBLE_PI * k / Segments;
+			// Round 11b (Andy: "this long seam on the pillar looks terrible"): a member's grain runs along it (U), and across
+			// it the arc length ran 0 to the circumference, so the photographed grain met itself cut off at one line down
+			// every column. A member now goes out and back (0 to half the circumference and back to 0): the grain mirrors
+			// on the far side, continuous all round, with no line.
+			F.S = UVRadius * 2.0 * UE_DOUBLE_PI * (bUAlongAxis ? FMath::Min(k, Segments - k) : k) / Segments;
 			Run.Add(F);
 		}
 		SalonKit::Sweep(Part.M, Run, Profile);

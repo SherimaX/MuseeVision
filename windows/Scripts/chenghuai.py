@@ -170,10 +170,10 @@ def brick(key, rough, colour, weather=True):
                    Roughness=rough, RoughnessVariation=0.05, ClearCoat=0.0, Specular=0.5, Waviness=0.15, WaveScale=0.6,
                    FootDirt=0.04, **(WEATHER_WALL if weather else {}))
     return MAT.spec("M_Ch_Stone", s, {"BaseColor": lin(colour)},
-                    photo=(key, dict(contrast=1.4, normal=1.0, rough_influence=0.7)), switches=MAT.MACRO)
+                    photo=(key, dict(contrast=1.4, normal=1.0, rough_influence=0.35)), switches=MAT.MACRO)
 
 
-def floor_tile(size, colour, rough, coat, joint, coat_rough=0.3, normal=0.7, rough_influence=0.5):
+def floor_tile(size, colour, rough, coat, joint, coat_rough=0.3, normal=0.7, rough_influence=0.5, contrast=0.9):
     """Square floor bricks (方砖): ground smooth, laid on the square with fine joints; the hall's soaked in tung oil."""
     s = MAT.merged(MAT.QUIET_DRAWN, MAT.STONE_FLOOR, StrataAmount=0.0, PoreAmount=0.1, PoreSize=0.004, VeinAmount=0.0,
                    CourseHeight=size, BlockLength=size, FloorSlab=size, FloorAspect=1.0, FloorStagger=0.0, WallJoints=1.0,
@@ -181,7 +181,7 @@ def floor_tile(size, colour, rough, coat, joint, coat_rough=0.3, normal=0.7, rou
                    RoughnessVariation=0.07, ClearCoat=coat, ClearCoatRoughness=coat_rough, SlabTilt=0.2, TrafficWear=0.9, RoughWear=0.12,
                    Specular=0.5)
     return MAT.spec("M_Ch_Stone", s, {"BaseColor": lin(colour)},
-                    photo=("K1", dict(block_shift=1.0, contrast=0.9, normal=normal, rough_influence=rough_influence)), switches=MAT.MACRO)
+                    photo=("K1", dict(block_shift=1.0, contrast=contrast, normal=normal, rough_influence=rough_influence)), switches=MAT.MACRO)
 
 
 def paint(colour, rough, coat, coat_rough=0.2, outdoor=True, wear=0.3, variation=0.05, tone=0.03, craze=None):
@@ -218,16 +218,18 @@ def specs():
     SW = MAT.STONE_WALL
     out = {}
     # ---- Masonry (Materials board: 干摆, 丝缝, 淌白): the photographed grey brick, Beijing's #7A7C79 (Y ≈ 0.19).
-    out["BrickFine"] = brick("CH_BRICKRUB", 0.72, 0x7C7C78)
-    out["BrickHairline"] = brick("CH_BRICKRUB", 0.76, 0x787874)
-    out["BrickPointed"] = brick("CH_BRICK", 0.82, 0x767571)
+    # (Round 11b, Andy: "i don't think we need much matte or not even any in this room": the ground brick (磨砖对缝) is
+    # rubbed smooth and burnished, the lime plaster trowelled to a soft polish; every surface now carries a sheen.)
+    out["BrickFine"] = brick("CH_BRICKRUB", 0.42, 0x7C7C78)
+    out["BrickHairline"] = brick("CH_BRICKRUB", 0.43, 0x787874)
+    out["BrickPointed"] = brick("CH_BRICK", 0.45, 0x767571)
     # ---- Plaster: the garden's and courts' white lime render (粉墙: its mottle photographed, streaked under the copings,
     #      green at the foot), the rooms' whitened hemp lime (大白: a warm neutral, a stone quieter than the lime outside).
-    out["PlasterWhite"] = MAT.spec("M_Ch_Plaster", dict({"Roughness": 0.93, "Variation": 0.03, "GrainAmount": 0.02, "Waviness": 0.8, "WaveScale": 0.4,
+    out["PlasterWhite"] = MAT.spec("M_Ch_Plaster", dict({"Roughness": 0.42, "Variation": 0.03, "GrainAmount": 0.02, "Waviness": 0.8, "WaveScale": 0.4,
                                                         "FootDirt": 0.06, "DustUp": 0.04}, **dict(WEATHER_WALL, RainStreaks=0.11, MossUp=0.0)),
                                    {"BaseColor": lin(0xE3DFD5)}, photo=("CH_LIME", dict(colour_amount=0.6, contrast=0.8, normal=0.6, rough_influence=0.3)),
                                    switches=MAT.MACRO)
-    out["PlasterRoom"] = MAT.spec("M_Ch_Plaster", {"Roughness": 0.9, "Variation": 0.025, "GrainAmount": 0.015, "Waviness": 0.6, "WaveScale": 0.4,
+    out["PlasterRoom"] = MAT.spec("M_Ch_Plaster", {"Roughness": 0.4, "Variation": 0.025, "GrainAmount": 0.015, "Waviness": 0.6, "WaveScale": 0.4,
                                                    "FootDirt": 0.05},
                                   {"BaseColor": lin(0xD4D0C6)}, photo=("CH_LIME", dict(colour_amount=0.3, contrast=0.5, normal=0.4, rough_influence=0.3)),
                                   switches=MAT.MACRO)
@@ -241,31 +243,38 @@ def specs():
     out["StoneKerb"] = MAT.spec("M_Ch_Stone", kerb, {"BaseColor": lin(0x9FA09A), "VeinColor": lin(0x8C8E89)},
                                 photo=("S3", dict(block_shift=1.0, contrast=1.6, normal=0.9, rough_influence=0.5)))
     blue = MAT.merged(MAT.QUIET_DRAWN, MAT.STONE_FLOOR, StrataAmount=0.03, PoreAmount=0.05, VeinAmount=0.0, FloorSlab=0.6, FloorAspect=1.5,
-                      FloorStagger=0.5, CourseHeight=0.35, BlockLength=0.9, JointWidth=0.003, JointDarkness=0.6, BlockTone=0.14, Roughness=0.48,
+                      FloorStagger=0.5, CourseHeight=0.35, BlockLength=0.9, JointWidth=0.003, JointDarkness=0.6, BlockTone=0.14, Roughness=0.4,
                       ClearCoat=0.0, Specular=0.52, TrafficWear=0.5, SplashZone=0.1, MossCover=0.1, MossUp=0.15, MossFoot=0.4)
     out["BlueStone"] = MAT.spec("M_Ch_Stone", blue, {"BaseColor": lin(0x5D615E)},
                                 photo=("S3", dict(block_shift=1.0, contrast=0.8, normal=0.8, rough_influence=0.5)), switches=MAT.MACRO)
+    # (Round 11b, Andy: the steps "look like repetitive patterns": the halls' steps are their own stones now (StepStone,
+    # long 条石 in the geometry, real joints): no drawn joint grid and no per-block tint; each stone's own shade from the
+    # vertex colour (VertexTone); worn where feet go; no moss on the treads (the side stone's dark patch was moss).)
+    step = MAT.merged(kerb, WallJoints=0.0, FloorJoints=0.0, BlockTone=0.0, VertexTone=1.0, MossCover=0.02, MossUp=0.0, MossFoot=0.3,
+                      RainStreaks=0.06, TrafficWear=0.7, MacroVariation=0.08)
+    out["StepStone"] = MAT.spec("M_Ch_Stone", step, {"BaseColor": lin(0xA6A7A1), "VeinColor": lin(0x92948F)},
+                                photo=("S3", dict(block_shift=0.0, contrast=0.9, normal=0.7, rough_influence=0.35)))
     # (Round 11b: the zigzag bridge's granite (金山石, Suzhou's own): long slabs with no drawn joint grid (the bridge's
     # joints are geometry now), a pale speckled grey, the honed top worn by feet, algae and dark wet stone low on the piers.)
-    granite = MAT.merged(kerb, WallJoints=0.0, FloorJoints=0.0, BlockTone=0.0, VeinAmount=0.0, PoreAmount=0.12, Roughness=0.46,
+    granite = MAT.merged(kerb, WallJoints=0.0, FloorJoints=0.0, BlockTone=0.0, VeinAmount=0.0, PoreAmount=0.12, Roughness=0.4,
                          RainStreaks=0.05, SplashZone=0.25, MossCover=0.06, MossUp=0.05, MossFoot=0.45, TrafficWear=0.6, FootDirt=0.05,
                          MacroVariation=0.1)
     out["Granite"] = MAT.spec("M_Ch_Stone", granite, {"BaseColor": lin(0x6F716D), "VeinColor": lin(0x5E605B)},
-                              photo=("S3", dict(block_shift=1.0, contrast=1.1, normal=0.7, rough_influence=0.4)))
+                              photo=("S3", dict(block_shift=0.0, contrast=1.1, normal=0.7, rough_influence=0.4)))   # (no per-block shift: it drew a grid on the slabs)
     # ---- Floors: 尺七方砖 soaked in tung oil (the hall, the ear rooms); 尺四 ground-jointed (the rest); the courts' paving
     #      (photographed: moss and dirt in its joints); city bricks on edge for the paths.
     # (The hall's oiled 金砖 hold dark, near-mirror reflections in life: the Salon's polished floor's coat (0.85 at 0.08), the
     # bricks' relief halved under it. A coat of 0.6 at 0.12 over the full relief only smeared the reflections.)
-    out["FloorLarge"] = floor_tile(0.54, 0x3E4042, 0.22, 1.0, 0.0015, coat_rough=0.05, normal=0.25, rough_influence=0.12)
-    out["FloorSmall"] = floor_tile(0.45, 0x585B5C, 0.48, 0.0, 0.002)
+    out["FloorLarge"] = floor_tile(0.54, 0x3E4042, 0.22, 1.0, 0.0015, coat_rough=0.05, normal=0.25, rough_influence=0.12, contrast=0.45)
+    out["FloorSmall"] = floor_tile(0.45, 0x585B5C, 0.4, 0.3, 0.002, coat_rough=0.15)
     # (Round 3: the courts' paving worn and patchy as in the references: the drift 0.08 -> 0.2, the traffic's polish and
     # the photograph's contrast up, a little more moss.)
-    court = MAT.merged(NJ, UB, StrataAmount=0.0, PoreAmount=0.0, BlockTone=0.0, MacroScale=4.0, MacroVariation=0.2, Roughness=0.64,
+    court = MAT.merged(NJ, UB, StrataAmount=0.0, PoreAmount=0.0, BlockTone=0.0, MacroScale=4.0, MacroVariation=0.2, Roughness=0.42,
                        RoughnessVariation=0.06, ClearCoat=0.0, TrafficWear=0.85, RoughWear=0.08, Specular=0.5, Waviness=0.12, WaveScale=0.7,
                        MossCover=0.14, MossUp=0.12, MossFoot=0.0)
     out["CourtPaving"] = MAT.spec("M_Ch_Stone", court, {"BaseColor": lin(0x6E6F6B)},
                                   photo=("CH_PAVING", dict(contrast=1.3, normal=1.0, rough_influence=0.7)), switches=MAT.MACRO)
-    out["CourtPath"] = MAT.spec("M_Ch_Stone", MAT.merged(court, MossCover=0.05, Roughness=0.62), {"BaseColor": lin(0x6A6C69)},
+    out["CourtPath"] = MAT.spec("M_Ch_Stone", MAT.merged(court, MossCover=0.05, Roughness=0.42), {"BaseColor": lin(0x6A6C69)},
                                 photo=("CH_BRICKRUB", dict(contrast=1.0, normal=1.0, rough_influence=0.7)), switches=MAT.MACRO)
     # ---- The garden's ground: pebble mosaic (花街铺地), earth under moss, the rockery's Taihu limestone (photographed,
     #      displaced 3 cm by its own relief: the stone's holes and ridges in the light), the pond's dark bed.
@@ -318,19 +327,21 @@ def specs():
     # the red faintly along the grain, the grain running unbroken the column's whole height (one trunk: the photograph
     # along UV0's U, no block shift, a 2.4 m tile so no repeat reads on a 3.5 m column). The crazing gives way to it.)
     s = MAT.merged(MAT.OAK_BOARDS, GrainAmount=0.0, FigureAmount=0.0, BoardWidth=1.0, BoardLength=40.0, BoardTone=0.0, BoardHue=0.0,
-                   BoardJoint=0.0, Variation=0.012, Roughness=0.3, ClearCoat=1.0, ClearCoatRoughness=0.05, LacquerWear=0.05,
-                   Anisotropy=-0.25, Specular=0.5, FootDirt=0.06, DustUp=0.06, SplashZone=0.15)
+                   BoardJoint=0.0, Variation=0.0, Roughness=0.3, ClearCoat=1.0, ClearCoatRoughness=0.05, LacquerWear=0.0,
+                   Anisotropy=0.0, Specular=0.5, FootDirt=0.06, DustUp=0.06, SplashZone=0.15)
     # (Round 11b, Andy: "everything in this room looks matte". A whole gloss pass: the oil coats full and smooth
     # (clear coat 1, 0.05), the hall's waxed floor one even mirror-sheen, the worn paving, bluestone and granite under
     # Lumen's 0.45 trace cutoff or near it, the roof's clay a dull sheen. Brick and plaster stay matt, as they are.)
+    # (The drift and the wear were read in the world box projection, whose axis changes at 45° round a drum: two
+    # different patches met in a hard vertical line on every column. Off: the coat's variety is the grain's, in UV0.)
     out["RedLacquer"] = MAT.spec("M_Ch_Wood", s, {"BaseColor": lin(0x441A1C)},
-                                 photo=("CH_NANMU", dict(colour_amount=0.22, contrast=0.9, normal=0.45, rough_influence=0.3, use_uv0=True,
+                                 photo=("CH_NANMU", dict(colour_amount=0.22, contrast=0.9, normal=0.08, rough_influence=0.12, use_uv0=True,
                                                          swap_uv=False, block_shift=0.0, scale=2.4)))
     # (Round 6: the painted halls' rafters and the brackets (雀替) are this green too: the references' deep blue-green,
     # not a mint that read flat in the sun (0x284A3D -> 0x19292B), matt as distemper, no oil.)
     # (Round 11b, Andy on the festooned gate's screen door: "the green panels look fake": the crazing photo's colour and
     # relief at full strength printed one mottle on every leaf; now a breath of it, the green one even colour.)
-    out["GreenLacquer"] = paint(0x19292B, 0.45, 0.6, 0.1, wear=0.02, variation=0.01,
+    out["GreenLacquer"] = paint(0x19292B, 0.35, 1.0, 0.06, wear=0.02, variation=0.01,
                                 craze=dict(colour_amount=0.05, contrast=0.5, normal=0.12, rough_influence=0.05))
     out["BlackLacquer"] = paint(0x161310, 0.3, 1.0, 0.05, craze=dict(colour_amount=0.05, normal=0.1, rough_influence=0.0))   # (round 11b: as the red, an even sheen)
     # 楠木, waxed, never painted: golden brown, a fine straight grain (CH_NANMU along each member), the silk of its
@@ -385,18 +396,64 @@ def specs():
     # photograph's contrast and relief lowered, which also hides the faint rows left in CH_ROOFCLAY.)
     # (Round 11b: each tile its own tone from the vertex colour (VertexTone 1): the base a touch lighter for the average
     # darkening.)
-    out["Tiles"] = MAT.spec("M_Ch_Stone", MAT.merged(roof, Roughness=0.74, Specular=0.45, VertexTone=1.0), {"BaseColor": lin(0x3E4144)},
+    out["Tiles"] = MAT.spec("M_Ch_Stone", MAT.merged(roof, Roughness=0.45, Specular=0.5, VertexTone=1.0, ClearCoat=0.25, ClearCoatRoughness=0.3), {"BaseColor": lin(0x3E4144)},
                             photo=("CH_ROOFCLAY", dict(colour_amount=0.55, contrast=0.75, normal=0.4, rough_influence=0.3)))
-    out["RoofMortar"] = MAT.spec("M_Ch_Plaster", {"Roughness": 0.93, "Variation": 0.06, "GrainAmount": 0.04, "RainStreaks": 0.2},
+    out["RoofMortar"] = MAT.spec("M_Ch_Plaster", {"Roughness": 0.45, "Variation": 0.06, "GrainAmount": 0.04, "RainStreaks": 0.2},
                                  {"BaseColor": lin(0x8A877F)}, photo=("CH_LIME", dict(colour_amount=0.5, normal=0.6, rough_influence=0.3)))
     # (Tuned live 2026-10-25: darker than the tiles now, the ridge a crisp dark line along the top; as dry as they are.)
-    out["Ridges"] = MAT.spec("M_Ch_Stone", MAT.merged(roof, MossCover=0.06, RainStreaks=0.1, Roughness=0.78, Specular=0.42), {"BaseColor": lin(0x313537)},
+    out["Ridges"] = MAT.spec("M_Ch_Stone", MAT.merged(roof, MossCover=0.06, RainStreaks=0.1, Roughness=0.45, Specular=0.5, ClearCoat=0.25, ClearCoatRoughness=0.3), {"BaseColor": lin(0x313537)},
                              photo=("CH_BRICKRUB", dict(contrast=0.75, normal=0.6, rough_influence=0.5)))
     # ---- 石兄: the standing Taihu rock (AMuseeTaihuRock's mesh, its RockMaterial): the same photographed limestone, paler
     #      where the rain washes it, dark in its hollows and streaks, moss on its ledges.
     out["Taihu"] = MAT.spec("M_Ch_Stone", MAT.merged(rock, RainStreaks=0.4, MossCover=0.3), {"BaseColor": lin(0x828585)},   # (round 11: grey, as the rockery)
                             photo=("CH_TAIHU", dict(colour_amount=0.15, contrast=1.3, normal=1.3, rough_influence=0.5)))
+    museum_finish(out)
     return out
+
+
+# Round 11b audit (Andy: "make sure there's no omit of enabling some important features"): Lumen traces reflection
+# rays only up to roughness 0.45 (setup_project.RAY_TRACING, kept for the Classical Hall's cost); anything rougher gets
+# the radiance cache's blur and reads matt however low it was set. Every surface here meant to shine is at or under
+# 0.45 now, or carries a clear coat under it (the stone, the brick, the roof's tiles).
+
+# Round 11b (Andy: "all stones in this room looks much worse than other rooms"). The Rotunda's and the Salon's stone
+# (materials.py: M_Marble_Wall, M_Travertine_Ashlar, M_Travertine_Polished) is dressed and kept: the photograph's
+# contrast 0.7-0.85, a drift of 0.03-0.06, block tones 0.03-0.06, joints a soft line (darkness 0.8-0.9), a honed
+# clear coat, and no weather. This wing's had all of those doubled or tripled (contrast to 1.6, block tones to 0.2,
+# joints at 0.6) under moss, rain streaks and dirt: busy and grimy beside them. Every dressed stone and brick here is
+# finished to the museum's standard; the garden's rocks keep their weather.
+DRESSED = ("StoneKerb", "BlueStone", "StepStone", "Granite", "CourtPaving", "CourtPath", "FloorLarge", "FloorSmall",
+           "BrickFine", "BrickHairline", "BrickPointed")
+FINISH_MAX = {"PBRContrast": 0.85, "MacroVariation": 0.05, "BlockTone": 0.05, "RoughnessVariation": 0.06, "MossCover": 0.02,
+              "RainStreaks": 0.03, "FootDirt": 0.04, "SplashZone": 0.05, "DustUp": 0.03, "BlockHue": 0.005}
+FINISH_MIN = {"JointDarkness": 0.82, "ClearCoat": 0.3}
+
+
+def museum_finish(out):
+    for name in DRESSED:
+        sc = out[name]["scalars"]
+        for k, v in FINISH_MAX.items():
+            if k in sc:
+                sc[k] = min(sc[k], v)
+        for k, v in FINISH_MIN.items():
+            sc[k] = max(sc.get(k, 0.0), v)
+        sc.setdefault("ClearCoatRoughness", 0.2)
+        sc["ClearCoatRoughness"] = min(sc["ClearCoatRoughness"], 0.2)
+    # Real relief (Unreal 5's Nanite tessellation, M_Ch_StoneRelief: the photograph's height displaces the surface, as
+    # the scanned masonry sets do): a pore, a tooled face, a sunk joint stand in the light and cast their own shadows,
+    # which a normal map only paints. A few millimetres on dressed stone, more on the coarser brick and paving.
+    for name, cm in RELIEF_CM.items():
+        sp = out[name]
+        key = sp["textures"].get("PBRColor", "")
+        if not key.startswith("PBR:"):
+            continue
+        sp["parent"] = "M_Ch_StoneRelief"
+        sp["scalars"]["PBRReliefCm"] = cm
+        sp["textures"]["PBRHeight"] = key.replace(":Color", ":Height")
+
+
+RELIEF_CM = {"StepStone": 0.25, "Granite": 0.3, "StoneKerb": 0.2, "BlueStone": 0.25, "CourtPaving": 0.35, "CourtPath": 0.35,
+             "BrickFine": 0.3, "BrickHairline": 0.3, "BrickPointed": 0.5}
 
 
 def make_paper():

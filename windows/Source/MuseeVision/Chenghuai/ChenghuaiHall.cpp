@@ -547,22 +547,53 @@ namespace ChenghuaiHall
 				const double Edge = S.bBack ? H.PlatformBack : H.PlatformFront;
 				const double Out1 = S.bBack ? 1.0 : -1.0;
 				const double U0 = S.U - 0.5 * S.Width, U1 = S.U + 0.5 * S.Width;
-				for (int32 k = 0; k + 1 < Risers + 1; ++k)
+				// Round 11b (Andy: "stairs looks like repetitive patterns"): each step was one box under the material's drawn
+				// joint grid, the same blocks in the same tones on every step, a checkerboard. A real 踏跺 is laid of long
+				// stones (条石), one to two metres, as the quarry gave them: each step two or three of them, the joints
+				// staggered step to step, each stone its own shade and set a hair proud or low of its neighbour.
+				Kit::FPart& Stone = Out[CB::StepStone];
+				const int32 Key = FMath::RoundToInt32(S.U * 37.0 + Edge * 101.0);
+				auto Tone = [&](int32 I) -> FColor
 				{
-					// Tread k (from the top): its riser's top at F − k·R.
-					if (k == 0) { continue; }
+					const double H = Kit::Hash01(Key * 131 + I, 17);
+					const uint8 V = static_cast<uint8>(255.0 * (0.8 + 0.2 * H));
+					return FColor(V, V, V, 255);
+				};
+				for (int32 k = 1; k < Risers; ++k)
+				{
 					const double Top = H.Floor - k * R;
 					const double A = Edge + Out1 * (k - 1) * S.Going, B = Edge + Out1 * k * S.Going;
-					Kit::LBox(Out[CB::StoneKerb], TEXT("Step"), L, U0, U1, FMath::Min(A, B) - (S.bBack ? 0.0 : 0.02), FMath::Max(A, B) + (S.bBack ? 0.02 : 0.0), -0.08, Top);
+					const double V0 = FMath::Min(A, B) - (S.bBack ? 0.0 : 0.02), V1 = FMath::Max(A, B) + (S.bBack ? 0.02 : 0.0);
+					// The joints along the step: lengths 0.9 to 2.1 m, starting each step at its own offset.
+					TArray<double> Cuts = {U0};
+					double At = U0 + 0.6 + 1.2 * Kit::Hash01(Key + k, 5);
+					int32 Guard = 0;
+					while (At < U1 - 0.55 && ++Guard < 12)
+					{
+						Cuts.Add(At);
+						At += 0.9 + 1.2 * Kit::Hash01(Key * 7 + k * 13 + Guard, 9);
+					}
+					Cuts.Add(U1);
+					for (int32 j = 0; j + 1 < Cuts.Num(); ++j)
+					{
+						const double Lift = 0.003 * (Kit::Hash01(Key + k * 17 + j, 21) - 0.5);
+						const int32 First = Stone.M.Positions.Num();
+						// (its arrises eased 1.2 cm, worn rounder at the nosing as feet wear a step)
+						Kit::LRoundBox(Stone, TEXT("Step stone"), L, Cuts[j] + (j > 0 ? 0.002 : 0.0), Cuts[j + 1] - (j + 2 < Cuts.Num() ? 0.002 : 0.0), V0, V1, -0.08, Top + Lift, 0.012);
+						Stone.M.Paint(First, Tone(k * 10 + j));
+					}
 				}
 				// The sloping side stones (垂带), 0.3 wide.
 				const double Run = (Risers - 1) * S.Going + 0.02;
+				int32 SideI = 0;
 				for (const double Su : {U0 - 0.3, U1})
 				{
 					TArray<FVector2D> Side = {FVector2D(0.0, -0.08), FVector2D(Out1 * (Run + 0.05), -0.08), FVector2D(Out1 * (Run + 0.05), 0.12),
 											  FVector2D(0.0, H.Floor)};
 					if (Out1 < 0.0) { Algo::Reverse(Side); }
-					Kit::Extrude(Out[CB::StoneKerb], TEXT("Side stone"), Side, L.P(0.0, Edge, 0.0), L.V3(), FVector::UpVector, L.U3(), Su, Su + 0.3);
+					const int32 First = Stone.M.Positions.Num();
+					Kit::Extrude(Stone, TEXT("Side stone"), Side, L.P(0.0, Edge, 0.0), L.V3(), FVector::UpVector, L.U3(), Su, Su + 0.3);
+					Stone.M.Paint(First, Tone(900 + SideI++));
 				}
 			}
 		}
