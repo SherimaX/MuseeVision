@@ -460,7 +460,7 @@ namespace ChenghuaiHouse
 		Kit::Box(Out[CB::BrickFine], TEXT("Heart frame"), FVector(-0.5 * HC - 0.1, Y0 - 0.001, CZ - 0.5 * HC - 0.1), FVector(0.5 * HC + 0.1, Y0 + 0.035, CZ + 0.5 * HC + 0.1));
 		// (Round 11b: carved, not printed: the engraved atlas's lower left quarter, colour and normal map, honed; Andy found
 		// the plaques' picture of it, characters and all, "printed text".)
-		ChenghuaiPaint::AtlasQuad(Out[CB::Engraved], FVector(0.0, Y0 + 0.036, CZ), FVector(0, 1, 0), FVector::UpVector, 0.5 * HC, 0.5 * HC,
+		ChenghuaiPaint::AtlasQuad(Out[CB::Engraved], FVector(0.0, Y0 + 0.041, CZ),   /* (clear of the frame brick's displaced relief, up to 3 mm) */ FVector(0, 1, 0), FVector::UpVector, 0.5 * HC, 0.5 * HC,
 								  FBox2D(FVector2D(0.0, 0.5), FVector2D(0.5, 1.0)));
 		// Cornice and roof.
 		for (int32 k = 0; k < 4; ++k)
