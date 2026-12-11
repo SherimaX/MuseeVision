@@ -478,7 +478,7 @@ def derive_paintwear():
     craze = np.clip((np.median(cz) - cz) * 6.0, 0, 1)
     # worn places: a few small soft patches to the ground
     worn = np.zeros((n, n), np.float32)
-    for _ in range(14):
+    for _ in range(0):   # (11s: none; read as pink spots, a rash, on every member)
         x, y = rng.uniform(0, n, 2)
         cv2.ellipse(worn, (int(x), int(y)), (int(rng.uniform(6, 30)), int(rng.uniform(3, 10))), 0, 0, 360, 1.0, -1, cv2.LINE_AA)
     worn = cv2.GaussianBlur(worn, (0, 0), 3)

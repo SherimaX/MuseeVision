@@ -268,7 +268,8 @@ def specs():
     #      (photographed: moss and dirt in its joints); city bricks on edge for the paths.
     # (The hall's oiled 金砖 hold dark, near-mirror reflections in life: the Salon's polished floor's coat (0.85 at 0.08), the
     # bricks' relief halved under it. A coat of 0.6 at 0.12 over the full relief only smeared the reflections.)
-    out["FloorLarge"] = floor_tile(0.54, 0x3E4042, 0.22, 1.0, 0.0015, coat_rough=0.05, normal=0.25, rough_influence=0.12, contrast=0.45)
+    # (11s: the bricks a warm grey-black, not a blue-grey: by day they read blue with the sky in them.)
+    out["FloorLarge"] = floor_tile(0.54, 0x3F3B37, 0.22, 1.0, 0.0015, coat_rough=0.05, normal=0.25, rough_influence=0.12, contrast=0.45)
     out["FloorSmall"] = floor_tile(0.45, 0x585B5C, 0.4, 0.3, 0.002, coat_rough=0.15)
     # (Round 3: the courts' paving worn and patchy as in the references: the drift 0.08 -> 0.2, the traffic's polish and
     # the photograph's contrast up, a little more moss.)
@@ -333,7 +334,7 @@ def specs():
     # along UV0's U, no block shift, a 2.4 m tile so no repeat reads on a 3.5 m column). The crazing gives way to it.)
     s = MAT.merged(MAT.OAK_BOARDS, GrainAmount=0.0, FigureAmount=0.0, BoardWidth=1.0, BoardLength=40.0, BoardTone=0.0, BoardHue=0.0,
                    BoardJoint=0.0, Variation=0.0, Roughness=0.52, ClearCoat=0.15, ClearCoatRoughness=0.34, LacquerWear=0.0,
-                   Anisotropy=0.0, Specular=0.4, FootDirt=0.08, DustUp=0.08, SplashZone=0.15)
+                   Anisotropy=0.0, Specular=0.35, FootDirt=0.08, DustUp=0.05, SplashZone=0.15)
     # (11p: the gallery's panels and the door frames carried ribbed stripes, fanning to the vanishing point: the coat
     # mirroring the rafters overhead, every rafter a stripe, sharp because the coat (0.24) and the wear's smoother
     # patches (down to 0.37) were under Lumen's 0.45 trace cutoff. An old oil is a satin: the coat thin and soft (0.15
@@ -355,7 +356,10 @@ def specs():
     # (11o: no normal from the wear: its relief is a few hundredths of a millimetre, and in an 8-bit normal map that is
     # 15 levels, which the sun drew as ribs across every member. The wear is in the colour, the sheen and the occlusion.
     # And the red a little greyer: it measured 0.65 saturated in the sun, a new coat's; an old one's chalks toward 0.55.)
-    out["RedLacquer"] = MAT.spec("M_Ch_Wood", s, {"BaseColor": lin(0x47221C)},
+    # (11s, Andy: "wood pillars still looks faint". Measured in 11r: the red at saturation 0.18-0.38, lightness up to 0.5
+    # in shade: a dusty pink-brown. Photographs of old courtyard columns hold 0.55-0.65 in shade: iron red is a deep,
+    # strong colour even chalked. The base deeper and stronger (0x47221C -> 0x5C1C14), the sheen and the dust less.)
+    out["RedLacquer"] = MAT.spec("M_Ch_Wood", s, {"BaseColor": lin(0x5C1C14)},
                                  photo=("CH_PAINTWEAR", dict(colour_amount=1.0, contrast=1.0, normal=0.0, rough_influence=0.5, use_uv0=True,
                                                              swap_uv=False, block_shift=0.0)))
     # (Round 11c, Andy on a red post: "this feels way too uniform". One flat red under a sideways veneer smear. Now the
@@ -689,6 +693,14 @@ def make_lantern():
     e = MEL.create_material_expression(m, unreal.MaterialExpressionConstant, -560, 520)
     e.set_editor_property("r", 6.0)
     MEL.connect_material_expressions(e, "", pw, "Exp")
+    # (11s: a lantern that burns by day too, inside the hall: its paper's vertex red 0; the glow is max(night, 1 − red).)
+    vc = MEL.create_material_expression(m, unreal.MaterialExpressionVertexColor, -700, 560)
+    day = MEL.create_material_expression(m, unreal.MaterialExpressionOneMinus, -560, 600)
+    MEL.connect_material_expressions(vc, "R", day, "")
+    lit = MEL.create_material_expression(m, unreal.MaterialExpressionMax, -320, 480)
+    MEL.connect_material_expressions(pw, "", lit, "A")
+    MEL.connect_material_expressions(day, "", lit, "B")
+    pw = lit
     # The panel's falloff from its middle: 1 - |2·frac(z / H) - 1|^2 along the world height would need the lantern's
     # size; a soft noise in the paper's fibres (5 mm) and its warm 2500 K colour do most of it.
     fib = MEL.create_material_expression(m, unreal.MaterialExpressionNoise, -900, 650)

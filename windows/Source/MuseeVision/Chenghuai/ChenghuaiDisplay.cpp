@@ -358,7 +358,7 @@ namespace ChenghuaiDisplayImpl
 	 * above it (both shadowed, so nothing leaks through a roof or a wall).
 	 */
 	void Lantern(FChMeshes& Out, TArray<FChLight>* Lights, const TCHAR* Name, double X, double Y, double Top, double Rod, double R = 0.17,
-				 double H = 0.36)
+				 double H = 0.36, bool bDay = false)
 	{
 		const double Z1 = Top - Rod - 0.05, Z0 = Z1 - H;
 		if (Lights)
@@ -366,11 +366,11 @@ namespace ChenghuaiDisplayImpl
 			const double S = 1.6 * R;
 			FChLight Down = Lamp(FString::Printf(TEXT("%s lantern (down)"), Name), FVector(X, Y, Z0 - 0.05), FVector(0, 0, -1), FVector(1, 0, 0), S, S,
 								 210.0 * (R / 0.17) * (H / 0.36));
-			Down.bNight = true;
+			Down.bNight = !bDay;
 			Lights->Add(Down);
 			FChLight Up = Lamp(FString::Printf(TEXT("%s lantern (up)"), Name), FVector(X, Y, Z1 + 0.06), FVector(0, 0, 1), FVector(1, 0, 0), 0.7 * S, 0.7 * S,
 							   90.0 * (R / 0.17) * (H / 0.36));
-			Up.bNight = true;
+			Up.bNight = !bDay;
 			Lights->Add(Up);
 			return;
 		}
@@ -398,7 +398,10 @@ namespace ChenghuaiDisplayImpl
 			const FVector2D Dir = (PB - PA).GetSafeNormal();
 			const FVector2D Nrm(Dir.Y, -Dir.X);
 			TArray<FVector2D> Panel = {PA - Nrm * 0.002, PB - Nrm * 0.002, PB + Nrm * 0.002, PA + Nrm * 0.002};
+			const int32 PaperFirst = Out[CB::LanternSilk].M.Positions.Num();
 			Kit::Slab(Out[CB::LanternSilk], TEXT("Lantern paper"), Panel, Z0 + 0.005, Z1 - 0.005);
+			// A lantern lit by day too: its paper's vertex red 0 (M_Ch_Lantern glows at max(night, 1 − red)).
+			if (bDay) { Out[CB::LanternSilk].M.Paint(PaperFirst, FColor(0, 255, 255)); }
 			const FVector2D QA(X + (R + 0.002) * FMath::Cos(A), Y + (R + 0.002) * FMath::Sin(A));
 			const FVector2D QB(X + (R + 0.002) * FMath::Cos(B), Y + (R + 0.002) * FMath::Sin(B));
 			const double Zm = 0.5 * (Z0 + Z1);
@@ -414,6 +417,15 @@ namespace ChenghuaiDisplayImpl
 		const double A = CH::Axis;
 		Lantern(Out, Lights, TEXT("Hall W"), A - 1.0, CH::HallEave - 0.15, CH::HallPlinth + CH::HallCol + 0.25, 0.86);
 		Lantern(Out, Lights, TEXT("Hall E"), A + 1.0, CH::HallEave - 0.15, CH::HallPlinth + CH::HallCol + 0.25, 0.86);
+		// (11s, Andy: the room's light "still not comparable to other rooms ... the basement of the salon". The Reserve
+		// reads rich because its light has sources: lamps you see, their pools on the floor and the vault, their
+		// reflections in the floor. The hall had only a hidden washer. Inside it now, in the side bays (clear of Fan Kuan),
+		// a pair of large paper palace lanterns lit day and night, warm, hung under the beams: pools of light on the oiled
+		// floor and its reflections, a glow up into the rafters.)
+		Lantern(Out, Lights, TEXT("Hall inside W"), CH::HallCols[0] + 0.5 * (CH::HallCols[1] - CH::HallCols[0]), 0.5 * (CH::HallFace + CH::HallBack),
+				CH::HallPlinth + CH::HallCol + 0.55, 1.05, 0.24, 0.50, true);
+		Lantern(Out, Lights, TEXT("Hall inside E"), CH::HallCols[2] + 0.5 * (CH::HallCols[3] - CH::HallCols[2]), 0.5 * (CH::HallFace + CH::HallBack),
+				CH::HallPlinth + CH::HallCol + 0.55, 1.05, 0.24, 0.50, true);
 		// The south gallery behind the court wall (small: a gallery is 2.6 m to its lintels).
 		const double GY = 0.5 * (CH::GallerySouthY0 + CH::GallerySouthY1) - 0.2;
 		const double GT = CH::GalleryFloor + CH::GalleryCol + 0.15;

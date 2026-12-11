@@ -516,11 +516,12 @@ void AChenghuaiStructure::PlaceLights()
 		Light->SetRelativeLocationAndRotation(S.Centre * MuseePlan::Cm, FRotationMatrix::MakeFromXY(S.Facing, S.Along).Rotator());
 		Light->SetSourceWidth(S.Width * MuseePlan::Cm);
 		Light->SetSourceHeight(S.Height * MuseePlan::Cm);
-		Light->SetBarnDoorAngle(S.bDaylit || S.bNight ? 88.f : 60.f);
-		Light->SetBarnDoorLength(S.bDaylit || S.bNight ? 0.f : 3.f);
+		const bool bLantern = S.bNight || S.Name.Contains(TEXT("lantern"));   // (11s: the hall's lanterns burn by day too)
+		Light->SetBarnDoorAngle(S.bDaylit || bLantern ? 88.f : 60.f);
+		Light->SetBarnDoorLength(S.bDaylit || bLantern ? 0.f : 3.f);
 		Light->SetIntensityUnits(ELightUnits::Lumens);
 		Light->SetUseTemperature(true);
-		Light->SetTemperature(S.bDaylit ? WindowKelvin : (S.bNight ? 2500.f : LampKelvin));
+		Light->SetTemperature(S.bDaylit ? WindowKelvin : (bLantern ? 2500.f : LampKelvin));
 		Light->SetLightColor(FLinearColor::White);
 		Light->SetAttenuationRadius(S.bDaylit ? 900.f : 700.f);
 		Light->SetCastShadows(S.bShadows);

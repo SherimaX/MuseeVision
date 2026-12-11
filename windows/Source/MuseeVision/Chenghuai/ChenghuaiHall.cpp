@@ -1122,8 +1122,14 @@ namespace ChenghuaiHall
 						}
 						FProfile E;
 						E.bClosed = true;
-						E.Add(-0.5 * EdgeW - 0.015, -0.06).Add(0.5 * EdgeW + 0.015, -0.06).Add(0.5 * EdgeW + 0.015, 0.05).Add(0.08, 0.11, true).Add(0.0, 0.13, true)
-						 .Add(-0.08, 0.11, true).Add(-0.5 * EdgeW - 0.015, 0.05);
+						// (11s, Andy: "the tiles doesn't look good on the sides". The band stood 5 cm over the bed and the
+						// courses' ends stood over it: a row of stacked scales along every gable. A hard gable's edge is 披水
+						// 梢垄: a course of bevelled verge brick (披水砖) a few centimetres proud of the 博缝 on each side,
+						// and on it a roll of half-round tiles over the last pan, taller than the courses, so their ends
+						// never show.)
+						const double W = 0.5 * EdgeW + 0.06, R = 0.5 * EdgeW - 0.01;
+						E.Add(-W, -0.06).Add(W, -0.06).Add(W, 0.02).Add(W - 0.02, 0.045).Add(R, 0.045).Add(R, 0.11)
+						 .Add(0.6 * R, 0.165, true).Add(0.0, 0.18, true).Add(-0.6 * R, 0.165, true).Add(-R, 0.11).Add(-R, 0.045).Add(-W + 0.02, 0.045).Add(-W, 0.02);
 						Kit::SweepSolid(Out[CB::Ridges], TEXT("Gable edge"), Kit::UprightFrames(Path), E);
 					}
 				}
