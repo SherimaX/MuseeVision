@@ -850,10 +850,8 @@ namespace ChenghuaiBuild
 		ChenghuaiHouse::BuildHouse(Out);
 		BuildGarden(Out);
 		BuildDisplay(Out);
-		// (11q: the timber's UVs are world metres, tens of metres out, and the procedural mesh keeps its UVs at half
-		// precision: a centimetre or more a step out there, different at every vertex row along a member, so the wear
-		// photograph jumped row to row and came back as ribs across every long flat member (in world projection: none).
-		// Each solid's UVs are moved by whole metres to start near zero; the photograph's place on it is unchanged.)
+		// (11q: the timber's UVs are world metres, tens of metres out; each solid's are moved by whole metres to start
+		// near zero (the photograph's place on it unchanged), so no precision is lost to the offset downstream.)
 		for (int32 p = 0; p < PartCount; ++p)
 		{
 			FPart& Part = Out[p];

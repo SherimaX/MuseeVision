@@ -190,12 +190,12 @@ namespace ChenghuaiKit
 		{
 			for (int32 i = First; i < Part.M.Positions.Num(); ++i)
 			{
-				if (FMath::Abs(Part.M.Normals[i].Z) < 0.7) { Part.M.UVs[i] = FVector2D(Part.M.Positions[i].Z, Part.M.UVs[i].X); }
+				if (FMath::Abs(Part.M.Normals[i].Z) < 0.7) { Part.M.UVs[i] = FVector2D(-Part.M.UVs[i].Y, Part.M.UVs[i].X); }   // FaceUV's V is -Z in metres (Positions are in cm)
 			}
 		}
-		// (11q: a box's face UVs were its absolute world metres, tens of metres out; the timber's wear photograph on
-		// them came back as ribs a few centimetres apart across every flat member (the same photograph in world
-		// projection: none). Each timber box's UVs now start near zero, each at its own place in the photograph.)
+		// (11q: each timber box its own place in the photograph. The ribs a few centimetres apart on the upright
+		// members in 11o-11q were the line above taking Positions' Z, which is in centimetres: the 2 m photograph
+		// repeated every 2 cm up a post.)
 		FVector2D Min(TNumericLimits<double>::Max(), TNumericLimits<double>::Max());
 		for (int32 i = First; i < Part.M.Positions.Num(); ++i) { Min = FVector2D(FMath::Min(Min.X, Part.M.UVs[i].X), FMath::Min(Min.Y, Part.M.UVs[i].Y)); }
 		const int32 Seed = FMath::RoundToInt32(Lo.X * 37.0 + Lo.Y * 61.0 + Lo.Z * 13.0);
