@@ -264,6 +264,15 @@ def derive_fang():
     src = os.path.join(OUT, "CH_BRICK")
     d = os.path.join(OUT, "CH_FANG")
     os.makedirs(d, exist_ok=True)
+    def store_map(data, path):
+        pixels = (np.clip(data, 0, 1) * 255 + 0.5).astype(np.uint8)
+        if pixels.ndim == 3:
+            pixels = cv2.cvtColor(pixels, cv2.COLOR_RGB2BGR)
+        ok, packed = cv2.imencode(".png", pixels, [cv2.IMWRITE_PNG_COMPRESSION, 1])
+        if not ok:
+            raise OSError(path)
+        packed.tofile(path)
+
     n, unit = 4096, 512
     mm = 1000.0 * DERIVED["CH_FANG"][1] / n
     def field(cells):
@@ -322,20 +331,23 @@ def derive_fang():
     polish = 0.55 * field(8) + 0.30 * field(32) + 0.15 * field(128)
     tone = variation()
     # Cool reduction-fired clay with a little warm dust embedded in the pores.
-    lum = (0.458 + 0.017 * tone + 0.023 * cloud + 0.011 * grain - 0.012 * polish
-           - 0.024 * rim - seam * (0.086 + 0.026 * cloud) - 0.017 * round_over)
-    dust = 0.005 * field(32) + 0.007 * tone + 0.009 * rim
-    save8(np.dstack([lum + dust, lum, lum - 0.007 - dust]), os.path.join(d, "Color.png"))
+    # Pale brick dust remains in the filled seams. Local wear opens short stretches
+    # of shadow and leaves the scuffed edges just a shade lighter than the body.
+    fill = np.clip(0.68 + 0.33 * field(32) + 0.18 * field(128), 0, 1)
+    lum = (0.458 + 0.011 * tone + 0.032 * cloud + 0.014 * grain - 0.016 * polish
+           + 0.010 * rim + seam * (0.245 * fill - 0.094) + 0.013 * round_over)
+    dust = 0.004 * field(32) + 0.004 * tone + 0.006 * rim
+    store_map(np.dstack([lum + dust, lum, lum - 0.007 - dust]), os.path.join(d, "Color.png"))
     del lum, dust
     rough = 0.48 + 0.038 * variation() - 0.061 * polish + 0.022 * grain + 0.015 * cloud + 0.15 * rim + 0.13 * seam
-    occlusion = 1.0 - 0.32 * seam - 0.08 * round_over - 0.025 * np.maximum(-relief, 0)
-    save8(np.dstack([occlusion, rough, np.zeros_like(rough)]), os.path.join(d, "ORM.png"))
+    occlusion = 1.0 - (0.23 - 0.18 * fill) * seam - 0.045 * round_over - 0.025 * np.maximum(-relief, 0)
+    store_map(np.dstack([occlusion, rough, np.zeros_like(rough)]), os.path.join(d, "ORM.png"))
     del rough, occlusion, tone, grain, rim
     height = (0.028 * relief + 0.085 * cloud + 0.16 * variation() - 0.105 * polish
               + 0.34 * np.sin(np.pi * dx / (unit * mm)) * np.sin(np.pi * dy / (unit * mm))
-              - 0.45 * round_over - 0.39 * seam)
-    save8(0.52 + height / 3.0, os.path.join(d, "Height.png"))
-    save8(0.5 + 0.5 * normal_from_height(height, mm), os.path.join(d, "Normal.png"))
+              - 0.32 * round_over - (0.36 - 0.21 * fill) * seam)
+    store_map(0.52 + height / 3.0, os.path.join(d, "Height.png"))
+    store_map(0.5 + 0.5 * normal_from_height(height, mm), os.path.join(d, "Normal.png"))
     write_set("CH_FANG", "derived", "Bricks061 (ambientCG)", "4K", *DERIVED["CH_FANG"][1:])
 
 
@@ -658,15 +670,28 @@ def tilt(name):
 
 
 def stats():
+    # Re-read a set only when one of its source maps or its physical scale changed.
+    existing = {}
+    stamp = 0
+    if os.path.exists(STATS):
+        with open(STATS, encoding="utf-8") as f:
+            existing = json.load(f)
+        stamp = os.stat(STATS).st_mtime_ns
     out = {}
     for name in list(SETS) + list(DERIVED):
         d = os.path.join(OUT, name)
         if not os.path.exists(os.path.join(d, "Color.png")):
             continue
+        scale = SETS[name][3] if name in SETS else DERIVED[name][1]
+        maps = [os.path.join(d, k + ".png") for k in ("Color", "Normal", "ORM", "Height")]
+        known = existing.get(name, {})
+        if (known.get("scale") == scale and known.get("has_height") == os.path.exists(maps[-1])
+                and all(os.stat(p).st_mtime_ns < stamp for p in maps if os.path.exists(p))):
+            out[name] = known
+            continue
         c = np.asarray(Image.open(os.path.join(d, "Color.png")).convert("RGB").resize((256, 256), Image.BILINEAR), np.float32)
         mean = srgb_to_linear(c).reshape(-1, 3).mean(0)
         g = np.asarray(Image.open(os.path.join(d, "ORM.png")).convert("RGB").resize((256, 256), Image.BILINEAR), np.float32)[..., 1] / 255.0
-        scale = SETS[name][3] if name in SETS else DERIVED[name][1]
         out[name] = {"color_mean": [round(float(v), 4) for v in mean], "rough_mean": round(float(g.mean()), 4), "scale": scale,
                      "has_height": os.path.exists(os.path.join(d, "Height.png")), "tilt_deg": round(tilt(name), 2)}
     with open(STATS, "w", encoding="utf-8") as f:
