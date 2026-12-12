@@ -16,6 +16,9 @@ A change shows within a fraction of a second: no editor step, no relaunch. Witho
         --preview it is a quick look: --spp samples (64), 8 bounces, denoised, settle 40 s. --perf N samples frame
         and GPU times at each view for N s (printed, and in done.json). Eye adaptation is fast during a request so
         an A/B has settled; --slow-exposure keeps the museum's speed.
+    Add --fixed-height to shots to hold the requested height above the ground for elevated views.
+    Performance JSON includes Streamline's present counts and estimated output FPS when available.
+
     python windows/Scripts/live.py geo tail.Length=0.7 "hall.Main hall.EaveFront=1.2" rockery.PeakSeed=3
     python windows/Scripts/live.py geo --unset tail.Length ...   |   geo --show   |   geo --keys [text]   |   geo --bake
         Chenghuai's geometry, rebuilt in the running game with these numbers (Saved/Live/chenghuai.json); waits for the
@@ -166,6 +169,7 @@ def shots(args):
     spp = option(args, "--spp")
     perf = option(args, "--perf")
     slow = option(args, "--slow-exposure", False, flag=True)
+    fixed = option(args, "--fixed-height", False, flag=True)
     if not args:
         sys.exit("shots <id> <name>=x,y,feet,yaw,pitch[@hour] ... [--views views.json]")
     rid, specs = args[0], args[1:]
@@ -186,6 +190,8 @@ def shots(args):
         for s in out:
             s.setdefault("hour", float(hour))
     req = {"id": f"{rid}_{time.strftime('%H%M%S')}", "photo": photo, "preview": preview, "shots": out}
+    if fixed:
+        req["fixed_height"] = True
     if spp is not None:
         req["spp"] = int(spp)
     if perf is not None:

@@ -7,6 +7,8 @@ One Chenghuai round in one editor session, touching this wing only (the other ro
     works      the works, their mounts and the plants again (chenghuai_works.py)
     part=NAME  update just that material instance (repeatable), without regenerating geometry
     structure  rebuild just the architecture (with optional part=NAME updates)
+    meshes     with structure, skip the level save when the same static meshes and material slots are reused.
+               For geometry-only edits. Omit this option when changing the actor or its components.
     (default)  the wing's baked actors unbaked, so their C++ geometry rebuilds, and baked again; the map saved once
 
 Faster than apply_all's native + bake, which rebuild and rebake every room.
@@ -74,10 +76,27 @@ def main(argv):
         chenghuai_works.main(eas)
         log(f"works and plants at {time.time() - t0:.0f} s")
     todo = [a for a in targets() if not lib.why_not_bakeable(a)]
+    def bindings(actor):
+        # Snapshot strings before BakeActors replaces the component objects in memory.
+        items = []
+        for comp in actor.get_components_by_class(unreal.StaticMeshComponent):
+            mesh = comp.get_editor_property("static_mesh")
+            if mesh:
+                slots = tuple(comp.get_material(i).get_path_name() if comp.get_material(i) else ""
+                              for i in range(comp.get_num_materials()))
+                items.append((mesh.get_path_name(), slots))
+        return sorted(items)
+
+    only_meshes = "meshes" in steps and "structure" in steps and "works" not in steps and len(todo) == 1
+    before = bindings(todo[0]) if only_meshes else []
     made = lib.bake_actors(todo, P.MUSEUM_CONTENT + "/Baked")
     log(f"baked {len(todo)} actors ({made} mesh components) at {time.time() - t0:.0f} s")
     if "structure" in steps and not made:
         raise RuntimeError("Chenghuai structure bake failed")
+    if before and made == len(before) and bindings(todo[0]) == before:
+        # BakeActors saved the external mesh packages. The level already points at them.
+        log("same mesh and material bindings, skipped level save")
+        return
     if not les.save_current_level():
         raise RuntimeError("Could not save the museum map")
     log(f"done in {time.time() - t0:.0f} s")

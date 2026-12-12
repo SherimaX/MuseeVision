@@ -18,6 +18,72 @@ namespace ChenghuaiRoof
 			TArray<bool> bSmooth;
 		};
 
+		/** A low relief leaf pressed into the wet clay. Two curved sides meet on a raised vein.
+		 * The bottom lies just inside the support. Distances are in metres. */
+		void Leaf(FPart& Part, const FVector& Foot, const FVector& Tip, const FVector& Face, double Width, double Rise)
+		{
+			Part.Begin(TEXT("Pressed leaf"));
+			FMeshData& M = Part.M;
+			const FVector Along = Tip - Foot;
+			const FVector Across = FVector::CrossProduct(Along, Face).GetSafeNormal();
+			TArray<FVector> Outline;
+			TArray<int32> Edge;
+			const int32 Middle = M.Vertex(Foot + Along * 0.48 + Rise * Face, Face, SalonKit::FaceUV(Foot + Along * 0.48, Face));
+			for (int32 k = 0; k < 10; ++k)
+			{
+				const double Side = k < 5 ? 1.0 : -1.0;
+				const double T = k < 5 ? k * 0.2 : (10 - k) * 0.2;
+				const double Radius = Width * FMath::Sin(T * UE_DOUBLE_PI) * (1.12 - 0.25 * T);
+				const FVector P = Foot + Along * T + Across * (Side * Radius);
+				const FVector N = k == 0 || k == 5 ? Face + Along.GetSafeNormal() * (T - 0.5) : Face + Across * (0.9 * Side);
+				Outline.Add(P);
+				Edge.Add(M.Vertex(P, N, SalonKit::FaceUV(P, Face)));
+			}
+			for (int32 k = 0; k < Edge.Num(); ++k) { M.Tri(Edge[k], Edge[(k + 1) % Edge.Num()], Middle); }
+			M.Poly(Outline, -Face);
+		}
+
+		/** Grey clay eave disc (瓦当). A rounded cord encloses a recessed field with the lotus in relief.
+		 * Project the frontal faces in their own plane. Lathe UVs converge to a point at the hub. */
+		void RoundEnd(FPart& Part, const FVector& Origin, const FVector& Face, double R, double Thickness, double Seed)
+		{
+			FMeshData& M = Part.M;
+			const int32 First = M.Positions.Num();
+			const FVector Across = FVector::CrossProduct(Face, Kit::Zenith).GetSafeNormal();
+			const FVector Up = FVector::CrossProduct(Across, Face);
+			const double T = Thickness;
+			FProfile Disc;
+			Disc.Add(0, 0).Add(R - 0.003, 0).Add(R, 0.003, true).Add(R, T - 0.002, true)
+				.Add(R - 0.003, T + 0.002, true).Add(R - 0.008, T + 0.002, true)
+				.Add(R - 0.011, T - 0.004, true).Add(R - 0.014, T - 0.005)
+				.Add(0.012, T - 0.005).Add(0.009, T, true).Add(0, T + 0.001);
+			Kit::Lathe(Part, TEXT("End tile"), Origin, Face, Disc, 28, R);
+			const int32 End = M.Positions.Num();
+			// Petals pressed by one mould, as on the gate. The ring remains legible from the ground.
+			for (int32 j = 0; j < 7; ++j)
+			{
+				const double Angle = 2.0 * UE_DOUBLE_PI * j / 7.0;
+				const FVector D = Up * FMath::Cos(Angle) + Across * FMath::Sin(Angle);
+				const FVector Back = Origin + Face * (T - 0.0056);
+				Leaf(Part, Back + D * (0.16 * R), Back + D * (0.77 * R), Face, 0.132 * R, 0.0065);
+			}
+			M.Paint(First, FColor::White);
+			for (int32 i = First; i < M.Positions.Num(); ++i)
+			{
+				const FVector P = M.Positions[i] * 0.01 - Origin;
+				const double D = FVector::DotProduct(P, Face);
+				const double X = FVector::DotProduct(P, Across), Z = FVector::DotProduct(P, Up);
+				const double Radius = FMath::Sqrt(X * X + Z * Z);
+				if (i >= End || FMath::Abs(FVector::DotProduct(M.Normals[i], Face)) > 0.35)
+				{
+					M.UVs[i] = FVector2D(Seed + X, Z + 0.1);
+				}
+				const bool bHollow = i < End && Radius < R - 0.012 && D < T - 0.003;
+				const int32 Value = bHollow ? 152 : i >= End ? 238 : 224;
+				M.Colors[i] = FColor(Value, Value, Value, 255);
+			}
+		}
+
 		/** A lower pan (concave, laid in the bed), its edges 3 cm up. */
 		FTileShape PanShape(double Half)
 		{
@@ -291,11 +357,9 @@ namespace ChenghuaiRoof
 		}
 		else if (Style.Kind == ETiles::Tong)
 		{
-			FProfile Disc;
 			const double R = Style.TopHalf + ChenghuaiTune::Num(TEXT("endtile.Over"), 0.010);
 			const double T = ChenghuaiTune::Num(TEXT("endtile.Thickness"), 0.022);
-			Disc.Add(0.0, 0.0).Add(R, 0.0).Add(R, T).Add(0.0, T);
-			Kit::Lathe(Part, TEXT("End tile"), Slope.At(Slope.To + 0.006, Centre, 0.045), D3, Disc, 16, R);
+			RoundEnd(Part, Slope.At(Slope.To, Centre, 0.045) + D3 * 0.006, D3, R, T, RowU);
 		}
 		else
 		{

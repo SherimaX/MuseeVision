@@ -8,6 +8,10 @@
 #include "Engine/PostProcessVolume.h"
 #include "Engine/World.h"
 #include "GameFramework/HUD.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#if MUSEE_WITH_STREAMLINE
+#include "StreamlineDLSSG.h"
+#endif
 #include "GameFramework/PlayerController.h"
 #include "HAL/FileManager.h"
 #include "HAL/IConsoleManager.h"
@@ -104,6 +108,14 @@ void UMuseeLiveShots::Tick(float DeltaTime)
 		{
 			PerfFrame.Add(DeltaTime * 1000.f);
 			PerfGpu.Add(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles(0)));
+#if MUSEE_WITH_STREAMLINE
+			// The real present count can change during a run, even if the requested
+			// generation level stays the same. Never infer output FPS from that setting.
+			float Hz = 0.f;
+			int32 Presented = 0;
+			GetStreamlineDLSSGFrameTiming(Hz, Presented);
+			if (Presented > 0) { PerfPresented += Presented; ++PerfSamples; }
+#endif
 			return;
 		}
 		if (S.Perf > 0.f) { RecordPerf(S.Name); }
@@ -186,6 +198,15 @@ void UMuseeLiveShots::ReadRequest()
 	// what the request changes, to put back afterwards
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	AMuseeCharacter* Visitor = PC ? Cast<AMuseeCharacter>(PC->GetPawn()) : nullptr;
+	// Diagnostic roof and detail shots may be above the walkable floor. Without the
+	// explicit flag, keep the normal collision and floor settling of a visitor.
+	bFixedHeight = Visitor && Flag(*J, TEXT("fixed_height"), false);
+	if (bFixedHeight)
+	{
+		UCharacterMovementComponent* Move = Visitor->GetCharacterMovement();
+		MovementWas = Move->MovementMode;
+		CustomMovementWas = Move->CustomMovementMode;
+	}
 	bWasPhoto = Visitor && Visitor->InPhotoMode();
 	FovWas = Visitor && Visitor->Camera ? Visitor->Camera->FieldOfView : 0.f;
 	bHudWas = !(PC && PC->GetHUD()) || PC->GetHUD()->bShowHUD;
@@ -230,7 +251,16 @@ void UMuseeLiveShots::Pose(const FShot& S)
 	SetPreview(S.bPreview ? &S : nullptr);
 	// as -MuseePose places the visitor (AMuseeGameMode::ApplyDebugPose)
 	const float HalfHeight = Visitor ? Visitor->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight() : 0.f;
-	PC->GetPawn()->TeleportTo(MuseePlan::At(S.X, S.Y, S.Feet) + FVector(0, 0, HalfHeight + 2), FRotator(0, S.Yaw, 0), false, true);
+	const FVector Origin = MuseePlan::At(S.X, S.Y, S.Feet) + FVector(0, 0, HalfHeight + 2);
+	if (Visitor && bFixedHeight)
+	{
+		// TeleportTo can resume falling after it checks for a floor. Set the pose
+		// directly and hold it after leaving photo mode for each individual view.
+		Visitor->SetActorLocationAndRotation(Origin, FRotator(0, S.Yaw, 0), false, nullptr, ETeleportType::TeleportPhysics);
+		Visitor->GetCharacterMovement()->StopMovementImmediately();
+		Visitor->GetCharacterMovement()->DisableMovement();
+	}
+	else { PC->GetPawn()->TeleportTo(Origin, FRotator(0, S.Yaw, 0), false, true); }
 	PC->SetControlRotation(FRotator(S.Pitch, S.Yaw, 0));
 	if (Visitor && Visitor->Camera) { Visitor->Camera->SetFieldOfView(S.Fov > 10.f ? S.Fov : FovWas); }
 }
@@ -282,9 +312,15 @@ void UMuseeLiveShots::RecordPerf(const FString& Name)
 		R->SetNumberField(TEXT("fps"), FMath::RoundToDouble(10000.0 / Mean) / 10.0);
 		R->SetNumberField(TEXT("p99_ms"), FMath::RoundToDouble(Sorted[FMath::Min(Sorted.Num() - 1, FMath::FloorToInt(Sorted.Num() * 0.99))] * 100.0) / 100.0);
 		R->SetNumberField(TEXT("gpu_ms"), FMath::RoundToDouble(Gpu / PerfGpu.Num() * 100.0) / 100.0);
+		if (PerfSamples == PerfFrame.Num() && Sum > 0.0)
+		{
+			R->SetNumberField(TEXT("streamline_presents"), PerfPresented);
+			R->SetNumberField(TEXT("streamline_fps"), FMath::RoundToDouble(10000.0 * PerfPresented / Sum) / 10.0);
+		}
 		PerfResults->SetObjectField(Name, R);
 		UE_LOG(LogMusee, Display, TEXT("live: perf %s: %.2f ms (%.1f fps), GPU %.2f ms"), *Name, Mean, 1000.0 / Mean, Gpu / PerfGpu.Num());
 	}
+	PerfPresented = PerfSamples = 0;
 	PerfFrame.Reset();
 	PerfGpu.Reset();
 }
@@ -296,6 +332,11 @@ void UMuseeLiveShots::Finish()
 	SetPhoto(bWasPhoto);
 	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
 	{
+		if (AMuseeCharacter* Visitor = Cast<AMuseeCharacter>(PC->GetPawn()); bFixedHeight && Visitor)
+		{
+			Visitor->GetCharacterMovement()->SetMovementMode(EMovementMode(MovementWas), CustomMovementWas);
+		}
+		bFixedHeight = false;
 		PC->SetIgnoreMoveInput(false);
 		PC->SetIgnoreLookInput(false);
 		if (AHUD* HUD = PC->GetHUD()) { HUD->bShowHUD = bHudWas; }

@@ -74,6 +74,8 @@ private:
 	// what the request changes, put back after it
 	bool bWasPhoto = false, bHudWas = true;
 	float FovWas = 0.f;
+	bool bFixedHeight = false;
+	uint8 MovementWas = 0, CustomMovementWas = 0;
 	/** A path-traced preview: fewer samples and bounces through r.PathTracing.SamplesPerPixel and MaxBounces, put
 	 *  back after each preview shot. */
 	bool bPreviewOn = false;
@@ -82,6 +84,7 @@ private:
 
 	UPROPERTY(Transient) TObjectPtr<class APostProcessVolume> ExposureVolume;   // fast eye adaptation during a request
 	TArray<float> PerfFrame, PerfGpu;
+	int32 PerfPresented = 0, PerfSamples = 0;
 	TSharedPtr<class FJsonObject> PerfResults;
 	void RecordPerf(const FString& Name);
 
