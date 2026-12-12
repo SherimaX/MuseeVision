@@ -87,8 +87,8 @@ class RegisterTests(unittest.TestCase):
     def test_post_finish(self):
         pine = {"material": "KoreanPineRed", "finish": 22, "coat_load": .986,
                 "paint": dict(ground="sealed_ash", binder="drying_oil", colour_passes=3,
-                              red_earth_fraction=.28, body="vermilion_red_earth", profile="palace-D65-04")}
-        self.assertEqual(timber.coating(pine), ("二朱油", "28", "3", "palace-D65-04", "0.98600"))
+                              red_earth_fraction=.28, body="vermilion_red_earth", profile=timber.PALACE_PROFILE)}
+        self.assertEqual(timber.coating(pine), ("二朱油", "28", "3", timber.PALACE_PROFILE, "0.98600"))
         for bad in (dict(pine, paint={}), dict(pine, material="NanmuRed"), dict(pine, finish=21),
                     dict(pine, paint=dict(pine["paint"], colour_passes=2)),
                     dict(pine, paint=dict(pine["paint"], profile="stale"))):

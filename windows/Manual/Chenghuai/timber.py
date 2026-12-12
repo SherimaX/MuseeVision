@@ -7,6 +7,9 @@ import hashlib
 from math import isfinite
 
 
+# SHA-256 of the linear uint16 response loaded on the saw for this installation.
+PALACE_PROFILE = "palace-D65-a8e1b0bdf84bac01d37b4703d4d83fc3900b57d60a43c86d3e32c341f2206e00"
+
 STOCK = {
     "KoreanPineRed": ("Pinus koraiensis", 22),
     "NanmuRed": ("Phoebe zhennan", 22),
@@ -57,7 +60,7 @@ def coating(piece):
     earth = paint.get("red_earth_fraction", -1.)
     if (paint.get("ground") != "sealed_ash" or paint.get("binder") != "drying_oil"
             or not 0. <= earth < 1. or paint.get("colour_passes") != 3
-            or paint.get("profile") != "palace-D65-04"
+            or paint.get("profile") != PALACE_PROFILE
             or paint.get("body") != ("vermilion_red_earth" if earth else "vermilion")
             or earth != (0. if piece["material"] == "NanmuRed" else .28)):
         raise ValueError("Coating differs from the published palace finish")
