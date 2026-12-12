@@ -389,10 +389,12 @@ def specs():
     # from inside real tiles only (chenghuai_pbr.derive_clayskin), laid along each tile in UV0 (metres across and down
     # it, no projection seams), at full strength: the sandy grain, pits, chips and lichen, the sheen broken up by it.
     # 11m: at 0.5 / 0.4 the sky's sheen silvered the whole roof and hid the clay; fired clay is rough, 0.66 / 0.28.)
-    out["Tiles"] = MAT.spec("M_Ch_Stone", MAT.merged(roof, Roughness=0.66, Specular=0.28, VertexTone=1.0, ClearCoat=0.0, MossCover=0.05,
-                                                     PoreAmount=0.0), {"BaseColor": lin(0x45484A)},   # (11i: a clear coat glazed the clay like porcelain)
-                            photo=("CH_CLAYSKIN", dict(colour_amount=0.85, contrast=1.0, normal=1.0, rough_influence=0.6, use_uv0=True,
-                                                       block_shift=0.0)))
+    # Reduce the lichen and the frequency of bright specks on the small pressed reliefs.
+    out["Tiles"] = MAT.spec("M_Ch_Stone", MAT.merged(roof, Roughness=0.65, Specular=0.24, VertexTone=1.0,
+                                                     MacroVariation=0.12, ClearCoat=0.0, MossCover=0.05, PoreAmount=0.0),
+                            {"BaseColor": (0.038, 0.040, 0.046)},
+                            photo=("CH_CLAYSKIN", dict(scale=1.83, colour_amount=0.65, contrast=0.81, normal=0.67,
+                                                       rough_influence=0.62, ao=0.86, use_uv0=True, block_shift=0.0)))
     out["RoofMortar"] = MAT.spec("M_Ch_Plaster", {"Roughness": 0.45, "Variation": 0.06, "GrainAmount": 0.04, "RainStreaks": 0.2},
                                  {"BaseColor": lin(0x8A877F)}, photo=("CH_LIME", dict(colour_amount=0.5, normal=0.6, rough_influence=0.3)))
     # (Tuned live 2026-10-25: darker than the tiles now, the ridge a crisp dark line along the top; as dry as they are.)
