@@ -575,13 +575,29 @@ namespace ChenghuaiHall
 						At += 0.9 + 1.2 * Kit::Hash01(Key * 7 + k * 13 + Guard, 9);
 					}
 					Cuts.Add(U1);
+					// Fitted end faces. Point the exposed joint flush to the lower
+					// stone. Carry the same profile around the worn tread nose.
+					constexpr double HalfJoint = 0.0015;
+					constexpr double Nosing = 0.012;
+					auto TopAt = [&](int32 J) { return Top + 0.0014 * (Kit::Hash01(Key + k * 17 + J, 21) - 0.5); };
+					auto Piece = [&](const TCHAR* Label, double A0, double A1, double Z)
+					{
+						const double V = 0.5 * (V0 + V1);
+						const double MidZ = 0.5 * (Z - 0.08);
+						Kit::Member(Stone, Label, L.P(A0, V, MidZ), L.P(A1, V, MidZ), L.V3(), V1 - V0, Z + 0.08, Nosing);
+					};
 					for (int32 j = 0; j + 1 < Cuts.Num(); ++j)
 					{
-						const double Lift = 0.003 * (Kit::Hash01(Key + k * 17 + j, 21) - 0.5);
 						const int32 First = Stone.M.Positions.Num();
-						// (its arrises eased 1.2 cm, worn rounder at the nosing as feet wear a step)
-						Kit::LRoundBox(Stone, TEXT("Step stone"), L, Cuts[j] + (j > 0 ? 0.002 : 0.0), Cuts[j + 1] - (j + 2 < Cuts.Num() ? 0.002 : 0.0), V0, V1, -0.08, Top + Lift, 0.012);
+						Piece(TEXT("Step stone"), Cuts[j] + (j > 0 ? HalfJoint : 0.0),
+							Cuts[j + 1] - (j + 2 < Cuts.Num() ? HalfJoint : 0.0), TopAt(j));
 						Stone.M.Paint(First, Tone(k * 10 + j));
+						if (j + 2 < Cuts.Num())
+						{
+							const int32 Pointing = Stone.M.Positions.Num();
+							Piece(TEXT("Lime pointing"), Cuts[j + 1] - HalfJoint, Cuts[j + 1] + HalfJoint, FMath::Min(TopAt(j), TopAt(j + 1)));
+							Stone.M.Paint(Pointing, FColor(176, 176, 176, 255));
+						}
 					}
 				}
 				// The sloping side stones (垂带), 0.3 wide.

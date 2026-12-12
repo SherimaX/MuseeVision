@@ -36,6 +36,39 @@ namespace ChenghuaiActor
 		TEXT("Paper"), TEXT("Brass"), TEXT("Plaques"), TEXT("CaseSilk"), TEXT("CaseLamp"), TEXT("LanternSilk"),
 		TEXT("Tiles"), TEXT("RoofMortar"), TEXT("Ridges"), TEXT("Glass"), TEXT("Guard"), TEXT("RedPost")};
 
+#if WITH_EDITOR
+	// Workshop survey in millimetres. Read the actual solids before baking,
+	// so saw lists stay synchronized with changes to any hall or pier.
+	static void RecordStock(const CB::FChMeshes& Meshes)
+	{
+		static bool bDone = false;
+		if (bDone || !IsRunningCommandlet() || FPlatformMisc::GetEnvironmentVariable(TEXT("CH_STOCK_SURVEY")) != TEXT("1")) { return; }
+		FString Survey(TEXT("# Chenghuai cut survey 1 | millimetres | triangle vertex order\n"));
+		for (int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::RedPost})
+		{
+			const auto& Part = Meshes[Id];
+			const auto& M = Part.M;
+			for (int32 g = 0; g < Part.Groups.Num(); ++g)
+			{
+				const int32 First = Part.Groups[g].FirstIndex;
+				const int32 End = g + 1 < Part.Groups.Num() ? Part.Groups[g + 1].FirstIndex : M.Indices.Num();
+				if (End == First) { continue; }
+				Survey += FString::Printf(TEXT("piece|%s|%d|%s|%d\n"), PartNames[Id], g, *Part.Groups[g].Name, End - First);
+				for (int32 i = First; i < End; ++i)
+				{
+					const int32 V = M.Indices[i];
+					const FVector P = M.Positions[V] * 10.0;
+					const FVector N = M.Normals[V];
+					Survey += FString::Printf(TEXT("%.4f %.4f %.4f %.6f %.6f %.6f\n"), P.X, P.Y, P.Z, N.X, N.Y, N.Z);
+				}
+			}
+		}
+		const FString Path = FPaths::ProjectSavedDir() / TEXT("Chenghuai.stock");
+		bDone = FFileHelper::SaveStringToFile(Survey, *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+		UE_LOG(LogMusee, Display, TEXT("Survey %s (%d characters)"), *Path, Survey.Len());
+	}
+#endif
+
 	/** Which component a part goes in: 0 Structure, 1 Frame, 2 Roof, 3 Glass, 5 Guard. */
 	int32 ComponentOf(int32 Part)
 	{
@@ -472,6 +505,9 @@ double AChenghuaiStructure::RebuildLive()
 void AChenghuaiStructure::BuildProcedural()
 {
 	const CB::FChMeshes Meshes = CB::BuildMeshes();
+#if WITH_EDITOR
+	CHA::RecordStock(Meshes);
+#endif
 	UProceduralMeshComponent* Components[6] = {Structure.Get(), Frame.Get(), Roof.Get(), Glass.Get(), Water.Get(), Guard.Get()};
 	for (UProceduralMeshComponent* Component : Components)
 	{
