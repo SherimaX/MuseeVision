@@ -313,6 +313,33 @@ namespace ChenghuaiKit
 		for (int32 i = FirstVertex; i < M.UVs.Num(); ++i) { M.UVs[i].X += MemberU; }
 	}
 
+	/** Nanite dices the displaced shaft in screen space. At arm's length full-height
+	 * triangles can exhaust the split queue and can drop patches
+	 * from both the timber and neighbouring masonry. Insert axial stations on
+	 * the same straight generators. The shoulder, taper and full turn survive. */
+	inline FProfile PostStations(const FProfile& Profile)
+	{
+		constexpr double MaxSpan = 0.14; // metres
+		FProfile Result;
+		Result.bClosed = Profile.bClosed;
+		for (int32 i = 0; i < Profile.Points.Num(); ++i)
+		{
+			const auto& Point = Profile.Points[i];
+			if (i > 0)
+			{
+				const FVector2D A = Profile.Points[i - 1].P;
+				const int32 Steps = FMath::CeilToInt(FMath::Abs(Point.P.Y - A.Y) / MaxSpan);
+				for (int32 j = 1; j < Steps; ++j)
+				{
+					const FVector2D P = FMath::Lerp(A, Point.P, double(j) / Steps);
+					Result.Add(P.X, P.Y, true);
+				}
+			}
+			Result.Points.Add(Point);
+		}
+		return Result;
+	}
+
 	/** bUAlongAxis: U runs up the profile and V round it (a timber column's grain runs along U, as a swept member's does). */
 	inline void Lathe(FPart& Part, const FString& Name, const FVector& Base, const FVector& Axis, const FProfile& Profile, int32 Segments, double UVRadius,
 					  bool bUAlongAxis = false)
@@ -341,7 +368,8 @@ namespace ChenghuaiKit
 						: UVRadius * 2.0 * UE_DOUBLE_PI * (bUAlongAxis ? FMath::Min(k, Segments - k) : k) / Segments;
 			Run.Add(F);
 		}
-		SalonKit::Sweep(Part.M, Run, Profile);
+		if (bPost) { SalonKit::Sweep(Part.M, Run, PostStations(Profile)); }
+		else { SalonKit::Sweep(Part.M, Run, Profile); }
 		if (bUAlongAxis)
 		{
 			for (int32 i = FirstVertex; i < Part.M.UVs.Num(); ++i) { Part.M.UVs[i] = FVector2D(Part.M.UVs[i].Y, Part.M.UVs[i].X); }
