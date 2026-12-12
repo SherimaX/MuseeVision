@@ -2,7 +2,7 @@
 
 The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.
 
-2026-12-12  ·  T4 · J2 · Oil colour and prepared ground  ·  101 entries
+2026-12-12  ·  T8d · J2 · Tapered columns and oil colour  ·  101 entries
 
 The interactive field guide includes locations, bindings, tree records, stock and references. Generate it from the two surveys using [the build notes](README.md).
 

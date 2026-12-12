@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T4 · J2 · Oil colour and prepared ground",
+  "edition": "T8d · J2 · Tapered columns and oil colour",
   "date": "2026-12-12",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -174,7 +174,7 @@
     ],
     "paintModel": [
       "Aevum · Oil layers and spectral response",
-      "https://github.com/SherimaX/Aevum/blob/842a776/stone-fast/quarry/PAINT.md"
+      "https://github.com/SherimaX/Aevum/blob/9ab4040/stone-fast/quarry/PAINT.md"
     ],
     "oilGuide": [
       "Beijing · Oil colour on historic buildings, §5.2.4.4–5",
@@ -191,6 +191,10 @@
     "oilGround": [
       "Palace Museum · The ground below the colour",
       "https://img.dpm.org.cn/Uploads/File/2020/04/15/u5e96e0de071ed.pdf#page=9"
+    ],
+    "colourSurvey": [
+      "Forbidden City · Field survey of architectural colours",
+      "https://www.tandfonline.com/doi/full/10.1080/13467581.2026.2725984"
     ]
   },
   "records": [
@@ -344,7 +348,7 @@
       "name": "Vermilion oil colour",
       "state": "Applied",
       "at": "The two outer nanmu posts at the entrance to Chenghuai Hall",
-      "detail": "The red of the eave line comes from a vermilion pigment model over a sealed ground. Three simulated colour passes total about 120 µm before local variations. The estimated layer thickness and choice of oil describe this hall.",
+      "detail": "Three colour passes over a sealed ash ground total about 120 µm here. The vermilion model is calibrated to a preserved exterior column colour, Munsell 7.5R 3/8. This is a target drawn from a survey of Palace Museum architecture. Sun and shade change what the visitor sees.",
       "finish": "The sky and trees appear in the moving highlight. The deeper colour belongs to the pigment and the ground. Compare the protected columns directly behind this pair to see the oiled heartwood.",
       "sections": [
         "RedPost"
@@ -354,7 +358,8 @@
         "dpm_paint",
         "oilGloss",
         "paintModel",
-        "oilPhoto"
+        "oilPhoto",
+        "colourSurvey"
       ],
       "stock": [
         "NanmuRed"
@@ -367,7 +372,7 @@
       "name": "Vermilion with red earth",
       "state": "Applied",
       "at": "64 painted pine posts at the gates, covered walks and side buildings",
-      "detail": "The pigment model assigns 28% of the colour mixture to red earth. This is a design choice for the quieter secondary work. The source describes the pigments without prescribing this proportion.",
+      "detail": "Red earth accounts for 28% of this digital pigment mix. That proportion is our choice for the secondary woodwork. These columns use the same scattering model as the two principal eave posts. Look along the west gallery to compare the sheen.",
       "finish": "A drying oil surface reflects the courtyard. Relief varies with the ground, coat thickness and polishing. The digital pigment spectra use measurements on modern acrylic cards as a starting point.",
       "sections": [
         "RedPost"
@@ -379,7 +384,8 @@
         "oilGuide",
         "oilGloss",
         "paintModel",
-        "oilPhoto"
+        "oilPhoto",
+        "colourSurvey"
       ]
     },
     {
