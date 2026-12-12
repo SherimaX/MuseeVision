@@ -678,25 +678,44 @@ def make_lantern():
     return m
 
 
+def pond_parent():
+    """Give only the courtyard pond control over the surface coverage of Single Layer Water."""
+    template = f"{P.MATERIALS}/M_Water"
+    path = f"{FOLDER}/M_Ch_Pond"
+    if EAL.does_asset_exist(path):
+        parent = unreal.load_asset(path)
+        if "SurfaceCoverage" in MAT.parameter_names(parent)["scalar"]:
+            return parent
+    else:
+        if not EAL.does_asset_exist(template):
+            raise RuntimeError(f"Missing {template}")
+        parent = EAL.duplicate_asset(template, path)
+    if not parent:
+        raise RuntimeError(f"Cannot create {path}")
+    # UE uses (1 - Opacity) as water visibility. With the default 1.0, neither
+    # absorption nor scattering reaches the base pass, leaving only reflections.
+    coverage = S.scalar_param(parent, "SurfaceCoverage", 0.03, -250, -270)
+    if not MEL.connect_material_property(coverage, "", unreal.MaterialProperty.MP_OPACITY):
+        raise RuntimeError("Cannot connect pond surface coverage")
+    errors = MEL.recompile_material(parent)
+    if errors or not EAL.save_loaded_asset(parent):
+        raise RuntimeError(f"Cannot compile and save the pond master: {errors}")
+    return parent
+
+
 def make_pond():
-    """MI_Ch_Pond: a Suzhou garden pond (the museum's M_Water, Single Layer Water): still (the faintest ripple under the
-    leaves), jade to olive-brown with the algae and silt of an old pond, its bed gone by 30 cm, so it reads as a body
-    of green water that holds the reflections of the walls and trees rather than a blue mirror of the sky."""
-    parent = unreal.load_asset(f"{P.MATERIALS}/M_Water")
-    if parent is None:
-        warn("M_Water missing: the pond keeps the museum's garden water")
-        return None
+    """MI_Ch_Pond: a shallow, sheltered garden pool with suspended silt."""
+    parent = pond_parent()
     path = f"{FOLDER}/MI_Ch_Pond"
     mi = unreal.load_asset(path) if EAL.does_asset_exist(path) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(
         "MI_Ch_Pond", FOLDER, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
     MEL.set_material_instance_parent(mi, parent)
-    # (Round 11: it read black and flat; more of the red and blue taken out and ten times the green silt in suspension,
-    # so the water itself has a jade body under the reflections.)
-    MEL.set_material_instance_vector_parameter_value(mi, "Absorption", unreal.LinearColor(0.25, 0.08, 0.15, 1))
-    MEL.set_material_instance_vector_parameter_value(mi, "Scattering", unreal.LinearColor(0.06, 0.1, 0.07, 1))
+    MEL.set_material_instance_scalar_parameter_value(mi, "SurfaceCoverage", 0.03)
+    MEL.set_material_instance_vector_parameter_value(mi, "Absorption", unreal.LinearColor(0.085, 0.081, 0.087, 1))
+    MEL.set_material_instance_vector_parameter_value(mi, "Scattering", unreal.LinearColor(0.00243, 0.00278, 0.00235, 1))
     MEL.set_material_instance_scalar_parameter_value(mi, "Ripple", 0.025)
     MEL.set_material_instance_scalar_parameter_value(mi, "Roughness", 0.045)
-    MEL.set_material_instance_scalar_parameter_value(mi, "ColorScaleBehindWater", 0.7)
+    MEL.set_material_instance_scalar_parameter_value(mi, "ColorScaleBehindWater", 0.55)
     MEL.update_material_instance(mi)
     EAL.save_loaded_asset(mi)
     return mi

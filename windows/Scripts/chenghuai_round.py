@@ -47,6 +47,10 @@ def main(argv):
         chenghuai.add_stats()
         specs = chenghuai.specs()
         for name in parts:
+            if name == "Pond":
+                if not chenghuai.make_pond():
+                    raise RuntimeError("Cannot update the pond")
+                continue
             spec = specs[name]
             parent = unreal.load_asset(f"{P.MATERIALS}/{spec['parent']}")
             if not parent or not chenghuai.MAT.material_instance("MI_Ch_" + name, chenghuai.FOLDER, parent, spec, {}):
