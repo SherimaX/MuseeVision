@@ -151,6 +151,50 @@ namespace ChenghuaiRoof
 			M.Paint(Border, FColor(227, 227, 227, 255));
 		}
 
+		/** The simpler butterfly roofs (合瓦) alternate a concave edge and a convex one.
+		 * Each clay lip follows the pan's curve instead of ending in a flat triangular tooth. */
+		void ButterflyEnd(FPart& Part, const FVector& Origin, const FVector& Across, const FVector& Face, double Half, bool bUpper)
+		{
+			const double W = Half + 0.004;
+			const double Front = bUpper ? 0.028 : 0.015;
+			auto Crown = [bUpper](double X)
+			{
+				return bUpper ? 0.091 - 0.035 * X * X : 0.024 + 0.030 * X * X;
+			};
+			auto Band = [&](double A, double B, double Extent, double Back, double Depth)
+			{
+				TArray<FVector2D> Path;
+				constexpr int32 N = 8;
+				for (int32 k = 0; k <= 2 * N + 1; ++k)
+				{
+					const int32 j = k <= N ? k : 2 * N + 1 - k;
+					const double X = Extent * (1.0 - 2.0 * j / N);
+					Path.Add(FVector2D(W * X, Crown(X) - (k <= N ? A : B)));
+				}
+				Kit::Extrude(Part, TEXT("Scalloped eave tile"), Path, Origin, Across, Kit::Zenith, Face, Back, Depth);
+			};
+			FMeshData& M = Part.M;
+			const int32 First = M.Positions.Num();
+			const double Height = bUpper ? 0.074 : 0.065;
+			Band(0.0, Height, 1.0, -0.005, Front);
+			M.Paint(First, FColor(193, 193, 193, 255));
+			const int32 Relief = M.Positions.Num();
+			Band(0.002, 0.009, 0.99, Front - 0.001, Front + 0.003);
+			Band(Height - 0.009, Height - 0.002, 0.99, Front - 0.001, Front + 0.003);
+			if (bUpper)
+			{
+				const FVector Base = Origin + (Front - 0.0004) * Face;
+				for (int32 k = -2; k <= 2; ++k)
+				{
+					const double S = 0.5 * k;
+					const FVector Foot = Base + Across * (0.023 * S) + Kit::Zenith * 0.030;
+					const FVector Tip = Base + Across * (0.084 * S) + Kit::Zenith * (0.080 - 0.046 * S * S);
+					Leaf(Part, Foot, Tip, Face, 0.008, 0.0042);
+				}
+			}
+			M.Paint(Relief, FColor(225, 225, 225, 255));
+		}
+
 		/** A lower pan (concave, laid in the bed), its edges 3 cm up. */
 		FTileShape PanShape(double Half)
 		{
@@ -410,42 +454,22 @@ namespace ChenghuaiRoof
 		if (!bReachesEave) { return; }
 		const double Tilt = Slope.CrossSlope(Slope.To, Centre);
 		const FVector AcrossDir = (S3 + Kit::Zenith * Tilt).GetSafeNormal();
-		if (!bUpper)
+		const FVector AtEave = Slope.At(Slope.To, Centre, 0.0);
+		if (Style.Kind == ETiles::He)
 		{
-			const double Wider = 1.0 + 0.005 / Style.PanHalf;
-			TArray<FVector2D> Drip;
-			for (int32 j = 0; j < NP; ++j) { if (Shape.bTop[j]) { Drip.Add(FVector2D(Shape.P[j].X * Wider, Shape.P[j].Y + 0.004)); } }
-			const double HL = Drip.Last().Y, HR = Drip[0].Y, W = Style.PanHalf * Wider;
-			// the drip's hanging lip: its sides' drop, its shoulders' and its point's (tunable: drip.*)
-			const double Side = ChenghuaiTune::Num(TEXT("drip.Side"), 0.048), Shoulder = ChenghuaiTune::Num(TEXT("drip.Shoulder"), 0.045);
-			const double Point = ChenghuaiTune::Num(TEXT("drip.Point"), 0.10), Thick = ChenghuaiTune::Num(TEXT("drip.Thickness"), 0.013);
-			if (Style.Kind == ETiles::Tong)
-			{
-				DripEnd(Part, Slope.At(Slope.To, Centre, 0.0), AcrossDir, D3, W, Side, Shoulder, Point, Thick, RowU);
-				return;
-			}
-			Drip.Append({FVector2D(-W, HL - Side), FVector2D(-0.45 * W, -Shoulder), FVector2D(0.0, -Point), FVector2D(0.45 * W, -Shoulder), FVector2D(W, HR - Side)});
-			Kit::Extrude(Part, TEXT("Drip tile"), Drip, Slope.At(Slope.To, Centre, 0.0), AcrossDir, Kit::Zenith, D3, -0.004, Thick);
+			ButterflyEnd(Part, AtEave, AcrossDir, D3, bUpper ? Style.TopHalf : Style.PanHalf, bUpper);
 		}
-		else if (Style.Kind == ETiles::Tong)
+		else if (bUpper)
 		{
 			const double R = Style.TopHalf + ChenghuaiTune::Num(TEXT("endtile.Over"), 0.010);
 			const double T = ChenghuaiTune::Num(TEXT("endtile.Thickness"), 0.022);
-			RoundEnd(Part, Slope.At(Slope.To, Centre, 0.045) + D3 * 0.006, D3, R, T, RowU);
+			RoundEnd(Part, AtEave + Kit::Zenith * 0.045 + D3 * 0.006, D3, R, T, RowU);
 		}
 		else
 		{
-			// 花边瓦: the upper pan's end turned down into a scalloped lip in front of the drips.
-			const double W = Style.TopHalf + 0.004;
-			TArray<FVector2D> Edge;
-			constexpr int32 N = 4;
-			for (int32 k = 0; k <= N; ++k)
-			{
-				const double O = W * (1.0 - 2.0 * k / N);
-				Edge.Add(FVector2D(O, 0.055 + 0.035 * (1.0 - FMath::Square(O / W))));
-			}
-			Edge.Append({FVector2D(-W, 0.005), FVector2D(-0.5 * W, 0.0), FVector2D(0.0, 0.012), FVector2D(0.5 * W, 0.0), FVector2D(W, 0.005)});
-			Kit::Extrude(Part, TEXT("Edge tile"), Edge, Slope.At(Slope.To, Centre, 0.0), AcrossDir, Kit::Zenith, D3, 0.0, 0.014);
+			const double Side = ChenghuaiTune::Num(TEXT("drip.Side"), 0.048), Shoulder = ChenghuaiTune::Num(TEXT("drip.Shoulder"), 0.045);
+			const double Point = ChenghuaiTune::Num(TEXT("drip.Point"), 0.10), Thick = ChenghuaiTune::Num(TEXT("drip.Thickness"), 0.013);
+			DripEnd(Part, AtEave, AcrossDir, D3, Style.PanHalf + 0.005, Side, Shoulder, Point, Thick, RowU);
 		}
 	}
 
