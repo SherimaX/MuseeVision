@@ -84,6 +84,73 @@ namespace ChenghuaiRoof
 			}
 		}
 
+		/** A hanging pan end (滴水). Soft shoulders lead water to the small nose. The border and
+		 * recessed field are part of one solid so the profile also reads from below. */
+		void DripEnd(FPart& Part, const FVector& Origin, const FVector& Across, const FVector& Face,
+					 double W, double Side, double Shoulder, double Point, double Depth, double Seed)
+		{
+			Part.Begin(TEXT("Drip tile"));
+			FMeshData& M = Part.M;
+			const int32 First = M.Positions.Num();
+			const FVector Up = Kit::Zenith;
+			TArray<FVector2D> Outline;
+			for (int32 k = 0; k <= 8; ++k)
+			{
+				const double X = 1.0 - k * 0.25;
+				Outline.Add(FVector2D(W * X, 0.024 + 0.030 * X * X));
+			}
+			const double Z = 0.054 - Side;
+			const FVector2D Left[] = {{-W, Z}, {-W * 0.92, -0.022}, {-W * 0.79, -Shoulder},
+				{-W * 0.61, -Shoulder - 0.012}, {-W * 0.32, -Point * 0.77}, {-W * 0.15, -Point * 0.87}, {-W * 0.04, -Point}};
+			for (const FVector2D& P : Left) { Outline.Add(P); }
+			for (int32 i = UE_ARRAY_COUNT(Left) - 1; i >= 0; --i) { Outline.Add(FVector2D(-Left[i].X, Left[i].Y)); }
+
+			// Four concentric outlines form a narrow rounded lip, with the centre pressed back.
+			const FVector2D Centre(0.0, -Point * 0.31);
+			auto Scaled = [&](const FVector2D& P, double Scale) { return Centre + (P - Centre) * Scale; };
+			auto UV = [&](const FVector& P)
+			{
+				return FVector2D(Seed + FVector::DotProduct(P - Origin, Across), (P - Origin).Z);
+			};
+			constexpr double Inset = 0.815;
+			TArray<FVector2D> Field;
+			for (const FVector2D& P : Outline) { Field.Add(Scaled(P, Inset)); }
+			Kit::Planar(M, Outline, {}, Origin - Face * 0.006, Across, Up, -Face, UV);
+			Kit::Planar(M, Field, {}, Origin + Face * Depth, Across, Up, Face, UV);
+			M.Paint(First, FColor(187, 187, 187, 255));
+			const int32 Border = M.Positions.Num();
+			const FVector2D Bands[] = {{1.0, -0.006}, {1.0, Depth + 0.001}, {0.947, Depth + 0.0045},
+				{0.873, Depth + 0.0045}, {Inset, Depth}};
+			for (int32 j = 0; j + 1 < int32(UE_ARRAY_COUNT(Bands)); ++j)
+			{
+				for (int32 k = 0; k < Outline.Num(); ++k)
+				{
+					const FVector2D& A = Outline[k];
+					const FVector2D& B = Outline[(k + 1) % Outline.Num()];
+					const FVector2D E = (B - A).GetSafeNormal();
+					const FVector SideN = (Across * E.Y - Up * E.X).GetSafeNormal();
+					const FVector N = j == 0 ? SideN : (Face + SideN * (j == 1 ? 0.57 : j == 2 ? 0.0 : -0.65)).GetSafeNormal();
+					const int32 Base = M.Positions.Num();
+					for (int32 q = 0; q < 4; ++q)
+					{
+						const FVector2D Band = Bands[q >= 2 ? j + 1 : j];
+						const FVector2D XY = Scaled(q == 0 || q == 3 ? A : B, Band.X);
+						const FVector V = Origin + XY.X * Across + XY.Y * Up + Band.Y * Face;
+						M.Vertex(V, N, j == 0 ? SalonKit::FaceUV(V, N) : UV(V));
+					}
+					M.Quad(Base, Base + 1, Base + 2, Base + 3);
+				}
+			}
+			const FVector Root = Origin + (Depth - 0.0006) * Face - Point * 0.66 * Up;
+			for (int32 k = -2; k <= 2; ++k)
+			{
+				const double S = 0.5 * k;
+				const FVector Tip = Root + W * 0.62 * S * Across + Point * (0.71 - 0.35 * S * S) * Up;
+				Leaf(Part, Root + 0.008 * S * Across, Tip, Face, 0.009, 0.0042);
+			}
+			M.Paint(Border, FColor(227, 227, 227, 255));
+		}
+
 		/** A lower pan (concave, laid in the bed), its edges 3 cm up. */
 		FTileShape PanShape(double Half)
 		{
@@ -352,6 +419,11 @@ namespace ChenghuaiRoof
 			// the drip's hanging lip: its sides' drop, its shoulders' and its point's (tunable: drip.*)
 			const double Side = ChenghuaiTune::Num(TEXT("drip.Side"), 0.048), Shoulder = ChenghuaiTune::Num(TEXT("drip.Shoulder"), 0.045);
 			const double Point = ChenghuaiTune::Num(TEXT("drip.Point"), 0.10), Thick = ChenghuaiTune::Num(TEXT("drip.Thickness"), 0.013);
+			if (Style.Kind == ETiles::Tong)
+			{
+				DripEnd(Part, Slope.At(Slope.To, Centre, 0.0), AcrossDir, D3, W, Side, Shoulder, Point, Thick, RowU);
+				return;
+			}
 			Drip.Append({FVector2D(-W, HL - Side), FVector2D(-0.45 * W, -Shoulder), FVector2D(0.0, -Point), FVector2D(0.45 * W, -Shoulder), FVector2D(W, HR - Side)});
 			Kit::Extrude(Part, TEXT("Drip tile"), Drip, Slope.At(Slope.To, Centre, 0.0), AcrossDir, Kit::Zenith, D3, -0.004, Thick);
 		}
