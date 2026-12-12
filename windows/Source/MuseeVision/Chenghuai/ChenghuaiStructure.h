@@ -68,6 +68,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Musee|Chenghuai")
 	static bool WriteGeometryObj(const FString& Path);
 
+	/** Survey measured faces without loading the map, applying UVs or replacing any assets. */
+	UFUNCTION(BlueprintCallable, Category = "Musee|Chenghuai")
+	static bool WriteCutSurvey();
+
 	/** The pond's planting edge (plan metres, x east, y south): the water's outline 0.12 m inside the bank, for the lotus. */
 	UFUNCTION(BlueprintPure, Category = "Musee|Chenghuai")
 	static TArray<FVector2D> GetPondOutline();

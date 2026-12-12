@@ -3,7 +3,11 @@ import hashlib
 import json
 from pathlib import Path
 
+import sys
+
 import unreal
+
+sys.path.append(str(Path(__file__).resolve().parent))
 import musee_paths as P
 import aevum_physical
 
@@ -130,3 +134,10 @@ def import_stock(family, rebuild=False):
     unreal.log(f"[ChenghuaiStock] {family} {len(survey['parts'])} solids, {cut['pixels']} px, "
                f"relief {cut['height_range_mm']:.4f} mm")
     return mi
+
+
+if __name__ == "__main__":
+    # Survey the compiled design even if an earlier cut no longer fits.
+    # This stage doesn't load a level or write any game assets.
+    if not unreal.ChenghuaiStructure.write_cut_survey():
+        raise RuntimeError("Failed to write Saved/Chenghuai.stock")

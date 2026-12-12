@@ -80,10 +80,8 @@ namespace ChenghuaiActor
 
 	// Workshop survey in millimetres. Read the actual solids before baking,
 	// so saw lists stay synchronized with changes to any hall or pier.
-	static void RecordStock(const CB::FChMeshes& Meshes)
+	static bool RecordStock(const CB::FChMeshes& Meshes)
 	{
-		static bool bDone = false;
-		if (bDone || !IsRunningCommandlet() || FPlatformMisc::GetEnvironmentVariable(TEXT("CH_STOCK_SURVEY")) != TEXT("1")) { return; }
 		FString Survey(TEXT("# Chenghuai cut survey 1 | millimetres | triangle vertex order\n"));
 		for (int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::RedPost})
 		{
@@ -105,8 +103,9 @@ namespace ChenghuaiActor
 			}
 		}
 		const FString Path = FPaths::ProjectSavedDir() / TEXT("Chenghuai.stock");
-		bDone = FFileHelper::SaveStringToFile(Survey, *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+		const bool bDone = FFileHelper::SaveStringToFile(Survey, *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
 		UE_LOG(LogMusee, Display, TEXT("Survey %s (%d characters)"), *Path, Survey.Len());
+		return bDone;
 	}
 #endif
 
@@ -397,6 +396,15 @@ TArray<FVector2D> AChenghuaiStructure::GetPondOutline()
 	return Out;
 }
 
+bool AChenghuaiStructure::WriteCutSurvey()
+{
+#if WITH_EDITOR
+	return CHA::RecordStock(CB::BuildMeshes());
+#else
+	return false;
+#endif
+}
+
 bool AChenghuaiStructure::WriteGeometryObj(const FString& Path)
 {
 	const CB::FChMeshes Meshes = CB::BuildMeshes();
@@ -547,7 +555,6 @@ void AChenghuaiStructure::BuildProcedural()
 {
 	CB::FChMeshes Meshes = CB::BuildMeshes();
 #if WITH_EDITOR
-	CHA::RecordStock(Meshes);
 	for (const int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::RedPost})
 	{
 		if (!CHA::ApplyCuts(Meshes, Id))

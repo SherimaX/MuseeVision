@@ -1,0 +1,37 @@
+# The stonework at Chenghuai
+
+## What belongs where
+
+The formal house and its garden have different construction traditions. A [Beijing courtyard](https://news.pku.edu.cn/info/7921/2758261.htm) orders its halls by axis, approach and status. The garden sits to one side, as at [Keyuan](https://xinwen.bjd.com.cn/content/s5e018696e4b078ea6922f05a.html). Its [framed views](https://ylj.suzhou.gov.cn/szsylj/ylys/201903/484421d38f504f5787a8f307925e3ad7.shtml) should change with the visitor's position. At the entrance the stair joints lead to the principal hall. At the pond the stone decks turn to change the view.
+
+* The house retains grey fired brick floors. [Beijing practice](https://zjw.beijing.gov.cn/bjjs/xxgk/zcwj2024/gfxwj40/xxyx/436464671/2024060611455397127.pdf#page=15) distinguishes paved courts from architectural stonework. The hall uses the project's selected Qingbaishi from Fangshan. [Historic Beijing also used local sandstone](https://peking.bjd.com.cn/content/s62282db8e4b054a95575263d.html). The choice is particular to this house.
+* [Qingbaishi sampled in Dashiwo](https://www.sciencedirect.com/science/article/abs/pii/S0950061819317684) is overwhelmingly dolomitic. Cross-check the grain and surface against [Zhang et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC6227961/). The exterior finish keeps the dressing marks, with selective wear on treads.
+* For exposed stair joints use separate flush grey lime pointing following the nose. The [Beijing repair guide](https://www.beijing.gov.cn/zhengce/gfxwj/202405/W020240510514910875219.pdf#page=18) describes the colour and flush finish. Three millimetres is the trial width. The [conservation manual](https://icomoschina.org.cn/Upload/File/202307/20230726173326_3069.pdf#page=167) describes overlapping risers and the seated foot of the sloping side. Treat the dimensions as reconstruction choices, not construction specifications.
+* At the garden bridge the granite is [Jinshan stone](https://szfy.wglj.suzhou.com.cn/fy-project/267), with quartz, feldspars and scattered dark grains. See the [local account of stonework and bridges](https://wwh.library.suda.edu.cn/Filedispp.aspx?ID=18400). The survey covers the supports as well as the path. The exposed seams between the paired decks remain open. The stone optics approximate partial pore filling near water. That is separate from the pond shader.
+
+## Reproducing the cut
+
+Use the UE 5.8 editor binaries built for this checkout, the local Content tree and the [Aevum quarry code](https://github.com/SherimaX/Aevum/tree/e382458/stone-fast/quarry). The geometry and the material script are versioned here. SourceArt, the PNGs and baked packages stay local. The following PowerShell example starts in the windows directory with a compiled editor. Set `$ue` to UnrealEditor-Cmd.exe and `$quarry` to the Aevum stone-fast/quarry directory. Use Aevum's CUDA Python environment.
+
+```powershell
+$project = "$PWD\MuseeVision.uproject"
+& $ue $project -run=pythonscript "-script=$PWD\Scripts\chenghuai_stock.py" -unattended -nop4
+if ($LASTEXITCODE) { throw 'Survey failed' }
+python "$quarry\stock.py" Saved/Chenghuai.stock StepStone Granite --out Saved/Cuts --pixels 4096
+if ($LASTEXITCODE) { throw 'Cut failed' }
+```
+
+1. Compare the new bill of materials and hashes in Saved/Cuts with the retained family. Preserve earlier stock and baked assets on a separate drive first. Place just the revised family directory in SourceArt/Aevum.
+2. For a new layout, pass `part=StepStone part=Granite structure meshes only=Structure` to Scripts/chenghuai_round.py using the same commandlet. A change in dressing or optical parameters that keeps identical .chuv bytes needs only the affected `part=` argument. Import skips identical maps. All five texture inputs and both displacement terms are read back in the instance.
+3. Start the real museum with -Live. Use the same fixed pose, time and field of view on each pass. Verify hardware ray tracing in the log. Check both passes after the textures have streamed. A fast editor screenshot cadence does not predict 4K game FPS.
+
+Each atlas texel is sampled at the corresponding 3D point in the measured solid. A four-byte CH01 header precedes one little-endian float32 XYZ in millimetres and UV per mesh corner. The SHA-256 in the stock list covers the body. The geometry bake compares every surveyed position with the compiled design at 0.025 mm tolerance. A stale layout stops the bake. Surface relief is converted from millimetres to centimetres for Nanite displacement. The Substrate material takes phase coverage, roughness, normal, reflectance and scattering distance. These are optical approximations to the grown constituents, not a chemical solver inside Unreal.
+
+## First installed sets
+
+| Family | Aevum revision | Solids | Face mm per texel | UV body SHA-256 |
+| --- | --- | ---: | ---: | --- |
+| StepStone | 80e6c64 | 97 | 2.167 | 82475de691c139fd713f97b8bea0bc79e6ca234dec00a5e3e3967b953a4fc83a |
+| Granite | e382458 | 24 | 1.233 | 6430e103eb60b6c6edf588c6944800107d5aef6c19757415d46478b5cd1bdff2 |
+
+Round scores and timings are in [the Aevum experiment log](https://github.com/SherimaX/Aevum/blob/codex/aevum-grown-20261212/UnrealTest/results/GROWN.md). The initial independent survey took 11.37 s and produced a byte-identical 17,288,818 byte survey to the in-bake version without loading the museum map or replacing a mesh.
