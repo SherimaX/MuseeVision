@@ -37,6 +37,47 @@ namespace ChenghuaiActor
 		TEXT("Tiles"), TEXT("RoofMortar"), TEXT("Ridges"), TEXT("Glass"), TEXT("Guard"), TEXT("RedPost")};
 
 #if WITH_EDITOR
+	/** Each Aevum corner references the original measured position. Reject
+	 * stale stock if the building has changed. Split UV seams before the
+	 * existing tangent calculation and keep geometric normals unchanged. */
+	static bool ApplyCuts(CB::FChMeshes& Meshes, int32 Id)
+	{
+		const FString Part = PartNames[Id];
+		const FString File = FPaths::ProjectDir() / TEXT("SourceArt/Aevum") / Part / (Part + TEXT(".chuv"));
+		if (!FPaths::FileExists(File)) { return true; }
+		TArray<uint8> Raw;
+		auto& M = Meshes[Id].M;
+		constexpr int32 Stride = 5 * sizeof(float);
+		if (!FFileHelper::LoadFileToArray(Raw, *File) || Raw.Num() != 4 + Stride * M.Indices.Num() ||
+			FMemory::Memcmp(Raw.GetData(), "CH01", 4) != 0) { return false; }
+		const bool bColor = !M.Colors.IsEmpty();
+		SalonKit::FMeshData Fitted;
+		TMap<TPair<int32,FVector2D>, int32> Seams;
+		for (int32 i = 0; i < M.Indices.Num(); ++i)
+		{
+			float Record[5];
+			FMemory::Memcpy(Record, Raw.GetData() + 4 + i * Stride, Stride);
+			const int32 V = M.Indices[i];
+			const FVector Survey(Record[0], Record[1], Record[2]);
+			const FVector2D UV(Record[3], Record[4]);
+			if (!Survey.Equals(M.Positions[V] * 10.0, 0.025) || UV.ContainsNaN() ||
+				UV.X < 0.0 || UV.X > 1.0 || UV.Y < 0.0 || UV.Y > 1.0) { return false; }
+			const auto Key = MakeTuple(V, UV);
+			int32& To = Seams.FindOrAdd(Key, INDEX_NONE);
+			if (To == INDEX_NONE)
+			{
+				To = Fitted.Positions.Add(M.Positions[V]);
+				Fitted.Normals.Add(M.Normals[V]);
+				Fitted.UVs.Add(UV);
+				if (bColor) { Fitted.Colors.Add(M.Colors.IsValidIndex(V) ? M.Colors[V] : FColor::White); }
+			}
+			Fitted.Indices.Add(To);
+		}
+		M = MoveTemp(Fitted);
+		UE_LOG(LogMusee, Display, TEXT("Aevum fitted %s, %d triangles"), *Part, M.Indices.Num()/3);
+		return true;
+	}
+
 	// Workshop survey in millimetres. Read the actual solids before baking,
 	// so saw lists stay synchronized with changes to any hall or pier.
 	static void RecordStock(const CB::FChMeshes& Meshes)
@@ -504,9 +545,17 @@ double AChenghuaiStructure::RebuildLive()
 
 void AChenghuaiStructure::BuildProcedural()
 {
-	const CB::FChMeshes Meshes = CB::BuildMeshes();
+	CB::FChMeshes Meshes = CB::BuildMeshes();
 #if WITH_EDITOR
 	CHA::RecordStock(Meshes);
+	for (const int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::RedPost})
+	{
+		if (!CHA::ApplyCuts(Meshes, Id))
+		{
+			UE_LOG(LogMusee, Error, TEXT("Stale Aevum cuts for %s. Regenerate from the measured survey."), CHA::PartNames[Id]);
+			return;
+		}
+	}
 #endif
 	UProceduralMeshComponent* Components[6] = {Structure.Get(), Frame.Get(), Roof.Get(), Glass.Get(), Water.Get(), Guard.Get()};
 	for (UProceduralMeshComponent* Component : Components)

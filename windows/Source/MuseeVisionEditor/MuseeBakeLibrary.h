@@ -5,6 +5,8 @@
 #include "MuseeBakeLibrary.generated.h"
 
 class AActor;
+class UMaterial;
+class UMaterialExpression;
 
 /**
  * Bakes the museum's native procedural architecture (the C++ rooms, frames and plants, made of
@@ -27,6 +29,10 @@ class MUSEEVISIONEDITOR_API UMuseeBakeLibrary : public UBlueprintFunctionLibrary
 	GENERATED_BODY()
 
 public:
+	/** UE 5.8 hides MP_Displacement from the Python MaterialProperty enum. */
+	UFUNCTION(BlueprintCallable, Category = "Musee|Bake")
+	static bool ConnectCutDisplacement(UMaterial* Material, UMaterialExpression* Height);
+
 	/** Bake one actor (rebaking it if it was baked). Folder: e.g. /Game/Museum/Baked (empty = that). Returns the static mesh components made. */
 	UFUNCTION(BlueprintCallable, Category = "Musee|Bake")
 	static int32 BakeActor(AActor* Actor, const FString& Folder);

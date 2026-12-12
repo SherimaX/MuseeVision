@@ -786,7 +786,12 @@ def make_materials(rebuild_masters=False):
             t.set_editor_property("srgb", True)
             EAL.save_loaded_asset(t)
     made = []
+    import chenghuai_stock
     for part, s in specs().items():
+        if chenghuai_stock.active(part):
+            chenghuai_stock.import_stock(part, rebuild_masters)
+            made.append(part)
+            continue
         parent = unreal.load_asset(f"{P.MATERIALS}/{s['parent']}")
         if parent is None:
             warn(f"{part}: parent {s['parent']} missing")

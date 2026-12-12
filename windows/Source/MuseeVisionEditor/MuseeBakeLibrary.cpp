@@ -1,4 +1,6 @@
 #include "MuseeBakeLibrary.h"
+#include "Materials/Material.h"
+#include "Materials/MaterialExpression.h"
 
 #include "Geometry/MuseeBake.h"
 
@@ -792,4 +794,13 @@ bool UMuseeBakeLibrary::IsBaked(const AActor* Actor)
 FString UMuseeBakeLibrary::WhyNotBakeable(AActor* Actor)
 {
 	return MuseeBakeImpl::WhyNotActor(Actor);
+}
+
+bool UMuseeBakeLibrary::ConnectCutDisplacement(UMaterial* Material, UMaterialExpression* Height)
+{
+	if (!Material || !Height || Height->GetOuter() != Material) { return false; }
+	FExpressionInput* Input = Material->GetExpressionInputForProperty(MP_Displacement);
+	if (!Input) { return false; }
+	Input->Connect(0, Height);
+	return Input->Expression == Height;
 }

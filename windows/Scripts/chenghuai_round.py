@@ -52,7 +52,11 @@ def main(argv):
     if parts:
         chenghuai.add_stats()
         specs = chenghuai.specs()
+        import chenghuai_stock
         for name in parts:
+            if chenghuai_stock.active(name):
+                chenghuai_stock.import_stock(name, "masters" in steps)
+                continue
             if name == "Foliage":
                 import chenghuai_botany
                 chenghuai_botany.make_leaves("masters" in steps)
