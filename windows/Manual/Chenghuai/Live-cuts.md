@@ -18,3 +18,31 @@ The original game retained the BaseColor package. A concurrent texture replaceme
 | Return to oil | 12.38 s | 2.26 s | 14.62 s | 32.40 s | 24 / 48 |
 
 Totals include waiting for the asset writes to settle. Growth was timed separately. A full game load for the same oil took 25.71 s. For the rear shaft in `nanSouth`, the crop from (748,164) to (1220,927) differed from the initial oil render by 0.42 mean absolute RGB levels after restoring oil and by 4.10 levels with the other finish. Against independent cold launches, the two hot captures differed by 0.44 and 0.90 levels in this crop. The sky simulation, exposure and temporal accumulation introduce slight variation.
+
+## Confirm that a live camera test applies
+
+Use a private editor game with `-game -Live`. This is a control for a QA tool. It makes no permanent change to the visitor's camera.
+
+Unreal 5.8 sorts the post-process stack on registration. A deferred native actor can register before FinishSpawning. With an incorrect sort order a camera adjustment appeared in the Reserve and inside the hall, while the outdoor courtyard still used its own values. The look and shot meter now receive their priorities before registration. The look has precedence over the rooms. Only the shot meter, which temporarily accelerates exposure adaptation, has precedence over the look. Requests report a failure if those priorities are out of order.
+
+Start with an empty live look. From `windows`, after the game has loaded, run this in PowerShell. The two locations under the eaves and the two indoor locations must all go monochrome. Verify the same four views return to colour. Keep the same hour, field of view and fixed height in both captures.
+
+```powershell
+$views = @('meterEye=-10.15,-43.32,.75,-145,0', 'lightSide=-10.42,-45.01,.70,-158,6',
+           'brickhall=-12.5,-46.75,.75,-11,-19', 'reserveArch=-28,0,-5.8,170,12')
+try {
+    python -B Scripts/live.py look 'post.ColorSaturation=[0,0,0,1]'
+    python -B Scripts/live.py shots neutral @views --fixed-height --hour 15.75 --fov 70 --settle 1.6 --perf .67
+} finally {
+    python -B Scripts/live.py look --unset post.ColorSaturation
+}
+python -B Scripts/live.py shots colour @views --fixed-height --hour 15.75 --fov 70 --settle 1.6 --perf .67
+```
+
+Use the 99th percentile of max(R, G, B) minus min(R, G, B) in the 8-bit PNGs. In the failing case these were 175, 121, 0 and 0. All four should be within one code of zero for this test. Do not grade the wood from a diagnostic image.
+
+Two fresh processes verified the four neutral views. In the 4K run all four percentiles were zero (11.3 s, median 34.25 FPS). The follow-up run used 1080p to keep load down. The four percentiles were zero again (9.9 s, 41.5 FPS). With the temporary setting removed they rose to 159, 121, 96 and 118 (10.3 s, 40.45 FPS). Compile time 10.68 s, no asset changes. No trial camera setting shipped.
+
+### T7 camera checks
+
+With the colour control in place the neutral gamma test scored 5.8/10 in 29.7 s at 24 rendered / 48 presented FPS. It lifted the red toward salmon under the roof. Cutting local highlight contrast to 0.18 helped the upper shaft, but a halo appeared in the sky above the entrance. Overall 6.2 in 29.5 s, then 25.8 s to check the wider views. A −0.48 EV exposure change protected detail at the top but made the gallery too dark, 6.1 in 38.5 s. These tests ran under the same 48 FPS cap with hardware ray tracing. The unchanged baseline scored 6.4. Exclude all earlier camera colour comparisons that lacked a working neutral control.

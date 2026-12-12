@@ -3,7 +3,7 @@
 #include "Components/LightComponent.h"
 #include "Components/MeshComponent.h"
 #include "Dom/JsonObject.h"
-#include "Engine/PostProcessVolume.h"
+#include "Live/MuseeLiveVolume.h"
 #include "Engine/Texture.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -192,18 +192,24 @@ void UMuseeLiveLook::ApplyLook()
 	if (!J) { J = MakeShared<FJsonObject>(); }   // no file: everything as the level has it
 	const TSharedPtr<FJsonObject>* Sec;
 
-	// post-process: an unbound volume over every other one; only the settings named are overridden
+	// A development override for the named settings only.
 	if (!LookVolume)
 	{
-		LookVolume = GetWorld()->SpawnActorDeferred<APostProcessVolume>(APostProcessVolume::StaticClass(), FTransform::Identity);
-		LookVolume->bUnbound = true;
-		LookVolume->Priority = 1000.f;   // over the museum's volumes (10) and Chenghuai's exposure (6)
-		LookVolume->BlendWeight = 1.f;
-		LookVolume->FinishSpawning(FTransform::Identity);
+		LookVolume = MuseeLive::SpawnOverride(*GetWorld(), MuseeLive::LookPriority);
+		if (!LookVolume)
+		{
+			Errors.Add(TEXT("Could not create the live look volume."));
+			return;
+		}
 	}
 	LookVolume->Settings = FPostProcessSettings();
 	if (J->TryGetObjectField(TEXT("post"), Sec))
 	{
+		if (!MuseeLive::IsOrdered(*GetWorld(), *LookVolume))
+		{
+			Errors.Add(TEXT("Live look has incorrect blend priority. Discard this comparison."));
+			return;
+		}
 		for (const auto& KV : (*Sec)->Values)
 		{
 			UStruct* S = FPostProcessSettings::StaticStruct();

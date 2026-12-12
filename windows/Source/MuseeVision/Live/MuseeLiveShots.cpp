@@ -5,7 +5,7 @@
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Dom/JsonObject.h"
-#include "Engine/PostProcessVolume.h"
+#include "Live/MuseeLiveVolume.h"
 #include "Engine/World.h"
 #include "GameFramework/HUD.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -223,15 +223,23 @@ void UMuseeLiveShots::ReadRequest()
 	{
 		if (!ExposureVolume)
 		{
-			ExposureVolume = GetWorld()->SpawnActorDeferred<APostProcessVolume>(APostProcessVolume::StaticClass(), FTransform::Identity);
-			ExposureVolume->bUnbound = true;
-			ExposureVolume->Priority = 1001.f;   // over the live look's volume (1000)
-			ExposureVolume->BlendWeight = 1.f;
+			ExposureVolume = MuseeLive::SpawnOverride(*GetWorld(), MuseeLive::MeterPriority);
+			if (!ExposureVolume)
+			{
+				UE_LOG(LogMusee, Error, TEXT("live: could not create the shot meter"));
+				Finish();
+				return;
+			}
 			ExposureVolume->Settings.bOverride_AutoExposureSpeedUp = true;
 			ExposureVolume->Settings.AutoExposureSpeedUp = 30.f;
 			ExposureVolume->Settings.bOverride_AutoExposureSpeedDown = true;
 			ExposureVolume->Settings.AutoExposureSpeedDown = 30.f;
-			ExposureVolume->FinishSpawning(FTransform::Identity);
+		}
+		if (!MuseeLive::IsOrdered(*GetWorld(), *ExposureVolume))
+		{
+			UE_LOG(LogMusee, Error, TEXT("live: shot meter has incorrect blend priority"));
+			Finish();
+			return;
 		}
 		ExposureVolume->bEnabled = true;
 	}
