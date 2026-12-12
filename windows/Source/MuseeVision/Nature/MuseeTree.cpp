@@ -623,6 +623,54 @@ namespace MuseeTreeGen
 		FBox2D Footprint = FBox2D(ForceInit);
 	};
 
+	/** A pomegranate hangs by its shoulder. The six pointed sepals at the lower
+	 *  pole surround a recessed, dried flower. The rind flushes on the sunward side. */
+	void AddPomegranate(FNatureMesh& Mesh, const FVector& Stem, const FVector& Down, double Radius,
+						const FNatureWind& Wind, const FLinearColor& Ground, double Occlusion)
+	{
+		constexpr int32 Sides = 30;
+		// Distance down from the stalk and girth, in radii. Return inside the calyx.
+		const FVector2D Profile[] = {
+			{0.0, 0.02}, {0.025, 0.24}, {0.10, 0.48}, {0.23, 0.71}, {0.43, 0.88}, {0.65, 0.97},
+			{0.90, 1.0}, {1.16, 0.985}, {1.40, 0.92}, {1.60, 0.79}, {1.76, 0.59}, {1.86, 0.34},
+			{1.94, 0.22}, {2.08, 0.19}, {2.18, 0.23}, {2.16, 0.195}, {2.05, 0.14}, {2.02, 0.001}
+		};
+		constexpr int32 Rings = UE_ARRAY_COUNT(Profile);
+		FVector X, Y;
+		MN::Basis(Down, X, Y);
+		int32 Previous[Sides];
+		const FLinearColor Blush = MN::Srgb(0x942925);
+		const FLinearColor Husk = MN::Srgb(0x733D22);
+		for (int32 R = 0; R < Rings; ++R)
+		{
+			const FVector2D Slope = Profile[FMath::Min(R + 1, Rings - 1)] - Profile[FMath::Max(R - 1, 0)];
+			int32 Current[Sides];
+			for (int32 K = 0; K < Sides; ++K)
+			{
+				const double A = MN::Tau * K / Sides;
+				const FVector Radial = X * FMath::Cos(A) + Y * FMath::Sin(A);
+				const double Rib = FMath::Cos(A * 6.0 + Down.X);
+				const double Tooth = R == 14 || R == 15 ? FMath::Pow(0.5 + 0.5 * Rib, 2.0) : 0.0;
+				const double Height = Profile[R].X + 0.29 * Tooth;
+				const double Width = Profile[R].Y * (1.0 + 0.023 * Rib) + 0.11 * Tooth;
+				const FVector P = Stem + Radius * (Down * Height + Radial * Width);
+				const FVector N = (Radial * Slope.X - Down * Slope.Y).GetSafeNormal();
+				const FVector Tangent = FVector::CrossProduct(Down, Radial);
+				const double Freckle = FMath::Sin(A * 9.0 + R * 4.3 + Stem.Y * 5.0);
+				const float Sun = float(FMath::Clamp(0.33 + 0.45 * Radial.X - 0.19 * Radial.Y + Height * 0.13 + 0.11 * Freckle, 0.0, 1.0));
+				const FLinearColor Skin = FMath::Lerp(Ground, Blush, Sun) * float(0.81 + 0.09 * Freckle);
+				const FLinearColor Colour = R < 14 ? Skin : (R < 16 ? Husk : MN::Srgb(0x301A12));
+				Current[K] = Mesh.Vertex(P, N, Tangent, FVector2D(double(K) / Sides, Height), Wind, Colour, Occlusion);
+			}
+			for (int32 K = 0; R > 0 && K < Sides; ++K)
+			{
+				const int32 Next = (K + 1) % Sides;
+				Mesh.Quad(Previous[K], Previous[Next], Current[Next], Current[K]);
+			}
+			FMemory::Memcpy(Previous, Current, sizeof(Current));
+		}
+	}
+
 	void GrowTree(EMuseeTreeSpecies Kind, int32 Variant, EMuseeNatureSeason Now, int32 Term, int32 Seed, double Height, double CrownZ,
 				  const FVector2D& Radii, double Density, const FBox2D& Keep, double KeepFrom, FOutput& Out,
 				  const FLinearColor& LeafTint = FLinearColor::White, double LeafVariation = 0.0)
@@ -840,6 +888,11 @@ namespace MuseeTreeGen
 					}
 					MN::AddTube(Out.Fruit, Rings, 3, 0.0, false);
 					const double FR = Look.FruitRadius * Rng.FRandRange(0.85, 1.15);
+					if (bPomegranate)
+					{
+						AddPomegranate(Out.Fruit, To, StalkDir, FR, Wind, Colour, CrownOcclusion(P, CrownCentre, CrownRadii, 0.6));
+						continue;
+					}
 					const bool bSmall = FR < 0.016;
 					MN::AddEllipsoid(Out.Fruit, To + StalkDir * (FR * Look.FruitElong * 0.85), -StalkDir, FR, FR * Look.FruitElong, bSmall ? 7 : 10,
 									 bSmall ? 5 : 7, Wind, Colour, CrownOcclusion(P, CrownCentre, CrownRadii, 0.6));
