@@ -4,6 +4,7 @@
 #include "Algo/BinarySearch.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/CollisionProfile.h"
 
 namespace MuseeTreeGen
@@ -1106,6 +1107,20 @@ AMuseeTree::AMuseeTree()
 	ClumpCollision->SetRelativeLocation(FVector(0, 0, 150));
 	ClumpCollision->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	ClumpCollision->SetHiddenInGame(true);
+}
+
+void AMuseeTree::BeginPlay()
+{
+	Super::BeginPlay();
+	// Trace the swaying branches in their current pose. A static ray proxy can
+	// otherwise cast the shadow of a fruit across its own moving rind.
+	if (Species == EMuseeTreeSpecies::OrchardFruit && FruitVariant == 2)
+	{
+		for (UStaticMeshComponent* Mesh : TInlineComponentArray<UStaticMeshComponent*>(this))
+		{
+			Mesh->SetEvaluateWorldPositionOffsetInRayTracing(true);
+		}
+	}
 }
 
 void AMuseeTree::BuildPlant()

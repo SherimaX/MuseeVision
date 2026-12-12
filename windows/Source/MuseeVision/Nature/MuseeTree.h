@@ -89,5 +89,6 @@ public:
 	TObjectPtr<UBoxComponent> ClumpCollision;
 
 protected:
+	virtual void BeginPlay() override;
 	virtual void BuildPlant() override;
 };
