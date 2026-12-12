@@ -13,6 +13,8 @@ import json
 from pathlib import Path
 import re
 
+from timber import COATING, coating
+
 HERE = Path(__file__).resolve().parent
 WINDOWS = HERE.parents[1]
 SAVED = WINDOWS / "Saved"
@@ -195,7 +197,8 @@ def check_trees(path, stock):
         raise ValueError("Update timber.tsv after cutting the posts")
     for n, s in trees.items():
         r = ledger[n]
-        if (r["tree_sha256"] != s["tree"]["sha256"] or r["species"] != s["tree"]["species"]
+        if (tuple(r.get(key) for key in COATING) != coating(s)
+                or r["tree_sha256"] != s["tree"]["sha256"] or r["species"] != s["tree"]["species"]
                 or int(r["finish"]) != s["finish"] or int(r["years"]) != s["tree"]["age"]
                 or r["heartwood_margin_mm"] != str(s["tree"].get("heartwood_margin_mm", ""))):
             raise ValueError(f"Timber ledger is stale for post {n}")

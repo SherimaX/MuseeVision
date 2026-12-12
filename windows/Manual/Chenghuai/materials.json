@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T3 · J2 · Oiled hall columns",
+  "edition": "T4 · J2 · Oil colour and prepared ground",
   "date": "2026-12-12",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -171,6 +171,26 @@
     "refNan": [
       "Changling, Ling’en Hall. Aged shaft and protective casing",
       "https://www.sohu.com/a/524480039_121119014"
+    ],
+    "paintModel": [
+      "Aevum · Oil layers and spectral response",
+      "https://github.com/SherimaX/Aevum/blob/842a776/stone-fast/quarry/PAINT.md"
+    ],
+    "oilGuide": [
+      "Beijing · Oil colour on historic buildings, §5.2.4.4–5",
+      "https://wwj.beijing.gov.cn/bjww/resource/cms/article/363732/552304/2018011517372538586.pdf#page=40"
+    ],
+    "oilGloss": [
+      "Tung oil on wood · Measured colour and surface roughness",
+      "https://doi.org/10.3390/coatings14121545"
+    ],
+    "oilPhoto": [
+      "Qianlong Garden · Reflections on pillars in the open and in shade",
+      "https://xinwen.bjd.com.cn/content/s68db5115e4b02424b0c0f1b4.html"
+    ],
+    "oilGround": [
+      "Palace Museum · The ground below the colour",
+      "https://img.dpm.org.cn/Uploads/File/2020/04/15/u5e96e0de071ed.pdf#page=9"
     ]
   },
   "records": [
@@ -182,7 +202,7 @@
       "state": "Grown",
       "at": "Main court, side ranges, covered walks and gates",
       "detail": "Pinus koraiensis. Each of the 64 turned posts comes from a different tree. The felling record links a post to its age, trunk position, diameter and pith drift.",
-      "finish": "Seasoned, blocked out and rounded. Iron-red coating over a prepared ground. See also the separate paint entry.",
+      "finish": "Seasoned, hewn to an octagon and rounded. A layer of red earth and vermilion in drying oil protects the prepared timber.",
       "sections": [
         "RedPost"
       ],
@@ -320,19 +340,46 @@
     {
       "id": "post-red",
       "category": "Paint",
-      "zh": "铁红油饰",
-      "name": "Iron-red oil over ground",
+      "zh": "朱红油",
+      "name": "Vermilion oil colour",
       "state": "Applied",
-      "at": "Round pillars at gates, verandas and halls",
-      "detail": "Current model varies film thickness over the turned wood around a nominal 120 µm. The pigmented layer attenuates the underlying colour. The thickness is an assumption of the simulation.",
-      "finish": "A separate clear interface carries reflections. Compare highlights from shade to raking daylight. This build does not yet identify the oil or pigments from spectral measurements.",
+      "at": "The two outer nanmu posts at the entrance to Chenghuai Hall",
+      "detail": "The red of the eave line comes from a vermilion pigment model over a sealed ground. Three simulated colour passes total about 120 µm before local variations. The estimated layer thickness and choice of oil describe this hall.",
+      "finish": "The sky and trees appear in the moving highlight. The deeper colour belongs to the pigment and the ground. Compare the protected columns directly behind this pair to see the oiled heartwood.",
       "sections": [
         "RedPost"
       ],
       "sources": [
+        "oilGuide",
         "dpm_paint",
-        "dye",
-        "wood"
+        "oilGloss",
+        "paintModel",
+        "oilPhoto"
+      ],
+      "stock": [
+        "NanmuRed"
+      ]
+    },
+    {
+      "id": "post-earth",
+      "category": "Paint",
+      "zh": "二朱油",
+      "name": "Vermilion with red earth",
+      "state": "Applied",
+      "at": "64 painted pine posts at the gates, covered walks and side buildings",
+      "detail": "The pigment model assigns 28% of the colour mixture to red earth. This is a design choice for the quieter secondary work. The source describes the pigments without prescribing this proportion.",
+      "finish": "A drying oil surface reflects the courtyard. Relief varies with the ground, coat thickness and polishing. The digital pigment spectra use measurements on modern acrylic cards as a starting point.",
+      "sections": [
+        "RedPost"
+      ],
+      "stock": [
+        "KoreanPineRed"
+      ],
+      "sources": [
+        "oilGuide",
+        "oilGloss",
+        "paintModel",
+        "oilPhoto"
       ]
     },
     {
@@ -361,16 +408,17 @@
       "category": "Paint",
       "zh": "地仗",
       "name": "Preparation beneath the oil",
-      "state": "Selected",
-      "at": "Painted exterior posts and joinery",
-      "detail": "Model a distinct levelling and sealing layer before the colour coats. The present post model only approximates filling. Cloth or hemp reinforcement, ash ground and oil uptake are not resolved separately.",
-      "finish": "Check end grain, joints and the foot of the pillar. Grain should show through slight relief without appearing as dark stripes in paint.",
+      "state": "Applied",
+      "at": "Under the paint on 66 round posts",
+      "detail": "In traditional work the ground protects the timber and gives the finisher a level surface. The model represents the sealed ash as an opaque backing. It retains some relief from the hewn shaft and from successive levelling passes.",
+      "finish": "Inspect reflections at the post foot and near the door. The finish should hide open grain and soften tool marks. Individual reinforcing fibres and separate filler courses remain unresolved.",
       "sections": [
-        "RedPost",
-        "RedLacquer"
+        "RedPost"
       ],
       "sources": [
-        "dpm_paint"
+        "dpm_paint",
+        "oilGround",
+        "paintModel"
       ]
     },
     {

@@ -66,7 +66,7 @@ const aliases = {
  pine:'wood timber pillar post red 红柱 柱子 柱材 红松 木材 hong song hong songmu',nan:'wood timber pillar post nanmu jinsinan jinsinanmu nan mu golden silk 楠木 金絲楠 金絲楠木 金丝楠木 澄怀堂 柱子',
  hua:'wood huanghuali huang hua li table desk yellow rosewood 黄花梨 黃花梨 画案',zitan:'wood purple sandalwood zi tan sandalwood joinery screen 紫檀 屏风',
  stairs:'stairs stairway steps treads riser 阶梯 台阶 臺階 楼梯',bases:'wood pillar column plinth footing post 顶石 鼓镜 柱顶石 柱子',kerb:'stone step threshold 石阶 台基',lime:'stairs seam mortar 台阶 灰缝',
- 'post-red':'wood red pillar lacquer paint oil 红柱 油漆 丹漆 柱子',ground:'wood pillar plaster paint lacquer 柱子',wax:'polish beeswax finishing',framewood:'wood timber post beam 柱子 门 楼',
+ 'post-earth':'wood red pillar lacquer paint oil red ochre 朱红 柱子 红柱 油漆', 'post-red':'wood red pillar lacquer paint oil 红柱 油漆 丹漆 柱子',ground:'wood pillar plaster paint lacquer 柱子',wax:'polish beeswax finishing',framewood:'wood timber post beam 柱子 门 楼',
  mainfloor:'floor tile indoor interior main hall 方砖 地面 地砖 金砖 地板',smallfloor:'floor tile indoor interior patio 方砖 地面 地砖 地板',goldbrick:'tile gold floor jin zhuan jinzhuan 金砖 金磚 地砖 地板',pan:'tile verge eave roof 屋顶 瓦当',path:'threshold entrance porch door 甬道',pond:'garden reflection water 池塘',basin:'water lotus pond 金鱼',taihu:'garden limestone rock grotto rockery 太湖石 假山',lingbi:'lingbi rock garden 靈璧石',mondo:'plant grass courtyard 草坪',pom:'pomegranate pots plant 石榴树 石榴樹'
 };
 const normalise = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[-_.]/g,' ');
@@ -105,7 +105,7 @@ function stockInfo(r) {
     const ages=s.trees.map(t=>Number(t.years)), d=s.trees.map(t=>Number(t.foot_dia_mm));
     return fold('Tree to column  ·  '+s.trees.length+' records',
       '<p>Felled at '+Math.min(...ages)+'–'+Math.max(...ages)+' years. Finished foot diameter '+Math.min(...d)+'–'+Math.max(...d)+' mm. The location is the centre of the shaft in plan metres relative to the Rotunda.</p>'+
-      table(['Post','Species','Age','Foot Ø mm','Length mm','X m','Y m','Log start m','DBH mm','Hewing margin mm','Heartwood margin mm','Tree seed','Record SHA-256'],s.trees.map(t=>[t.part,t.species,t.years,t.foot_dia_mm,t.length_mm,Number(t.x_mm/1000).toFixed(2),Number(t.y_mm/1000).toFixed(2),t.start_m,t.dbh_mm,t.rough_margin_mm,t.heartwood_margin_mm||'—',t.tree_seed,t.tree_sha256])))
+      table(['Post','Species','Age','Finish','Red earth %','Colour coats','Relative load','Profile','Foot Ø mm','Length mm','X m','Y m','Log start m','DBH mm','Hewing margin mm','Heartwood margin mm','Tree seed','Record SHA-256'],s.trees.map(t=>[t.part,t.species,t.years,t.surface,t.red_earth_pct||'—',t.colour_coats||'—',t.relative_load,t.paint_profile||'—',t.foot_dia_mm,t.length_mm,Number(t.x_mm/1000).toFixed(2),Number(t.y_mm/1000).toFixed(2),t.start_m,t.dbh_mm,t.rough_margin_mm,t.heartwood_margin_mm||'—',t.tree_seed,t.tree_sha256])))
   }
   const body='<p>'+all(sort(s.materials),([m,n])=>esc(m)+' × '+fmt(n)+' &nbsp; ')+'</p><p>Dimensions belong to the sawn blank before dressing. Source IDs identify the parent lot. Multiple finished parts can come from one lot.</p>';
   return fold('Cutting list  ·  '+s.pieces.length+' records',body+

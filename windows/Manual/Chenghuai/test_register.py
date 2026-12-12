@@ -84,6 +84,19 @@ class RegisterTests(unittest.TestCase):
         self.assertNotIn("<", text)
         self.assertEqual(json.loads(text), data)
 
+    def test_post_finish(self):
+        pine = {"material": "KoreanPineRed", "finish": 22, "coat_load": .986,
+                "paint": dict(ground="sealed_ash", binder="drying_oil", colour_passes=3,
+                              red_earth_fraction=.28, body="vermilion_red_earth", profile="palace-D65-04")}
+        self.assertEqual(timber.coating(pine), ("二朱油", "28", "3", "palace-D65-04", "0.98600"))
+        for bad in (dict(pine, paint={}), dict(pine, material="NanmuRed"), dict(pine, finish=21),
+                    dict(pine, paint=dict(pine["paint"], colour_passes=2)),
+                    dict(pine, paint=dict(pine["paint"], profile="stale"))):
+            with self.assertRaises(ValueError):
+                timber.coating(bad)
+        clear = {"material": "NanmuOil", "finish": 21, "coat_load": 1.}
+        self.assertEqual(timber.coating(clear), ("Tung oil", "", "", "", "1.00000"))
+
     def test_matching_post_stock(self):
         book = json.loads(Path(__file__).with_name("post-stock.json").read_text(encoding="utf8"))
         rows = timber.specified(book["RedPost"] + book["NanmuPost"])

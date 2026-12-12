@@ -42,6 +42,29 @@ def check_piece(piece, center, rows):
 POSTS = ("RedPost", "NanmuPost")
 
 
+COATING = ("surface", "red_earth_pct", "colour_coats", "paint_profile", "relative_load")
+
+
+def coating(piece):
+    load = piece.get("coat_load", 0.)
+    if not isfinite(load) or load <= 0.:
+        raise ValueError("Missing coating load")
+    paint = piece.get("paint")
+    if piece["finish"] == 21 and not paint:
+        return ("Tung oil", "", "", "", f"{load:.5f}")
+    if piece["finish"] != 22 or not paint:
+        raise ValueError("Missing or incorrect coating record")
+    earth = paint.get("red_earth_fraction", -1.)
+    if (paint.get("ground") != "sealed_ash" or paint.get("binder") != "drying_oil"
+            or not 0. <= earth < 1. or paint.get("colour_passes") != 3
+            or paint.get("profile") != "palace-D65-04"
+            or paint.get("body") != ("vermilion_red_earth" if earth else "vermilion")
+            or earth != (0. if piece["material"] == "NanmuRed" else .28)):
+        raise ValueError("Coating differs from the published palace finish")
+    return ("二朱油" if earth else "朱红油", f"{100*earth:g}", str(paint["colour_passes"]),
+            paint["profile"], f"{load:.5f}")
+
+
 def cut_parts(folder, family):
     source = json.loads((folder/family/(family+".stock.json")).read_text(encoding="utf-8-sig"))
     uv = (folder/family/(family+".chuv")).read_bytes()
@@ -75,7 +98,7 @@ def write(folder, dest, order=Path(__file__).with_name("post-stock.json")):
         trees.add(row["sha256"])
         positions.add(center)
         rows.append((f'{piece["part"]}/{piece["number"]:02d}', *center, size[2], round(piece["foot_radius_mm"]*2.,2),
-                     round(2.*blank["top_mm"],2), row["species"], piece["finish"], row["seed"], row["age"],
+                     round(2.*blank["top_mm"],2), row["species"], piece["finish"], *coating(piece), row["seed"], row["age"],
                      row["height_m"], row["dbh_mm"], axis["start"], round(axis["bow_mm"],3),
                      round(axis["allowance_mm"],3), row.get("heartwood_margin_mm",""), row["sha256"]))
     if pending:
@@ -85,7 +108,7 @@ def write(folder, dest, order=Path(__file__).with_name("post-stock.json")):
     with dest.open("w", encoding="utf8", newline="") as stream:
         w = csv.writer(stream, delimiter="\t", lineterminator="\n")
         w.writerow(("part", "x_mm", "y_mm", "base_z_mm", "length_mm", "foot_dia_mm", "top_stock_dia_mm",
-                    "species", "finish", "tree_seed", "years", "height_m", "dbh_mm", "start_m",
+                    "species", "finish", *COATING, "tree_seed", "years", "height_m", "dbh_mm", "start_m",
                     "pith_bow_mm", "rough_margin_mm", "heartwood_margin_mm", "tree_sha256"))
         w.writerows(sorted(rows))
     print(len(rows), "different stems, minimum stock margin", min(r[-3] for r in rows), "mm")
