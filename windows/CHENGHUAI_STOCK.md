@@ -11,7 +11,7 @@ The formal house and its garden have different construction traditions. A [Beiji
 
 ## Reproducing the cut
 
-Use the UE 5.8 editor binaries built for this checkout, the local Content tree and the [Aevum quarry code](https://github.com/SherimaX/Aevum/tree/77bcd15/stone-fast/quarry). The geometry and the material script are versioned here. SourceArt, the PNGs and baked packages stay local. The following PowerShell example starts in the windows directory with a compiled editor. Set `$ue` to UnrealEditor-Cmd.exe and `$quarry` to the Aevum stone-fast/quarry directory. Use Aevum's CUDA Python environment.
+Use the UE 5.8 editor binaries built for this checkout, the local Content tree and the [Aevum quarry code](https://github.com/SherimaX/Aevum/tree/dd15a76/stone-fast/quarry). The geometry and the material script are versioned here. SourceArt, the PNGs and baked packages stay local. The following PowerShell example starts in the windows directory with a compiled editor. Set `$ue` to UnrealEditor-Cmd.exe and `$quarry` to the Aevum stone-fast/quarry directory. Use Aevum's CUDA Python environment.
 
 ```powershell
 $project = "$PWD\MuseeVision.uproject"
@@ -24,7 +24,7 @@ if ($LASTEXITCODE) { throw 'Coping failed' }
 ```
 
 1. Compare the new bill of materials and hashes in Saved/Cuts with the retained family. Preserve earlier stock and baked assets on a separate drive first. Place just the revised family directory in SourceArt/Aevum.
-2. For a new layout, pass `part=StepStone part=StoneKerb part=Granite structure meshes only=Structure` to Scripts/chenghuai_round.py using the same commandlet. A change in dressing or optical parameters that keeps identical .chuv bytes needs only the affected `part=` argument. Import skips identical maps. All five texture inputs and both displacement terms are read back in the instance.
+2. For a new layout, pass `part=StepStone part=StoneKerb part=Granite structure meshes only=Structure only=Frame` to Scripts/chenghuai_round.py using the same commandlet. A change in dressing or optical parameters that keeps identical .chuv bytes needs only the affected `part=` argument. Import skips identical maps. All five texture inputs and both displacement terms are read back in the instance.
 3. Start the real museum with -Live. Use the same fixed pose, time and field of view on each pass. Verify hardware ray tracing in the log. Check both passes after the textures have streamed. A fast editor screenshot cadence does not predict 4K game FPS.
 
 Each atlas texel is sampled at the corresponding 3D point in the measured solid. A four-byte CH01 header precedes one little-endian float32 XYZ in millimetres and UV per mesh corner. The SHA-256 in the stock list covers the body. The geometry bake compares every surveyed position with the compiled design at 0.025 mm tolerance. A stale layout stops the bake. Surface relief is converted from millimetres to centimetres for Nanite displacement. The Substrate material takes phase coverage, roughness, normal, reflectance and scattering distance. These are optical approximations to the grown constituents, not a chemical solver inside Unreal.
@@ -34,7 +34,7 @@ Each atlas texel is sampled at the corresponding 3D point in the measured solid.
 | Family | Aevum revision | Solids | Face mm per texel | UV body SHA-256 |
 | --- | --- | ---: | ---: | --- |
 | StepStone | 77bcd15 | 190 | 2.452 | ed1b5598a0ff01ece21e07bd5871462afa31250300440e22e44fa0181ec851e9 |
-| StoneKerb | 77bcd15 | 1205 | 2.669 | e6c178571833f28e1fc9a668a2d86de960b625f1a33753726d9fd06046f7b551 |
+| StoneKerb | dd15a76 | 1205 | 2.654 | 80b65d119e75543b59e90d593602b1544bd7b8c841e5767dd7ace81381353e89 |
 | Granite | e382458 | 24 | 1.233 | 6430e103eb60b6c6edf588c6944800107d5aef6c19757415d46478b5cd1bdff2 |
 
 Round scores and timings are in [the Aevum experiment log](https://github.com/SherimaX/Aevum/blob/codex/aevum-grown-20261212/UnrealTest/results/GROWN.md). The initial independent survey took 11.37 s and produced a byte-identical 17,288,818 byte survey to the in-bake version without loading the museum map or replacing a mesh.
@@ -50,3 +50,9 @@ Leaving the bottom of each riser square and pointing the bed flush removed the l
 ## Platform
 
 The lower course follows the perimeter, with the backing in the middle. The upper blocks have a separate set-out with joints clear of the column centres. The longest surveyed front block is 2.236 m. There are 418 lime joints in this batch. The K1 trial left a groove at the last riser, dropping the joint score to 7.1. Its separate pedestal close-ups showed an overly angular drum. K2 uses the same section rule on the coping and the treads. Only the exposed walking edge rolls over. The joint score rose to 7.7/10 at 24 rendered / 48 presented FPS with a median GPU time of 10.27 ms. The editor build, survey, two cuts, bake and game session took 123.38 s combined. The drum profile still needs a separate check.
+
+## Column seats
+
+The [Palace Museum's comparison of raised stone seats](https://www.dpm.org.cn/Uploads/File/2023/02/15/u63ec3cb1a5b6d.pdf#page=8) gives a Qing reference height of 15 percent of the square side. The actual examples vary. We adopted that proportion with a plain shoulder, using [a Beijing courtyard](https://www.sohu.com/picture/316132185) and [a palace colonnade](https://www.beijing.gov.cn/tsbj/sys/wx/202604/t20260402_4573590.html) as visual checks. The main hall seat is 91.2 mm high over a 608 mm square. The timber retains its old head elevation. The square and the round are separate mesh groups sharing one continuous mineral volume. The 63 bosses have 72 sides each.
+
+The seat comparison rose from 5.4 to 7.1/10. The test took 146.77 s including a two-component bake and nine views. Median GPU time 10.46 ms at the same 24/48 FPS cap. A heavy bevel still casts a dark band at the bottom of the timber.

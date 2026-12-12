@@ -235,24 +235,33 @@ namespace ChenghuaiHall
 			return Out;
 		}
 
-		/** A column with its base: a stone (柱顶石) under a carved drum (鼓墩: a bulging drum with a bead (连珠) course at
-		 *  top and bottom and a rolled lip, about 0.6 D tall), the shaft tapering 1 %. (Round 5: the references' drum bases;
-		 *  it was a low 鼓镜 disc.) */
+		/** A plain raised seat (鼓镜) worked out of the square stone
+		 * (柱顶石). The shaft and the raised seat share the same datum. */
 		void Column(FChMeshes& Out, const FHallSpec& H, double U, double V, double Z0, double Z1, double D)
 		{
 			const FVector At = H.L.P(U, V, Z0);
 			const double Side = 1.9 * D;
-			Kit::Box(Out[CB::StoneKerb], TEXT("Column base"), At + FVector(-0.5 * Side, -0.5 * Side, -0.08), At + FVector(0.5 * Side, 0.5 * Side, 0.012));
-			const double Hd = 0.6 * D;
+			// Leave the main body below the floor. The shoulder is just
+			// above the brick finish at Z0 - 2 mm. Use the Qing proportion
+			// of 15 percent of the side as a starting point for this house.
+			Kit::Box(Out[CB::StoneKerb], TEXT("Column base"), At + FVector(-0.5 * Side, -0.5 * Side, -0.5 * Side),
+					 At + FVector(0.5 * Side, 0.5 * Side, 0));
+			const double Z00 = 0.15 * Side;
 			FProfile Drum;
-			Drum.Add(0.0, 0.0).Add(0.66 * D, 0.0).Add(0.68 * D, 0.03 * Hd).Add(0.64 * D, 0.08 * Hd)       // the foot and its bead
-				.Add(0.67 * D, 0.13 * Hd).Add(0.62 * D, 0.18 * Hd)
-				.Add(0.70 * D, 0.38 * Hd, true).Add(0.72 * D, 0.5 * Hd, true).Add(0.70 * D, 0.62 * Hd, true)  // the belly
-				.Add(0.62 * D, 0.82 * Hd).Add(0.65 * D, 0.87 * Hd).Add(0.60 * D, 0.92 * Hd)                 // the top bead
-				.Add(0.58 * D, 0.97 * Hd).Add(0.55 * D, Hd).Add(0.0, Hd);
-			Kit::Lathe(Out[CB::StoneKerb], TEXT("Base drum"), At + FVector(0, 0, 0.01), FVector::UpVector, Drum, 32, 0.7 * D);
+			Drum.Add(0.0, 0.0).Add(0.614 * D, 0.0);
+			// The belly is cut in one sweep with a small fillet below and
+			// a narrow flat landing for the end grain above.
+			Drum.Add(0.607 * D, 0.036 * Z00, true).Add(0.600 * D, 0.075 * Z00, true);
+			for (int32 I = 0; I <= 12; ++I)
+			{
+				const double T = I * (UE_DOUBLE_PI / 12.0);
+				const double Radius = (0.581 + 0.042 * FMath::Sin(T) + 0.013 * FMath::Cos(T)) * D;
+				const double H = (0.512 - 0.412 * FMath::Cos(T)) * Z00;
+				Drum.Add(Radius, H, true);
+			}
+			Drum.Add(0.56 * D, 0.958 * Z00, true).Add(0.549 * D, 0.990 * Z00, true).Add(0.538 * D, Z00).Add(0.0, Z00);
+			Kit::Lathe(Out[CB::StoneKerb], TEXT("Base drum"), At, FVector::UpVector, Drum, 72, 0.61 * D);
 			FProfile Shaft;
-			const double Z00 = 0.01 + Hd;
 			const double R0 = 0.5 * D, R1 = 0.5 * D * (1.0 - 0.01 * (Z1 - Z0) / D * 0.1);
 			Shaft.Add(0.0, 0.0).Add(R0 - 0.008, 0.0).Add(R0, 0.01).Add(R1, Z1 - Z0 - Z00).Add(0.0, Z1 - Z0 - Z00);
 			const int32 Finish = H.TimberPart == CB::RedLacquer ? int32(CB::RedPost) : H.TimberPart;
