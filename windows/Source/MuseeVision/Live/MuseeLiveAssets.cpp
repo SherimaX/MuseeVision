@@ -66,6 +66,14 @@ void UMuseeLiveAssets::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
 	ContentDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir());
+#if WITH_EDITOR
+	FString Family;
+	if (FParse::Value(FCommandLine::Get(), TEXT("LiveCut="), Family)
+		&& !Family.IsEmpty() && Family.Len() <= 48 && !Family.GetCharArray().ContainsByPredicate([](TCHAR C) { return C && !FChar::IsAlnum(C); }))
+	{
+		CutPrefix = FString::Printf(TEXT("/Game/Museum/Materials/Chenghuai/Aevum/%s/T_Ch_%s_"), *Family, *Family);
+	}
+#endif
 	bActive = true;
 	NextScan = FPlatformTime::Seconds() + 2.0;
 }
@@ -89,6 +97,24 @@ void UMuseeLiveAssets::ReleaseFiles()
 		Released.Add(Name);
 		Outers.AddUnique(P);
 	}
+#if WITH_EDITOR
+	// Release only this development cut. Mips for these imported textures
+	// are held in derived data. Other texture packages keep lazy loading.
+	if (!CutPrefix.IsEmpty() && !IsAsyncLoading())
+	{
+		for (TObjectIterator<UTexture> It; It; ++It)
+		{
+			if (!It->IsAsset() || It->HasAnyFlags(RF_NeedLoad | RF_NeedPostLoad)) { continue; }
+			UPackage* P = It->GetPackage();
+			if (!P || !P->IsFullyLoaded()) { continue; }
+			const FString Name = P->GetName();
+			if (!Name.StartsWith(CutPrefix) || Released.Contains(Name)) { continue; }
+			Released.Add(Name);
+			Outers.AddUnique(P);
+			UE_LOG(LogMusee, Display, TEXT("live: releasing cut %s"), *It->GetName());
+		}
+	}
+#endif
 	if (Outers.Num()) { ResetLoaders(Outers); }
 }
 

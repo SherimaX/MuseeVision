@@ -15,8 +15,9 @@
  * same bytes are skipped. The live look's copies are remade on the reloaded instances and look.json applied again.
  *
  * The game lets go of its material packages' files after loading them (ResetLoaders), so an editor step can replace
- * them while the game runs. Textures keep their files open for lazy loading, so a step that rewrites a loaded texture
- * may still fail to save while a game holds it. The game's log lists each batch ("live: hot assets: …") and any errors;
+ * them while the game runs. By default, textures retain their lazy loaders. In an uncooked editor game,
+ * -LiveCut=RedPost also releases the loaded texture packages for that one Aevum family after streaming settles.
+ * The log lists the released files and every batch of reloaded assets.
  * -LiveNoHotAssets turns this off.
  */
 UCLASS()
@@ -33,9 +34,10 @@ private:
 	bool bActive = false;
 	double NextScan = 0.0;
 	FString ContentDir;
+	FString CutPrefix;
 	TMap<FString, FString> Seen;     // package name → its file's write time and size when last looked at
 	TMap<FString, FString> Hashes;   // package name → hash of the bytes this game has
-	TSet<FString> Released;          // material packages whose files the game has let go of
+	TSet<FString> Released;          // packages whose files the game has let go of
 	FString PendingSig;
 	double PendingSince = 0.0;
 	TArray<FString> Queue;           // changed packages waiting to be reloaded, a few per frame
