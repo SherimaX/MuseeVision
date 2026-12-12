@@ -254,7 +254,8 @@ namespace ChenghuaiHall
 			const double Z00 = 0.01 + Hd;
 			const double R0 = 0.5 * D, R1 = 0.5 * D * (1.0 - 0.01 * (Z1 - Z0) / D * 0.1);
 			Shaft.Add(0.0, 0.0).Add(R0 - 0.008, 0.0).Add(R0, 0.01).Add(R1, Z1 - Z0 - Z00).Add(0.0, Z1 - Z0 - Z00);
-			Kit::Lathe(Out[H.TimberPart], TEXT("Column"), At + FVector(0, 0, Z00), FVector::UpVector, Shaft, 20, R0, true);
+			const int32 Finish = H.TimberPart == CB::RedLacquer ? int32(CB::RedPost) : H.TimberPart;
+			Kit::Lathe(Out[Finish], TEXT("Column"), At + FVector(0, 0, Z00), FVector::UpVector, Shaft, 20, R0, true);
 		}
 
 		/** A corner bracket (雀替) under a lintel's end at a column: a carved board in the frame's u-z plane, from the

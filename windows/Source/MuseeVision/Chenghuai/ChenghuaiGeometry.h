@@ -34,7 +34,7 @@ namespace ChenghuaiBuild
 		StepStone,       // the halls' steps and side stones: long stones laid as they are, each its own tone (vertex colour)
 		Engraved,        // 书条石: the twelve engraved stones in the walk's wall (an atlas, T_ch_shutiao)
 		// Timber (the Frame component, with collision).
-		RedLacquer,      // 铁红 iron-oxide red: columns, lattice frames, doors
+		RedLacquer,      // 铁红 iron-oxide red: lattice frames and doors
 		RafterRed,       // the same red on the rafters and their boarding (椽, 望板), darkened by age and smoke
 		PaintedBeam,     // 苏式彩画: beams and boards painted in the Suzhou manner (atlas texture)
 		GreenLacquer,    // green: the festooned gate's screen door, the entry yard's screen door
@@ -55,6 +55,7 @@ namespace ChenghuaiBuild
 		Glass,
 		// Not drawn: the visitor's guards (collision only).
 		Guard,
+		RedPost,         // Round iron-red shafts. Appended to preserve saved part indices.
 		PartCount
 	};
 
@@ -63,6 +64,7 @@ namespace ChenghuaiBuild
 		FPart Parts[PartCount];
 		FChMeshes()
 		{
+			Parts[RedPost].bWrapPost = true;
 			for (const int32 T : {RedLacquer, RafterRed, GreenLacquer, BlackLacquer, Nanmu, Chestnut}) { Parts[T].bGrainUp = true; }
 		}
 		FPart& operator[](int32 I) { return Parts[I]; }

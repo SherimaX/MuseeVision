@@ -278,10 +278,10 @@ namespace ChenghuaiHouse
 			{
 				const FVector At = L.P(U, V, F);
 				Kit::Box(Out[CB::StoneKerb], TEXT("Column base"), At + FVector(-0.28, -0.28, -0.08), At + FVector(0.28, 0.28, 0.012));
-				Kit::Rod(Out[CB::RedLacquer], TEXT("Gate column"), At + FVector(0, 0, 0.01), L.P(U, V, S.Zc), 0.15, 20, 0.145);
+				Kit::Rod(Out[CB::RedPost], TEXT("Gate column"), At + FVector(0, 0, 0.01), L.P(U, V, S.Zc), 0.15, 20, 0.145);
 			}
 			// The door's posts (中柱) on the ridge line: the frame stands between them.
-			Kit::Rod(Out[CB::RedLacquer], TEXT("Gate middle column"), L.P(U, 2.45, F + 0.01), L.P(U, 2.45, S.Seat[2] - 0.3), 0.16, 20, 0.155);
+			Kit::Rod(Out[CB::RedPost], TEXT("Gate middle column"), L.P(U, 2.45, F + 0.01), L.P(U, 2.45, S.Seat[2] - 0.3), 0.16, 20, 0.155);
 		}
 		// Beams across at the columns (front and back halves), under the purlins.
 		for (const double U : {0.8, 3.8})
@@ -402,13 +402,13 @@ namespace ChenghuaiHouse
 			{
 				const double Top = Y == CH::ChuihuaFrontY ? SF.Seat[2] - 0.3 : SB.Seat[3] - 0.3;
 				Kit::Box(Out[CB::StoneKerb], TEXT("Column base"), FVector(X - 0.22, Y - 0.22, F - 0.08), FVector(X + 0.22, Y + 0.22, F + 0.012));
-				Kit::Rod(Out[CB::RedLacquer], TEXT("Chuihua column"), FVector(X, Y, F + 0.01), FVector(X, Y, Top), 0.125, 20, 0.12);
+				Kit::Rod(Out[CB::RedPost], TEXT("Chuihua column"), FVector(X, Y, F + 0.01), FVector(X, Y, Top), 0.125, 20, 0.12);
 			}
 			// The long beam (麻叶抱头梁) from the back column through the main one out over the hanging post, green with
 			// a carved end; the hanging post (垂柱) hangs from it, ending in a gilt lotus bud (垂头).
 			const double ZB = SF.Seat[0] - 0.3;
 			Kit::Member(Out[CB::GreenLacquer], TEXT("Cantilever beam"), FVector(X, CH::ChuihuaBackY - 0.1, ZB), FVector(X, CH::ChuihuaPostY + 0.25, ZB), FVector(1, 0, 0), 0.2, 0.3, 0.03);
-			Kit::Rod(Out[CB::RedLacquer], TEXT("Hanging post"), FVector(X, CH::ChuihuaPostY, ZB + 0.15), FVector(X, CH::ChuihuaPostY, F + 2.25), 0.1, 16);
+			Kit::Rod(Out[CB::RedPost], TEXT("Hanging post"), FVector(X, CH::ChuihuaPostY, ZB + 0.15), FVector(X, CH::ChuihuaPostY, F + 2.25), 0.1, 16);
 			FProfile Bud;
 			Bud.Add(0.0, 0.0).Add(0.05, 0.02, true).Add(0.11, 0.1, true).Add(0.13, 0.19, true).Add(0.12, 0.26, true).Add(0.1, 0.3).Add(0.0, 0.3);
 			Kit::Lathe(Out[CB::Brass], TEXT("Lotus bud"), FVector(X, CH::ChuihuaPostY, F + 1.95), FVector::UpVector, Bud, 20, 0.1);
@@ -650,14 +650,14 @@ namespace ChenghuaiHouse
 				const double Zc = CH::GalleryFloor + CH::GalleryCol;
 				const FVector At(X(C.X), C.Y, F);
 				Kit::Box(Out[CB::StoneKerb], TEXT("Column base"), At + FVector(-0.2, -0.2, -0.08), At + FVector(0.2, 0.2, 0.012));
-				Kit::Rod(Out[CB::RedLacquer], TEXT("Gallery column"), At + FVector(0, 0, 0.01), FVector(At.X, At.Y, Zc), 0.11, 16, 0.105);
+				Kit::Rod(Out[CB::RedPost], TEXT("Gallery column"), At + FVector(0, 0, 0.01), FVector(At.X, At.Y, Zc), 0.11, 16, 0.105);
 			}
 			// The short west gallery's two columns (y −30.9).
 			for (const double XW : {-15.0, -16.3})
 			{
 				const FVector At(X(XW), -30.9, CH::GalleryFloor);
 				Kit::Box(Out[CB::StoneKerb], TEXT("Column base"), At + FVector(-0.2, -0.2, -0.08), At + FVector(0.2, 0.2, 0.012));
-				Kit::Rod(Out[CB::RedLacquer], TEXT("Gallery column"), At + FVector(0, 0, 0.01), FVector(At.X, At.Y, CH::GalleryFloor + CH::GalleryCol), 0.11, 16, 0.105);
+				Kit::Rod(Out[CB::RedPost], TEXT("Gallery column"), At + FVector(0, 0, 0.01), FVector(At.X, At.Y, CH::GalleryFloor + CH::GalleryCol), 0.11, 16, 0.105);
 			}
 		}
 	}

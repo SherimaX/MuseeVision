@@ -34,13 +34,13 @@ namespace ChenghuaiActor
 		TEXT("Rockery"), TEXT("PondBed"), TEXT("BlueStone"), TEXT("Granite"), TEXT("StepStone"), TEXT("Engraved"),
 		TEXT("RedLacquer"), TEXT("RafterRed"), TEXT("PaintedBeam"), TEXT("GreenLacquer"), TEXT("BlackLacquer"), TEXT("Nanmu"), TEXT("Chestnut"),
 		TEXT("Paper"), TEXT("Brass"), TEXT("Plaques"), TEXT("CaseSilk"), TEXT("CaseLamp"), TEXT("LanternSilk"),
-		TEXT("Tiles"), TEXT("RoofMortar"), TEXT("Ridges"), TEXT("Glass"), TEXT("Guard")};
+		TEXT("Tiles"), TEXT("RoofMortar"), TEXT("Ridges"), TEXT("Glass"), TEXT("Guard"), TEXT("RedPost")};
 
 	/** Which component a part goes in: 0 Structure, 1 Frame, 2 Roof, 3 Glass, 5 Guard. */
 	int32 ComponentOf(int32 Part)
 	{
 		if (Part <= CB::Engraved) { return 0; }
-		if (Part <= CB::LanternSilk) { return 1; }
+		if (Part <= CB::LanternSilk || Part == CB::RedPost) { return 1; }
 		if (Part <= CB::Ridges) { return 2; }
 		if (Part == CB::Glass) { return 3; }
 		return 5;
@@ -286,7 +286,7 @@ AChenghuaiStructure::AChenghuaiStructure()
 	{
 		FString F = Stone;
 		if (p == CB::PlasterWhite || p == CB::PlasterRoom || p == CB::Paper) { F = Plaster; }
-		else if (p >= CB::RedLacquer && p <= CB::LanternSilk) { F = Timber; }
+		else if (CHA::ComponentOf(p) == 1) { F = Timber; }
 		else if (p == CB::Tiles) { F = Tile; }
 		else if (p == CB::RoofMortar || p == CB::Ridges) { F = Coping; }
 		else if (p == CB::Glass) { F = Glass0; }

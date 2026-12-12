@@ -362,6 +362,12 @@ def specs():
     out["RedLacquer"] = MAT.spec("M_Ch_Wood", s, {"BaseColor": lin(0x5C1C14)},
                                  photo=("CH_PAINTWEAR", dict(colour_amount=1.0, contrast=1.0, normal=0.0, rough_influence=0.5, use_uv0=True,
                                                              swap_uv=False, block_shift=0.0)))
+    # Red shafts have a continuous polar wrap. Turn off the inherited oak board offsets
+    # explicitly since a zero block_shift in pbr.instance_values omits the parameter.
+    post = MAT.merged(s, BoardWidth=8.0, PBRBlockShift=0.0, Roughness=0.48, ClearCoat=0.22,
+                      ClearCoatRoughness=0.32, Specular=0.38)
+    out["RedPost"] = MAT.spec("M_Ch_Wood", post, {"BaseColor": (0.091, 0.0143, 0.0088)},
+                              photo=("CH_POST", dict(contrast=0.65, normal=0.21, rough_influence=0.47, use_uv0=True)))
     # (Round 11c, Andy on a red post: "this feels way too uniform". One flat red under a sideways veneer smear. Now the
     # coat's own wear along each member (chenghuai_pbr.derive_paintwear, 2 m a tile, U up a post since Kit::Box turns
     # a tall box's grain upright): long faded and re-oiled patches, the grain faintly through, the timber's checks, the

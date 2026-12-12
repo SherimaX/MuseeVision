@@ -54,6 +54,7 @@ SETS = {
     "CH_CRAZESRC": ("polyhaven", "mud_cracked_dry_riverbed_002", "2k", 2.0, "crack network (source of CH_CRAZE)"),
 }
 DERIVED = {
+    "CH_POST": ("CH_NANMU", 1.0, "iron-red posts, one wrap of grain over six metres"),
     "CH_BRICKRUB": ("CH_BRICK", 1.10, "rubbed dry-laid grey brick (干摆, 丝缝): Bricks061's joints filled flush, a hairline left"),
     "CH_CRAZE": ("CH_CRAZESRC", 0.30, "fine crazing of old lacquer (断纹), from mud_cracked_dry_riverbed_002's relief"),
     "CH_PAINTWEAR": ("CH_NANMU", 2.0, "old iron red's wear along a member (油饰): grain telegraphing, fade, checks, crazing, worn places"),
@@ -430,6 +431,60 @@ def derive_clayskin():
     print(f"CH_CLAYSKIN: {picked} patches ({missed} over 2 % unclean), {bad.mean() * 100:.0f} % of the source excluded")
 
 
+def derive_post():
+    """One continuous wrap of stained wood. U is six metres, V is one turn of the shaft."""
+    import cv2
+    d = os.path.join(OUT, "CH_POST")
+    os.makedirs(d, exist_ok=True)
+    rng = np.random.default_rng(1212)
+    h, w = 1024, 4096
+    y, x = np.indices((h, w), dtype=np.float32)
+
+    def unit(field):
+        return (field - field.mean()) / max(field.std(), 1e-6)
+
+    def sample(field, u, v):
+        return cv2.remap(field, u, v, cv2.INTER_CUBIC, borderMode=cv2.BORDER_WRAP)
+
+    def field(rows, cols):
+        return unit(sample(rng.standard_normal((rows, cols), dtype=np.float32), x * cols / w, y * rows / h))
+
+    # Bend the fibres together over shallow undulations of the trunk. Both the displacement
+    # and the source scan wrap. The scan occurs only once over the length of the post.
+    drift = 4.6 * field(6, 7) + 0.85 * field(15, 19)
+    v = y + drift
+    scan = arr(os.path.join(OUT, "CH_NANMU", "Color.png"), "L")
+    grain = sample(scan, x * scan.shape[1] / w, v * scan.shape[0] / h)
+    # Long latewood bands, fine pores and the slower wear of the oil share the same coordinates.
+    def blur(sx, sy):
+        pad = np.pad(grain, ((40, 40), (72, 72)), mode="wrap")
+        return cv2.GaussianBlur(pad, (0, 0), sx, sigmaY=sy)[40:-40, 72:-72]
+
+    broad = blur(16, 8)
+    fibres = blur(5, 1.1)
+    lines = unit(fibres - broad)
+    pores = unit(blur(1.2, 0.48) - fibres)
+    fade = 0.65 * field(14, 6) + 0.35 * field(48, 11)
+    pigment = np.tanh(0.71 * lines + 0.37 * unit(broad) + 0.30 * pores)
+    # Sparse tapered checks that follow the fibre direction and close at both ends.
+    checks = np.zeros_like(grain)
+    for _ in range(15):
+        a, b = rng.uniform(0, w), rng.uniform(0, h)
+        dx = ((x - a + w / 2) % w - w / 2) / rng.uniform(85, 355)
+        dy = (v - b + 0.65 * dx + h / 2) % h - h / 2
+        checks = np.maximum(checks, np.clip(1 - dx * dx - np.abs(dy) * 0.83, 0, 1))
+
+    tone = 0.45 + 0.093 * pigment + 0.025 * fade - 0.17 * checks
+    rough = 0.5 - 0.083 * pigment + 0.036 * fade + 0.16 * checks
+    height = 0.069 * pigment - 0.22 * checks
+    # Store the shallow relief with headroom for compression and attenuate in the instance.
+    normal = normal_from_height(3.0 * height, 1.0)
+    save8(np.stack([tone] * 3, axis=2), os.path.join(d, "Color.png"))
+    save8(np.dstack([1 - 0.48 * checks, rough, np.zeros_like(rough)]), os.path.join(d, "ORM.png"))
+    save8(normal * 0.5 + 0.5, os.path.join(d, "Normal.png"))
+    write_set("CH_POST", "derived", "angli_veneer (Poly Haven)", "4k", 1.0, DERIVED["CH_POST"][2])
+
+
 def derive_paintwear():
     """油饰's wear, for the iron red along each member (UV0, U along the grain), 2 m a tile, its colour neutral (the
     material's base gives the red): an old oil-and-iron-red coat on timber as it weathers. The trunk's grain telegraphing
@@ -565,5 +620,7 @@ if __name__ == "__main__":
         derive_paintwear()
     if "--derive" in sys.argv or not os.path.exists(os.path.join(OUT, "CH_CLAYSKIN", "ORM.png")):
         derive_clayskin()
+    if "--derive" in sys.argv or "CH_POST" in args or not os.path.exists(os.path.join(OUT, "CH_POST", "ORM.png")):
+        derive_post()
     credits()
     stats()

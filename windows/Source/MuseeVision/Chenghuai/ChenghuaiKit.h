@@ -32,6 +32,8 @@ namespace ChenghuaiKit
 		TArray<FGroup> Groups;
 		/** Timber: a standing box's side faces take their grain (U) up it (Kit::Box). */
 		bool bGrainUp = false;
+		/** A full turn of the post texture, with a stable origin per trunk. */
+		bool bWrapPost = false;
 
 		/** Starts the next solid. Runs of different sections with the same Assembly are checked as one solid. */
 		void Begin(const FString& Name, bool bClosed = true, const FString& Assembly = FString())
@@ -317,6 +319,8 @@ namespace ChenghuaiKit
 	{
 		Part.Begin(Name);
 		const int32 FirstVertex = Part.M.UVs.Num();
+		const bool bPost = bUAlongAxis && Part.bWrapPost;
+		if (bPost) { Segments = FMath::Max(Segments, 64); }
 		const FVector W = Axis.GetSafeNormal();
 		const FVector Ref = FMath::Abs(W.Z) < 0.9 ? FVector::UpVector : FVector::ForwardVector;
 		const FVector E1 = FVector::CrossProduct(W, Ref).GetSafeNormal();
@@ -333,14 +337,28 @@ namespace ChenghuaiKit
 			// it the arc length ran 0 to the circumference, so the photographed grain met itself cut off at one line down
 			// every column. A member now goes out and back (0 to half the circumference and back to 0): the grain mirrors
 			// on the far side, continuous all round, with no line.
-			F.S = UVRadius * 2.0 * UE_DOUBLE_PI * (bUAlongAxis ? FMath::Min(k, Segments - k) : k) / Segments;
+			F.S = bPost ? double(k) / Segments
+						: UVRadius * 2.0 * UE_DOUBLE_PI * (bUAlongAxis ? FMath::Min(k, Segments - k) : k) / Segments;
 			Run.Add(F);
 		}
 		SalonKit::Sweep(Part.M, Run, Profile);
 		if (bUAlongAxis)
 		{
 			for (int32 i = FirstVertex; i < Part.M.UVs.Num(); ++i) { Part.M.UVs[i] = FVector2D(Part.M.UVs[i].Y, Part.M.UVs[i].X); }
-			OffsetMemberU(Part.M, FirstVertex, Base);
+			if (bPost)
+			{
+				// CH_POST is periodic in both directions. Six metres along U, one circumference along V.
+				// Keep coordinates small. The general timber rebase would erase the starting phase.
+				FRandomStream Seed(GetTypeHash(FIntVector(FMath::RoundToInt(Base.X * 100.0),
+					FMath::RoundToInt(Base.Y * 100.0), FMath::RoundToInt(Base.Z * 100.0))));
+				const double U = Seed.FRand(), V = Seed.FRand();
+				for (int32 i = FirstVertex; i < Part.M.UVs.Num(); ++i)
+				{
+					FVector2D& UV = Part.M.UVs[i];
+					UV = FVector2D(U + UV.X / 6.0, V + UV.Y);
+				}
+			}
+			else { OffsetMemberU(Part.M, FirstVertex, Base); }
 		}
 	}
 
