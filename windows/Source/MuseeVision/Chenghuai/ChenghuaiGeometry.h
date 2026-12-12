@@ -56,6 +56,7 @@ namespace ChenghuaiBuild
 		// Not drawn: the visitor's guards (collision only).
 		Guard,
 		RedPost,         // Round iron-red shafts. Appended to preserve saved part indices.
+		NanmuPost,       // Oiled main hall columns. Separate optical atlas at close viewing distances.
 		PartCount
 	};
 
@@ -72,6 +73,7 @@ namespace ChenghuaiBuild
 		FChMeshes()
 		{
 			Parts[RedPost].bWrapPost = true;
+			Parts[NanmuPost].bWrapPost = true;
 			for (const int32 T : {RedLacquer, RafterRed, GreenLacquer, BlackLacquer, Nanmu, Chestnut}) { Parts[T].bGrainUp = true; }
 		}
 		FPart& operator[](int32 I) { return Parts[I]; }

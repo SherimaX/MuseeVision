@@ -136,6 +136,7 @@ namespace ChenghuaiHouse
 		H.ColU = {0.5, 3.55, 7.45, 10.5};
 		H.Floor = CH::HallPlinth; H.PlatformFront = -0.7; H.PlatformBack = 7.9; H.PlatformU0 = 0.0; H.PlatformU1 = 11.0;
 		H.ColH = CH::HallCol; H.ColD = CH::HallShaftD;
+		H.bOiledInnerPosts = true;
 		H.PurlinV = {0.0, 1.3, 2.575, 3.85, 5.1, CH::HallInnerV, 7.65};
 		H.Rise = {0.5, 0.7, 0.9, -0.9, -0.7, -0.5};
 		H.Tiles = ChenghuaiRoof::ETiles::Tong; H.Ridge = ERidge::Qingshui;

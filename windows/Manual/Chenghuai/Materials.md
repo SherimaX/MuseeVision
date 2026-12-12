@@ -2,7 +2,7 @@
 
 The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.
 
-2026-12-12  ·  T2 · J2 · fc4071b  ·  99 entries
+2026-12-12  ·  T3 · J2 · Oiled hall columns  ·  100 entries
 
 The interactive field guide includes locations, bindings, tree records, stock and references. Generate it from the two surveys using [the build notes](README.md).
 
@@ -25,7 +25,7 @@ The interactive field guide includes locations, bindings, tree records, stock an
 | Material | Status | Location |
 | --- | --- | --- |
 | 红松 · Korean pine | Grown | Main court, side ranges, covered walks and gates |
-| 金丝楠 · Golden-thread nanmu | Selected | Six principal columns of Chenghuai Hall 澄懷堂 |
+| 金丝楠 · Golden-thread nanmu | Grown | Six principal columns of Chenghuai Hall 澄懷堂 |
 | 黄花梨 · Huanghuali | Selected | Altar table below Fan Kuan’s Travelers in Chenghuai Hall |
 | 紫檀 · Zitan screen facing | Selected | Fine screen rails, posts and lattice |
 | 深色木作 · Dark display joinery | Proxy | Screens, chairs, tables, display cases, stands and inkstone boxes |
@@ -37,6 +37,7 @@ The interactive field guide includes locations, bindings, tree records, stock an
 | Material | Status | Location |
 | --- | --- | --- |
 | 铁红油饰 · Iron-red oil over ground | Applied | Round pillars at gates, verandas and halls |
+| 桐油清饰 · Wiped tung oil | Applied | Four principal columns under the roof of Chenghuai Hall |
 | 地仗 · Preparation beneath the oil | Selected | Painted exterior posts and joinery |
 | 红油饰 · Red door and lattice finish | Proxy | Doors, battens, lattice, screens, rails, lintels and secondary framing |
 | 暗红油饰 · Deep red soffit finish | Applied | Roof boarding, eave and flying rafters, screen cores |

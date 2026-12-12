@@ -106,6 +106,7 @@ namespace ChenghuaiHall
 		int32 PaintRow = 0;                      // which row of the beam atlas its lintels use
 		int32 TimberPart = ChenghuaiBuild::RedLacquer;   // the timber's finish (the garden's: chestnut)
 		int32 FloorPart = -1;                    // the floor's tiles (−1: by rank)
+		bool bOiledInnerPosts = false;           // the facade and inner rows under shelter
 		bool bColumns = true;                    // the columns (the festooned gate builds its own)
 		bool bFrames = true;                     // the beams across (the festooned gate builds its own)
 		bool bPlatform = true;

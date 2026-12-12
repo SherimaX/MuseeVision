@@ -1,4 +1,4 @@
-# The stonework at Chenghuai
+# Stone and timber at Chenghuai
 
 ## What belongs where
 
@@ -11,7 +11,7 @@ The formal house and its garden have different construction traditions. A [Beiji
 
 ## Reproducing the cut
 
-Use the UE 5.8 editor binaries built for this checkout, the local Content tree and the [Aevum quarry code](https://github.com/SherimaX/Aevum/tree/dd15a76/stone-fast/quarry). The geometry and the material script are versioned here. SourceArt, the PNGs and baked packages stay local. The following PowerShell example starts in the windows directory with a compiled editor. Set `$ue` to UnrealEditor-Cmd.exe and `$quarry` to the Aevum stone-fast/quarry directory. Use Aevum's CUDA Python environment.
+Use the UE 5.8 editor binaries built for this checkout, the local Content tree and the [Aevum quarry code](https://github.com/SherimaX/Aevum/tree/7dcbfec/stone-fast/quarry). The geometry and the material script are versioned here. SourceArt, the PNGs and baked packages stay local. The following PowerShell example starts in the windows directory with a compiled editor. Set `$ue` to UnrealEditor-Cmd.exe and `$quarry` to the Aevum stone-fast/quarry directory. Use Aevum's CUDA Python environment.
 
 ```powershell
 $project = "$PWD\MuseeVision.uproject"
@@ -99,3 +99,20 @@ Same shaft geometry, shader, sun and oil comparison as T1. The [Dacheng Hutong r
 ### Craft standard for the next comparisons
 
 Use the Palace Museum's smaller residences and gardens as the quality reference within the siheyuan footprint. The [palace wood survey](https://img.dpm.org.cn/Uploads/File/2024/09/09/u66de666dd845a.pdf#page=13) documents extensive conifer use in the Qianlong Garden. This does not identify every individual post as Korean pine. For painted poles compare the [official oil-work sequence](https://www.dpm.org.cn/auditions/masterpieces/detail/253769.html). For fine joinery use the [Juanqinzhai material investigation](https://www.dpm.org.cn/Uploads/pdf/5060/T00144_00.pdf#page=1), especially zitan over nanmu cores, and the [Shoukang Palace survey](https://img.dpm.org.cn/Uploads/File/2020/04/15/u5e96b7b0ea9fe.pdf#page=3) for the difference between principal and subsidiary floors. Finish, material and room function are separate choices. These are reference precedents, not a claim to reconstruct one particular historical building.
+
+## T3 · Exposed heartwood in Chenghuai Hall
+
+Use the [current timber schedule](Manual/Chenghuai/timber.tsv) for each measured post. The [order](Manual/Chenghuai/post-stock.json) identifies the six principal pieces by centre and diameter. The two 320 mm eave posts take a red finish. The four 350 mm columns at the facade and rear have a wiped oil finish. All six are single stems of *Phoebe zhennan*. The other 64 are single stems of Korean pine. This is a local design choice informed by the [Changchun Palace survey](https://img.dpm.org.cn/Uploads/File/2020/02/20/u5e4df79ac4361.pdf#page=10).
+
+The installed shafts match all original corner positions and junction profiles. The tree histories and cut envelopes are in [Aevum 7dcbfec](https://github.com/SherimaX/Aevum/tree/7dcbfec/stone-fast/quarry/plants). Weather history, regenerated logs, source maps and imported assets are held locally. The ledger stores digests so a regenerated piece can be checked. The smallest predicted heartwood allowance for the six is 10.148 mm. The grade remains a visual target.
+
+From `windows`, after creating the survey, set `AEVUM_WEATHER`, `AEVUM_YIBIN` and `AEVUM_FOREST` as described in Aevum. Use a fresh destination for each trial. Supply the same order when cutting just one family.
+
+```powershell
+python "$quarry\stock.py" Saved/Chenghuai.stock RedPost NanmuPost --orders Manual/Chenghuai/post-stock.json --out $trial --pixels 8192
+if ($LASTEXITCODE) { throw 'Post milling failed' }
+```
+
+Archive the previous matching assets and stage the two output directories under `SourceArt/Aevum`. Use `part=RedPost part=NanmuPost structure` on the first bake after the new frame slot. Thereafter, for unchanged UVs and a change to the oil finish, use only `part=NanmuPost`. The [live comparison method](Manual/Chenghuai/Live-cuts.md) works on one family at a time. The painted and exposed sides sample 1.57 mm and 0.57 mm respectively. The second atlas improves close grain definition without moving, reusing or recolouring a second stem.
+
+T3e scored 6.4/10 against 5.9 on T2. Compare the [old surfaces at Ling’en Hall](https://www.sohu.com/a/524480039_121119014) for relief and broad reflections. Atmospheric exposure, age and cut differ. The new clear timber is still too evenly striped and the red coating lacks depth. 11.78 s of cutting, 116.52 s for the first bake and map save, 95.32 s for a fresh game with 14 walking checks and 10 fixed views. 1080p ray tracing, median 24 rendered / 48 presented FPS at the test cap. Median GPU time 11.53 ms. Earlier one-time compile and resurvey took 23.70 s together.

@@ -1,0 +1,54 @@
+{
+  "RedPost": [
+    {
+      "centre_mm": [
+        -11150,
+        -44000
+      ],
+      "diameter_mm": 320,
+      "material": "NanmuRed"
+    },
+    {
+      "centre_mm": [
+        -7250,
+        -44000
+      ],
+      "diameter_mm": 320,
+      "material": "NanmuRed"
+    }
+  ],
+  "NanmuPost": [
+    {
+      "centre_mm": [
+        -11150,
+        -45300
+      ],
+      "diameter_mm": 350,
+      "material": "NanmuOil"
+    },
+    {
+      "centre_mm": [
+        -11150,
+        -50360
+      ],
+      "diameter_mm": 350,
+      "material": "NanmuOil"
+    },
+    {
+      "centre_mm": [
+        -7250,
+        -45300
+      ],
+      "diameter_mm": 350,
+      "material": "NanmuOil"
+    },
+    {
+      "centre_mm": [
+        -7250,
+        -50360
+      ],
+      "diameter_mm": 350,
+      "material": "NanmuOil"
+    }
+  ]
+}

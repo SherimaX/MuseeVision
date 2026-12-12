@@ -40,7 +40,7 @@ def read_schedule(path):
 
 def read_stock(root, geometry):
     result, hashes = {}, {}
-    for family in ("Granite", "StepStone", "StoneKerb", "RedPost"):
+    for family in ("Granite", "StepStone", "StoneKerb", "RedPost", "NanmuPost"):
         path = root / family / f"{family}.stock.json"
         stock = read_json(path)
         hashes[family] = digest(path)
@@ -97,7 +97,7 @@ def summarise_stock(keys, stock, tree_ledger):
     pieces = [stock[k] for k in sorted(keys) if k in stock]
     if not pieces:
         return None
-    trees = [tree_ledger[str(p["number"])] for p in pieces if "tree" in p]
+    trees = [tree_ledger[f'{p["part"]}/{p["number"]:02d}'] for p in pieces if "tree" in p]
     return {
         "materials": dict(Counter(p["material"] for p in pieces)),
         "sources": len({p["source"] for p in pieces}),
@@ -190,13 +190,14 @@ def compile_register(book, geometry, actors, stock, ledger):
 def check_trees(path, stock):
     with path.open(encoding="utf-8-sig", newline="") as f:
         ledger = {r["part"]: r for r in csv.DictReader(f,delimiter="\t")}
-    trees = {str(n): s for (p, n), s in stock.items() if p == "RedPost"}
+    trees = {f"{p}/{n:02d}": s for (p, n), s in stock.items() if p in ("RedPost","NanmuPost")}
     if ledger.keys() != trees.keys():
         raise ValueError("Update timber.tsv after cutting the posts")
     for n, s in trees.items():
         r = ledger[n]
         if (r["tree_sha256"] != s["tree"]["sha256"] or r["species"] != s["tree"]["species"]
-                or int(r["finish"]) != s["finish"] or int(r["years"]) != s["tree"]["age"]):
+                or int(r["finish"]) != s["finish"] or int(r["years"]) != s["tree"]["age"]
+                or r["heartwood_margin_mm"] != str(s["tree"].get("heartwood_margin_mm", ""))):
             raise ValueError(f"Timber ledger is stale for post {n}")
     if len({r["tree_sha256"] for r in ledger.values()}) != len(ledger):
         raise ValueError("Duplicate tree record in the pillar stock")
@@ -217,7 +218,7 @@ def plan(geometry):
             pieces["bed"].add(box_cm(box))
         elif p == "Granite" and label in {"Bridge slab","Bridge landing"}:
             pieces["deck"].add(box_cm(box))
-        elif p == "RedPost":
+        elif p in ("RedPost", "NanmuPost"):
             pieces["posts"].add(box_cm(box))
     return {k:sorted(v) for k,v in pieces.items()}
 

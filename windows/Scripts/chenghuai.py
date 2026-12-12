@@ -316,6 +316,9 @@ def specs():
                                  photo=("CH_POST", dict(scale=1.16, contrast=0.32, normal=0.12,
                                                         rough_influence=0.33, use_uv0=True)))
     post = MAT.merged(red, BoardWidth=8.0, Specular=0.38)
+    # Fitted stock takes precedence. Retain a plain, non-photographic
+    # placeholder for a new checkout which has not sawn the billets yet.
+    out["NanmuPost"] = MAT.spec("M_Ch_Wood", MAT.merged(post, Roughness=.39), {"BaseColor": (.327, .146, .064)})
     out["RedPost"] = MAT.spec("M_Ch_Wood", post, iron_red,
                               photo=("CH_POST", dict(contrast=0.65, normal=0.21, rough_influence=0.47, use_uv0=True)))
     # (Round 6: the painted halls' rafters and the brackets (雀替) are this green too: the references' deep blue-green,

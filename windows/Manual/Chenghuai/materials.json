@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T2 · J2 · fc4071b",
+  "edition": "T3 · J2 · Oiled hall columns",
   "date": "2026-12-12",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -151,6 +151,26 @@
     "nanxun": [
       "The Palace Museum · Nanxun Hall paving survey",
       "https://img.dpm.org.cn/Uploads/File/2021/04/19/u607d4844b2285.pdf#page=8"
+    ],
+    "phColour": [
+      "Modern Phoebe zhennan, colour measurements and extractives",
+      "https://doi.org/10.1007/s11676-015-0034-z"
+    ],
+    "phShade": [
+      "Seedling shade response, Phoebe zhennan",
+      "https://zlxb.zafu.edu.cn/en/article/doi/10.11833/j.issn.2095-0756.20190399"
+    ],
+    "phTung": [
+      "Tung oil refractive index, technical sheet",
+      "https://www.restaurarconservar.com/WebRoot/ce_pt/Shops/298256/510C/53F4/7B1A/A5BD/CBEF/C0A8/8007/F107/TDS_OLEO_DE_TUNGUE_TUNG_OIL.pdf#page=1"
+    ],
+    "woodReflection": [
+      "Marschner et al., optical response of finished wood",
+      "https://www.cs.cornell.edu/~srm/publications/SG05-wood.html"
+    ],
+    "refNan": [
+      "Changling, Ling’en Hall. Aged shaft and protective casing",
+      "https://www.sohu.com/a/524480039_121119014"
     ]
   },
   "records": [
@@ -161,7 +181,7 @@
       "name": "Korean pine",
       "state": "Grown",
       "at": "Main court, side ranges, covered walks and gates",
-      "detail": "Pinus koraiensis. Each turned post comes from its own tree. The felling record links the post to age, trunk position, diameter and pith drift. The six main hall posts are marked for replacement below.",
+      "detail": "Pinus koraiensis. Each of the 64 turned posts comes from a different tree. The felling record links a post to its age, trunk position, diameter and pith drift.",
       "finish": "Seasoned, blocked out and rounded. Iron-red coating over a prepared ground. See also the separate paint entry.",
       "sections": [
         "RedPost"
@@ -170,6 +190,9 @@
         "pine",
         "hewing",
         "wood"
+      ],
+      "stock": [
+        "KoreanPineRed"
       ]
     },
     {
@@ -177,26 +200,26 @@
       "category": "Timber",
       "zh": "金丝楠",
       "name": "Golden-thread nanmu",
-      "state": "Selected",
+      "state": "Grown",
       "at": "Six principal columns of Chenghuai Hall 澄懷堂",
-      "detail": "Phoebe zhennan, selected for the golden figure in its mature heartwood. 金丝 describes the appearance of the wood. The palace surveys establish a precedent for nanmu columns. Choosing this figured grade for Chenghuai is a design decision.",
-      "finish": "Retain red on the two exposed eave columns. For the four sheltered positions, test dressed surfaces with a thin transparent finish and a moving highlight.",
+      "detail": "Phoebe zhennan. Six individual Yibin climate histories give 106–123 years of growth. Each finished shaft fits in heartwood. 金丝 describes the figure sought in selected timber, not a separate species. The model does not certify the grade.",
+      "finish": "Red oil on the two eave posts. Transparent oil on two facade posts and two rear posts. The paired rows and choice of figure are specific to this hall. The scarlet eave line keeps its weather protection.",
       "sections": [
-        "RedPost"
+        "RedPost",
+        "NanmuPost"
       ],
       "sources": [
         "cc",
         "dpm_wood",
         "morin",
-        "zhen"
+        "zhen",
+        "phShade",
+        "phColour",
+        "refNan"
       ],
-      "groups": [
-        20,
-        21,
-        22,
-        23,
-        24,
-        25
+      "stock": [
+        "NanmuRed",
+        "NanmuOil"
       ]
     },
     {
@@ -310,6 +333,27 @@
         "dpm_paint",
         "dye",
         "wood"
+      ]
+    },
+    {
+      "id": "nan-oil",
+      "category": "Paint",
+      "name": "Wiped tung oil",
+      "zh": "桐油清饰",
+      "state": "Applied",
+      "at": "Four principal columns under the roof of Chenghuai Hall",
+      "detail": "Thin, transparent oil over dressed Phoebe zhennan. The model estimates uptake into open tissue and returns light through an oil interface. The assumed refractive index is 1.519, based on raw oil. This is a design finish, not an identification of a surviving historic coating.",
+      "finish": "The clear layer carries the surface reflection. An inclined second reflection underneath approximates the changing lustre of the wood. Check both in oblique light. See the exposed heartwood margin for each post below.",
+      "sections": [
+        "NanmuPost"
+      ],
+      "stock": [
+        "NanmuOil"
+      ],
+      "sources": [
+        "phTung",
+        "woodReflection",
+        "phColour"
       ]
     },
     {

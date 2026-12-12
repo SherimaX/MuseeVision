@@ -6,6 +6,7 @@ from pathlib import Path
 import unittest
 
 import register as survey
+import timber
 
 
 def actor(label, slots, kind="StaticMeshActor", hidden=False):
@@ -82,6 +83,22 @@ class RegisterTests(unittest.TestCase):
         text = survey.render(data, "%%REGISTRY%%")
         self.assertNotIn("<", text)
         self.assertEqual(json.loads(text), data)
+
+    def test_matching_post_stock(self):
+        book = json.loads(Path(__file__).with_name("post-stock.json").read_text(encoding="utf8"))
+        rows = timber.specified(book["RedPost"] + book["NanmuPost"])
+        self.assertEqual(len(rows),6)
+        for xy, line in list(rows.items()):
+            material = line["material"]
+            piece = {"tree": {"species":"Phoebe zhennan","heartwood_margin_mm":10.2},
+                     "material": material, "foot_radius_mm": line["diameter_mm"]*.5,
+                     "finish":21 if material == "NanmuOil" else 22}
+            for invalid in (dict(piece,finish=20),dict(piece,foot_radius_mm=20.),
+                            dict(piece,tree=dict(piece["tree"],heartwood_margin_mm=-.01))):
+                with self.assertRaises(ValueError):
+                    timber.check_piece(invalid,xy+(20.,),rows.copy())
+            timber.check_piece(piece,xy+(20.,),rows)
+        self.assertFalse(rows)
 
     def test_card_catalogue(self):
         root = Path(__file__).resolve().parent

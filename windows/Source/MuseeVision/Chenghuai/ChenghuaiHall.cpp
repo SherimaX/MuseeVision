@@ -237,7 +237,7 @@ namespace ChenghuaiHall
 
 		/** A plain raised seat (鼓镜) worked out of the square stone
 		 * (柱顶石). The shaft and the raised seat share the same datum. */
-		void Column(FChMeshes& Out, const FHallSpec& H, double U, double V, double Z0, double Z1, double D)
+		void Column(FChMeshes& Out, const FHallSpec& H, double U, double V, double Z0, double Z1, double D, bool bOiled = false)
 		{
 			const FVector At = H.L.P(U, V, Z0);
 			const double Side = 1.9 * D;
@@ -287,8 +287,9 @@ namespace ChenghuaiHall
 					Seat.Outline.Emplace(Radius, Z00 + FMath::Max(P.P.Y, Relief));
 				}
 			}
-			const int32 Finish = H.TimberPart == CB::RedLacquer ? int32(CB::RedPost) : H.TimberPart;
-			Kit::Lathe(Out[Finish], TEXT("Column"), At + FVector(0, 0, Z00), FVector::UpVector, Shaft, Finish == CB::RedPost ? 96 : 20, R0, true);
+			const int32 Painted = H.TimberPart == CB::RedLacquer ? int32(CB::RedPost) : H.TimberPart;
+			const int32 Finish = bOiled ? int32(CB::NanmuPost) : Painted;
+			Kit::Lathe(Out[Finish], TEXT("Column"), At + FVector(0, 0, Z00), FVector::UpVector, Shaft, (Finish == CB::RedPost || Finish == CB::NanmuPost) ? 96 : 20, R0, true);
 		}
 
 		/** A corner bracket (雀替) under a lintel's end at a column: a carved board in the frame's u-z plane, from the
@@ -778,13 +779,13 @@ namespace ChenghuaiHall
 				{
 					const int32 I = H.PurlinV.IndexOfByPredicate([&](double V) { return FMath::Abs(V - H.FacadeV) < 0.02; });
 					const double Top = I != INDEX_NONE ? G.Seat[I] - SeatOver - 2.0 * G.PurlinR - 0.05 : G.Zc + 0.3;
-					Column(Out, H, U, H.FacadeV, H.Floor, Top, H.ColD + 0.03);
+					Column(Out, H, U, H.FacadeV, H.Floor, Top, H.ColD + 0.03, H.bOiledInnerPosts);
 				}
 				for (const double V : H.InnerColV)
 				{
 					const int32 I = H.PurlinV.IndexOfByPredicate([&](double P) { return FMath::Abs(P - V) < 0.02; });
 					const double Top = I != INDEX_NONE ? G.Seat[I] - SeatOver - 2.0 * G.PurlinR - 0.05 : G.Zc + 0.3;
-					Column(Out, H, U, V, H.Floor, Top, H.ColD + 0.03);
+					Column(Out, H, U, V, H.Floor, Top, H.ColD + 0.03, H.bOiledInnerPosts);
 				}
 				if (H.bBackColumns)
 				{

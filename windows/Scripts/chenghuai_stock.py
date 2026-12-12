@@ -15,7 +15,7 @@ EAL = unreal.EditorAssetLibrary
 MEL = unreal.MaterialEditingLibrary
 ROOT = P.MATERIALS + "/Chenghuai"
 SOURCE = Path(P.PROJECT_DIR) / "SourceArt" / "Aevum"
-FAMILIES = {"StepStone", "StoneKerb", "BlueStone", "Granite", "RedPost"}
+FAMILIES = {"StepStone", "StoneKerb", "BlueStone", "Granite", "RedPost", "NanmuPost"}
 
 
 def active(name):
@@ -93,6 +93,10 @@ def import_stock(family, rebuild=False):
     EAL.make_directory(path)
     images = {k: load_tex(folder, path, family, k, tools)
               for k in ("BaseColor", "Normal", "Optics", "Phases", "Height")}
+    if "fibre" in cut:
+        if family not in ("NanmuPost", "RedPost") or cut["fibre"] != "turned-u1":
+            raise ValueError("Unsupported wood fibre frame")
+        images["Fibre"] = load_tex(folder, path, family, "Fibre", tools)
     # Only this family references the new master. Preserve the existing
     # instance identity so rebaking the level is unnecessary.
     master_name = "M_Ch_Cut_" + family
@@ -101,8 +105,10 @@ def import_stock(family, rebuild=False):
     if not mat:
         mat = tools.create_asset(master_name, path, unreal.Material, unreal.MaterialFactoryNew())
         rebuild = True
-    is_wood = family == "RedPost"
+    is_wood = family in ("RedPost", "NanmuPost")
     version = aevum_physical.WOOD_VERSION if is_wood else aevum_physical.VERSION
+    if "Fibre" in images:
+        version += "-" + cut["fibre"]
     if rebuild or EAL.get_metadata_tag(mat, "AevumGraph") != version:
         MEL.delete_all_material_expressions(mat)
         aevum_physical.build(mat, images, displacement=connect_relief, timber=is_wood)

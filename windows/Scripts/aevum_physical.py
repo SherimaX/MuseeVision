@@ -7,7 +7,7 @@ properties. Exposed micas are opaque, with a separate cleavage response.
 import unreal
 
 VERSION = "AevumSlab01"
-WOOD_VERSION = "AevumOil01"
+WOOD_VERSION = "AevumOil02"
 MEL = unreal.MaterialEditingLibrary
 S = unreal.MaterialSamplerType
 
@@ -59,10 +59,51 @@ def build(mat, defaults, uv=None, normal=None, displacement=None, timber=False):
         binder = node("SubstrateSlabBSDF", -550, 210,
                       sub_surface_type=unreal.MaterialSubSurfaceType.MSS_SIMPLE_VOLUME)
         wire((albedo, "RGB"), stem, "Diffuse Albedo")
-        wire(node("Constant", -970, -590, r=.011), stem, "F0")
-        wire(node("Constant", -970, -460, r=.55), stem, "Roughness")
-        wire(scale((fractions, "R"), .27, -1270, 385), stem, "Anisotropy")
-        wire(n, stem, "Normal")
+        # In the tall turned chart U is down the column. A subsurface
+        # fibre sends light across its axis. Tilt that lower frame under
+        # the clear interface. A negative anisotropy makes the narrow
+        # dimension of the slope distribution run along the axis.
+        inner_n = n
+        reflect = node("Constant", -1090, -590, r=.011)
+        blur = node("Constant", -1090, -460, r=.55)
+        stretch = scale((fractions, "R"), .27, -1310, 385)
+        if "Fibre" in defaults:
+            fibre = tex("Fibre", S.SAMPLERTYPE_MASKS, -1620)
+            amount = (fibre, "B")
+
+            def op(name, a, b, x, y):
+                value = wire(a, node(name, x, y), "A")
+                return wire(b, value, "B")
+
+            def signed(channel, size, y):
+                ratio = wire((fibre, channel), node("Subtract", -1530, y, const_b=128./255.), "A")
+                return op("Multiply", scale(ratio, 255./size, -1340, y), amount, -1160, y)
+
+            def varying(a, b, y):
+                blend = op("LinearInterpolate", a, b, -725, y)
+                return wire(amount, blend, "Alpha")
+
+            def direction(v, x, y):
+                return wire(v, node("Normalize", x, y), "")
+
+            rise = signed("R", 508., -1650)
+            twist = signed("G", 381., -1410)
+            tilt = scale(rise, (1., 0., 0.), -940, -1250)
+            inner_n = direction(op("Add", n, tilt, -752, -1230), -540, -1220)
+            yz = op("AppendVector", twist, rise, -950, -1660)
+            axis = op("AppendVector", node("Constant", -940, -1820, r=1.),
+                      scale(yz, -1., -750, -1670), -520, -1740)
+            wire(direction(axis, -326, -1720), stem, "Tangent")
+            # These are parameters for an approximate second reflection,
+            # not measured reflectances for a particular log.
+            reflect = varying(reflect, node("Constant3Vector", -1100, -975,
+                              constant=unreal.LinearColor(.072, .047, .022, 1.)), -951)
+            blur = varying(blur, node("Constant", -1100, -750, r=.465), -795)
+            stretch = varying(stretch, node("Constant", -1100, -305, r=-.755), -440)
+        wire(reflect, stem, "F0")
+        wire(blur, stem, "Roughness")
+        wire(stretch, stem, "Anisotropy")
+        wire(inner_n, stem, "Normal")
         wire(n, binder, "Normal")
         wire(f0, binder, "F0")
         wire(node("Constant3Vector", -980, 390,

@@ -34,7 +34,7 @@ namespace ChenghuaiActor
 		TEXT("Rockery"), TEXT("PondBed"), TEXT("BlueStone"), TEXT("Granite"), TEXT("StepStone"), TEXT("Engraved"),
 		TEXT("RedLacquer"), TEXT("RafterRed"), TEXT("PaintedBeam"), TEXT("GreenLacquer"), TEXT("BlackLacquer"), TEXT("Nanmu"), TEXT("Chestnut"),
 		TEXT("Paper"), TEXT("Brass"), TEXT("Plaques"), TEXT("CaseSilk"), TEXT("CaseLamp"), TEXT("LanternSilk"),
-		TEXT("Tiles"), TEXT("RoofMortar"), TEXT("Ridges"), TEXT("Glass"), TEXT("Guard"), TEXT("RedPost")};
+		TEXT("Tiles"), TEXT("RoofMortar"), TEXT("Ridges"), TEXT("Glass"), TEXT("Guard"), TEXT("RedPost"), TEXT("NanmuPost")};
 
 #if WITH_EDITOR
 	/** Each Aevum corner references the original measured position. Reject
@@ -122,7 +122,7 @@ namespace ChenghuaiActor
 		}
 		FString Survey(TEXT("# Chenghuai cut survey 1 | millimetres | triangle vertex order\n"));
 		FString Joints;
-		for (int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::RedPost, CB::RedLacquer, CB::Chestnut, CB::Nanmu})
+		for (int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::RedPost, CB::NanmuPost, CB::RedLacquer, CB::Chestnut, CB::Nanmu})
 		{
 			const bool bJoinery = Id == CB::RedLacquer || Id == CB::Chestnut || Id == CB::Nanmu;
 			if (bJoinery && !bGuide) { continue; }
@@ -162,7 +162,7 @@ namespace ChenghuaiActor
 	int32 ComponentOf(int32 Part)
 	{
 		if (Part <= CB::Engraved) { return 0; }
-		if (Part <= CB::LanternSilk || Part == CB::RedPost) { return 1; }
+		if (Part <= CB::LanternSilk || Part == CB::RedPost || Part == CB::NanmuPost) { return 1; }
 		if (Part <= CB::Ridges) { return 2; }
 		if (Part == CB::Glass) { return 3; }
 		return 5;
@@ -604,7 +604,7 @@ void AChenghuaiStructure::BuildProcedural()
 {
 	CB::FChMeshes Meshes = CB::BuildMeshes();
 #if WITH_EDITOR
-	for (const int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::RedPost})
+	for (const int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::RedPost, CB::NanmuPost})
 	{
 		if (!CHA::ApplyCuts(Meshes, Id))
 		{

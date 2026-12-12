@@ -105,7 +105,7 @@ function stockInfo(r) {
     const ages=s.trees.map(t=>Number(t.years)), d=s.trees.map(t=>Number(t.foot_dia_mm));
     return fold('Tree to column  ·  '+s.trees.length+' records',
       '<p>Felled at '+Math.min(...ages)+'–'+Math.max(...ages)+' years. Finished foot diameter '+Math.min(...d)+'–'+Math.max(...d)+' mm. The location is the centre of the shaft in plan metres relative to the Rotunda.</p>'+
-      table(['Post','Species','Age','Foot Ø mm','Length mm','X m','Y m','Log start m','DBH mm','Tree seed','Record SHA-256'],s.trees.map(t=>[t.part,t.species,t.years,t.foot_dia_mm,t.length_mm,Number(t.x_mm/1000).toFixed(2),Number(t.y_mm/1000).toFixed(2),t.start_m,t.dbh_mm,t.tree_seed,t.tree_sha256])))
+      table(['Post','Species','Age','Foot Ø mm','Length mm','X m','Y m','Log start m','DBH mm','Hewing margin mm','Heartwood margin mm','Tree seed','Record SHA-256'],s.trees.map(t=>[t.part,t.species,t.years,t.foot_dia_mm,t.length_mm,Number(t.x_mm/1000).toFixed(2),Number(t.y_mm/1000).toFixed(2),t.start_m,t.dbh_mm,t.rough_margin_mm,t.heartwood_margin_mm||'—',t.tree_seed,t.tree_sha256])))
   }
   const body='<p>'+all(sort(s.materials),([m,n])=>esc(m)+' × '+fmt(n)+' &nbsp; ')+'</p><p>Dimensions belong to the sawn blank before dressing. Source IDs identify the parent lot. Multiple finished parts can come from one lot.</p>';
   return fold('Cutting list  ·  '+s.pieces.length+' records',body+
