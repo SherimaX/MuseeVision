@@ -355,9 +355,10 @@ def specs():
     out["PaintedBeam"] = image("ch_suhua", 0.75, 0.0, spec=0.2, craze=0.12, tint=(0.5, 0.56, 0.64), craze_contrast=1.0, craze_normal=0.05, gold=True)
     # (Round 11: "Engraved" is M_Ch_Engraved now, with the cut strokes' normal map: make_engraved.)
     # (Round 11b: "Plaques" is M_Ch_Plaque now: carved gilt in relief, the gold metal: make_plaque.)
-    out["Brass"] = MAT.spec("M_Metal", {"Roughness": 0.36, "Metallic": 1.0, "Variation": 0.14, "NoiseScale": 0.1, "PatinaAmount": 0.25},
-                            {"BaseColor": lin(0xC9A266), "PatinaColor": lin(0x4A4636)},
-                            photo=("M1", dict(colour_amount=0.4, normal=0.4, rough_influence=0.5, metal_amount=1.0)))
+    # A subdued bronze patina on the hanging pulls, gilt pendants and lamp hardware.
+    out["Brass"] = MAT.spec("M_Metal", {"Roughness": 0.61, "Metallic": 1.0, "Variation": 0.10, "NoiseScale": 0.1, "PatinaAmount": 0.39},
+                            {"BaseColor": (0.185, 0.117, 0.053), "PatinaColor": (0.046, 0.045, 0.024)},
+                            photo=("M1", dict(colour_amount=0.105, normal=0.11, rough_influence=0.15, metal_amount=1.0)))
     # ---- The cases: silk over their backs and beds (a warm grey 绫, quiet behind ink and celadon).
     out["CaseSilk"] = MAT.spec("M_Fabric", {"Roughness": 0.66, "SheenAmount": 0.22, "SlubAmount": 0.05, "WeaveAmount": 0.1, "MottleAmount": 0.03,
                                             "Specular": 0.35},
