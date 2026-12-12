@@ -292,17 +292,15 @@ def specs():
     out["GardenGround"] = MAT.spec("M_Stone", MAT.merged(NJ, UB, StrataAmount=0.0, PoreAmount=0.0, BlockTone=0.0, MacroScale=2.0, MacroVariation=0.14,
                                                         Roughness=0.93, ClearCoat=0.0, Specular=0.4),
                                    {"BaseColor": lin(0x49492F)}, photo=("CH_MOSSGROUND", dict(contrast=1.0, normal=1.0, rough_influence=0.5)))
-    rock = MAT.merged(NJ, UB, StrataAmount=0.0, PoreAmount=0.0, BlockTone=0.0, MacroScale=2.5, MacroVariation=0.14, Roughness=0.84, ClearCoat=0.0,
-                      Specular=0.55, RainStreaks=0.35, SplashZone=0.25, MossCover=0.42, MossUp=1.0, MossFoot=0.8, DustUp=0.0)
-    # (Tuned live 2026-10-25: rock_boulder_dry read flat and washed at 0.6 / 1.1 / 1.0; more of its colour, contrast and
-    # relief bring out the water-worn pits. The standing rock below likewise.)
-    # (Round 11: the photographed set's own ochre (colour 0.75) made the rockery a yellow-brown sandstone; Taihu stone is a
-    # grey limestone, blue-grey where it is clean, darker in its hollows (the approved views 18, 19). Its colour down to a
-    # trace, the base a cool grey; the relief, pits and moss as they were.)
-    # (Round 11c: the pond's bank stones carry their own tone and a wet-dark band at the water in vertex colour; the
-    # rockery's mass has none, white, so VertexTone leaves it as it was.)
-    out["Rockery"] = MAT.spec("M_Ch_StoneRelief", MAT.merged(rock, VertexTone=1.0), {"BaseColor": lin(0x7A7D7E)},
-                              photo=("CH_TAIHU", dict(colour_amount=0.12, contrast=1.35, normal=1.4, rough_influence=0.5, relief_cm=3.0)))
+    # Cool grey limestone, small eroded hollows with a trace of iron staining.
+    # Per-boulder values and staining below the waterline come from vertex colour.
+    rock = MAT.merged(NJ, UB, StrataAmount=0.0, PoreAmount=0.0, BlockTone=0.0, MacroScale=2.5, MacroVariation=0.25,
+                      Roughness=0.73, ClearCoat=0.0, Specular=0.36, RainStreaks=0.35, SplashZone=0.44,
+                      MossCover=0.47, MossUp=0.65, MossFoot=0.92, DustUp=0.0, VertexTone=1.0)
+    out["Rockery"] = MAT.spec("M_Ch_StoneRelief", rock, {"BaseColor": (0.064, 0.070, 0.075),
+                                                         "MossColor": (0.018, 0.026, 0.011)},
+                              photo=("CH_TAIHU", dict(scale=1.04, colour_amount=0.47, contrast=1.56,
+                                                      normal=1.63, rough_influence=0.58, relief_cm=3.0)))
     out["PondBed"] = MAT.spec("M_Stone", MAT.merged(NJ, UB, StrataAmount=0.0, PoreAmount=0.0, BlockTone=0.0, MacroVariation=0.1, Roughness=0.45,
                                                    ClearCoat=0.0, Specular=0.5),
                               {"BaseColor": lin(0x2A2A22)}, photo=("G5", dict(contrast=0.8, normal=0.7, rough_influence=0.4)))
