@@ -184,7 +184,6 @@ namespace ChenghuaiRockery
 	 */
 	void Boulder(FPart& Part, const FVector& C, double RX, double RY, double RZ, double Yaw, int32 Seed, double Flat, double Water)
 	{
-		Part.Begin(TEXT("Edge rock"));
 		// (11m: at 0.5-0.75 / 0.4-0.6 and 7 % of waves they read as pale pillows. Boxier now, as the references' bank
 		// stones are blocks with flattish faces, and their waves stronger, a few sharp enough to read as old breaks.)
 		constexpr int32 NU = 28, BodyRings = 14;
@@ -205,6 +204,12 @@ namespace ChenghuaiRockery
 		}
 		const double SlopeX = 0.25 * (Kit::Hash01(Seed, 53) - 0.5), SlopeY = 0.25 * (Kit::Hash01(Seed, 55) - 0.5);
 		const FQuat Q(FVector::UpVector, Yaw);
+		// Keep both abutments free of stones. The first and last spans run east-west.
+		const int32 End = FMath::Abs(C.X - CH::Bridge[0][0]) < 1.7 ? 0 : UE_ARRAY_COUNT(CH::Bridge) - 1;
+		const double Axis = CH::Bridge[End][1], Side = FMath::Sign(C.Y - Axis);
+		const bool bAtBridge = FMath::Abs(C.X - CH::Bridge[End][0]) < 1.7;
+		if (bAtBridge && FMath::Abs(C.Y - Axis) < CH::BridgeHalfWidth - 0.12) { return; }
+		Part.Begin(TEXT("Edge rock"));
 		auto Sp = [](double X, double E) { return FMath::Sign(X) * FMath::Pow(FMath::Abs(X), E); };
 		auto At = [&](double U, double V) -> FVector
 		{
@@ -218,7 +223,19 @@ namespace ChenghuaiRockery
 			L *= 1.0 + Bump;
 			if (L.Z > 0.0) { L.Z += RZ * (SlopeX * D.X + SlopeY * D.Y); }
 			L.Z = FMath::Max(L.Z, -Flat * RZ);
-			return C + Q.RotateVector(L);
+			FVector Point = C + Q.RotateVector(L);
+			if (bAtBridge)
+			{
+				// Ease projecting ends back towards the bank without leaving a planar cut.
+				constexpr double Blend = 0.12;
+				const double Gap = CH::BridgeHalfWidth + 0.012;
+				const double Distance = (Point.Y - Axis) * Side;
+				if (Distance < Gap + Blend)
+				{
+					Point.Y = Axis + Side * (Gap + Blend * FMath::Exp((Distance - Gap - Blend) / Blend));
+				}
+			}
+			return Point;
 		};
 		const double Circ = 3.1415927 * (RX + RY);
 		Kit::GridPatch(Part.M, NU, NV, [&](int32 I, int32 J, FVector& P, FVector& N, FVector2D& UV)

@@ -130,7 +130,7 @@ namespace ChenghuaiGardenBuild
 		// leaves the bank (a guard across its ends kept the visitor off it).
 		auto NearBridge = [](const FVector2D& P)
 		{
-			for (int32 b = 0; b + 1 < 6; ++b)
+			for (int32 b = 0; b + 1 < UE_ARRAY_COUNT(CH::Bridge); ++b)
 			{
 				const FVector2D BA(CH::Bridge[b][0], CH::Bridge[b][1]), BB(CH::Bridge[b + 1][0], CH::Bridge[b + 1][1]);
 				const FVector2D D = (BB - BA).GetSafeNormal();
@@ -238,7 +238,7 @@ namespace ChenghuaiGardenBuild
 		// Paired dressed granite slabs on capped piers. The projecting corners
 		// of the landings are worn more heavily than their protected joints.
 		Kit::FPart& G = Out[CB::Granite];
-		const double Top = 0.1, Thick = 0.16, Half = 0.45, Gap = 0.006, MaxSlab = 2.4;
+		const double Top = 0.1, Thick = 0.16, Half = CH::BridgeHalfWidth, Gap = 0.006, MaxSlab = 2.4;
 		constexpr int32 NPts = UE_ARRAY_COUNT(CH::Bridge);
 		int32 Count = 0;
 		auto Pier = [&](const FVector2D& P, const FVector2D& Along, const FVector2D& Across, double HalfAlong, double HalfAcross)
@@ -275,11 +275,23 @@ namespace ChenghuaiGardenBuild
 				}
 				if (p + 1 < Pieces) { Pier(S0 + D * (Len * (p + 1) / Pieces), D, N, 0.2, Half - 0.02); }
 			}
-			// The visitor's guard at the sides (not drawn: the edge is open, as it is in Suzhou).
+			// Mitre the two sides around each right-angle bend. Stopping the guard at
+			// the centre of the landing put the inner rail directly across the next span.
+			auto SideOffset = [&](int32 PointIndex, int32 Span)
+			{
+				if (PointIndex == 0 || PointIndex == NPts - 1) { return N; }
+				const FVector2D Corner(CH::Bridge[PointIndex][0], CH::Bridge[PointIndex][1]);
+				const FVector2D Other(CH::Bridge[PointIndex + Span][0], CH::Bridge[PointIndex + Span][1]);
+				const FVector2D Along = (Other - Corner).GetSafeNormal() * double(Span);
+				const FVector2D Next(-Along.Y, Along.X);
+				return (N + Next) / (1.0 + FVector2D::DotProduct(N, Next));
+			};
 			for (const double S : {-1.0, 1.0})
 			{
-				const FVector2D O = N * ((Half + 0.02) * S);
-				Kit::Member(Out[CB::Guard], TEXT("Bridge guard"), FVector(A.X + O.X, A.Y + O.Y, 0.6), FVector(B.X + O.X, B.Y + O.Y, 0.6), FVector(0, 0, 1), 1.0, 0.04);
+				const FVector2D Start = A + SideOffset(i, -1) * ((Half + 0.02) * S);
+				const FVector2D End = B + SideOffset(i + 1, 1) * ((Half + 0.02) * S);
+				Kit::Member(Out[CB::Guard], TEXT("Bridge guard"), FVector(Start, 0.6), FVector(End, 0.6),
+							Kit::Zenith, 1.0, 0.04);
 			}
 		}
 		// The landings at the turns: one square stone each, on its own pier.

@@ -128,6 +128,7 @@ namespace Chenghuai
 	/** The zigzag bridge (plan points) across the pond's waist. */
 	// (Round 11b: square turns, as a Suzhou garden's 曲桥 turns: the oblique 54° and 45° turns were Andy's "not like real
 	// ones". Same ends, same water.)
+	constexpr double BridgeHalfWidth = 0.45;
 	constexpr double Bridge[6][2] = {{5.2, -44.9}, {7.5, -44.9}, {7.5, -43.6}, {10.3, -43.6}, {10.3, -44.5}, {13.0, -44.5}};
 	/** The pond (its edge: ChenghuaiGardenPlan.h): the water 0.28 m under the garden's ground. */
 	constexpr double WaterLevel = -0.28;
