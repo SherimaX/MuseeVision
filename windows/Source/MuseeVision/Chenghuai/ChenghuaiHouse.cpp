@@ -374,7 +374,7 @@ namespace ChenghuaiHouse
 		const FLocal L = Frame(CH::Axis, CH::ChuihuaScreenY, 1, 0, 0, 1);
 		Kit::LBox(Out[CB::RafterRed], TEXT("Opaque screen core"), L, 0.02 - Half, Half - 0.02,
 				  -0.018, 0.018, Floor + 0.049, Head + 0.138);
-		auto Board = [&](double A, double B, double Bottom, double Top, double Depth, double Bevel)
+		auto AddDoorBoard = [&](double A, double B, double Bottom, double Top, double Depth, double Bevel)
 		{
 			Kit::LRoundBox(Out[CB::RedLacquer], TEXT("Screen joinery"), L, A, B, -Depth, Depth, Bottom, Top, Bevel);
 		};
@@ -384,23 +384,23 @@ namespace ChenghuaiHouse
 			const double A = Side < 0.0 ? -Jamb : Inner;
 			const double B = A + (Jamb - Inner);
 			const double Waist = Z0 + (Z1 - Z0) * 0.42;
-			Board(A, B, Z0, Z1, 0.026, 0.004);
-			Board(A, A + 0.061, Z0, Z1, 0.051, 0.005);
-			Board(B - 0.061, B, Z0, Z1, 0.051, 0.005);
+			AddDoorBoard(A, B, Z0, Z1, 0.026, 0.004);
+			AddDoorBoard(A, A + 0.061, Z0, Z1, 0.051, 0.005);
+			AddDoorBoard(B - 0.061, B, Z0, Z1, 0.051, 0.005);
 			for (const double Z : {Z0, Waist - 0.153, Waist + 0.078, Z1 - 0.075})
 			{
-				Board(A + 0.061, B - 0.061, Z, Z + 0.075, 0.049, 0.005);
+				AddDoorBoard(A + 0.061, B - 0.061, Z, Z + 0.075, 0.049, 0.005);
 			}
-			Board(A + 0.084, B - 0.084, Z0 + 0.10, Waist - 0.177, 0.037, 0.010);
-			Board(A + 0.084, B - 0.084, Waist - 0.058, Waist + 0.058, 0.037, 0.010);
-			Board(A + 0.084, B - 0.084, Waist + 0.177, Z1 - 0.10, 0.037, 0.010);
+			AddDoorBoard(A + 0.084, B - 0.084, Z0 + 0.10, Waist - 0.177, 0.037, 0.010);
+			AddDoorBoard(A + 0.084, B - 0.084, Waist - 0.058, Waist + 0.058, 0.037, 0.010);
+			AddDoorBoard(A + 0.084, B - 0.084, Waist + 0.177, Z1 - 0.10, 0.037, 0.010);
 
 			const double Start = Side < 0.0 ? -Inner + 0.004 : 0.004;
 			const double Width = (Inner - 0.008) / 5;
 			for (int32 k = 0; k < 5; ++k)
 			{
 				const double X = Start + k * Width;
-				Board(X, X + Width - 0.0015, Z0, Z1, 0.038, 0.002);
+				AddDoorBoard(X, X + Width - 0.0015, Z0, Z1, 0.038, 0.002);
 			}
 			// Battens on the courtyard side. The two pulls face the approaching visitor.
 			for (const double Z : {Z0 + 0.16, Waist, Z1 - 0.16})
