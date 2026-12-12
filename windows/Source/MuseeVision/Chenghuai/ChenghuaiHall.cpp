@@ -266,6 +266,21 @@ namespace ChenghuaiHall
 			// Keep a small break at the bottom arris while keeping the
 			// end grain seated across almost the entire diameter.
 			Shaft.Add(0.0, 0.0).Add(R0 - 0.0015, 0.0).Add(R0, 0.0018).Add(R1, Z1 - Z0 - Z00).Add(0.0, Z1 - Z0 - Z00);
+			// Save the outside profile once. Doors and screens must share
+			// this exact shoulder and taper with the structural column.
+			auto& Seat = Out.Seats.AddDefaulted_GetRef();
+			Seat.Origin = At;
+			for (const auto& P : Drum.Points)
+			{
+				if (P.P.X > 0.0) { Seat.Outline.Add(P.P); }
+			}
+			for (const auto& P : Shaft.Points)
+			{
+				if (P.P.X > 0.0)
+				{
+					Seat.Outline.Emplace(P.P.X, Z00 + FMath::Max(P.P.Y, 0.0004));
+				}
+			}
 			const int32 Finish = H.TimberPart == CB::RedLacquer ? int32(CB::RedPost) : H.TimberPart;
 			Kit::Lathe(Out[Finish], TEXT("Column"), At + FVector(0, 0, Z00), FVector::UpVector, Shaft, Finish == CB::RedPost ? 96 : 20, R0, true);
 		}
@@ -487,6 +502,85 @@ namespace ChenghuaiHall
 			// Mulberry paper laminated in glass, just behind the bars (the room's side).
 			Kit::LBox(Out[CB::Paper], TEXT("Paper"), F, U + 0.01, U + W - 0.01, V + Deep, V + Deep + 0.006, Z + 0.01, Z + H - 0.01);
 		}
+	}
+
+	// A jamb is scribed to the post before fitting the fretwork. Keep the
+	// inner edge plumb. At the foot the same piece of wood is cut back to
+	// clear the curved stone. All sections are given in the carpenter's
+	// coordinates, in metres. Only the hidden joint gets a fitting allowance.
+	bool Scribe(ChenghuaiBuild::FChMeshes& Out, int32 Finish, const TCHAR* Name,
+				const ChenghuaiKit::FLocal& L, double Axis, double V, double Dir, double Inside,
+				double HalfDepth, double Floor, double Top)
+	{
+		using namespace ChenghuaiKit;
+		const FVector Centre = L.P(Axis, V, Floor);
+		const auto* Post = Out.Seats.FindByPredicate([&](const auto& S) { return S.Origin.Equals(Centre, 0.0001); });
+		if (!Post) { return false; }
+
+		TArray<FVector2D> Profile;
+		for (const FVector2D& Point : Post->Outline)
+		{
+			if (Point.Y >= Top - Floor)
+			{
+				if (Profile.Num() > 0)
+				{
+					const FVector2D Prev = Profile.Last();
+					const double Rise = Top - Floor - Prev.Y;
+					Profile.Emplace(Prev.X + (Point.X - Prev.X) * Rise / (Point.Y - Prev.Y), Top - Floor);
+				}
+				break;
+			}
+			Profile.Add(Point);
+		}
+		check(Profile.Num() >= 2);
+		FPart& Part = Out[Finish];
+		Part.Begin(Name);
+		auto& M = Part.M;
+		constexpr int32 Steps = 12;
+		const double Width = (Inside - Axis) * Dir;
+		const FVector Into = L.U3() * Dir, Across = L.V3();
+		auto P = [&](int32 I, int32 J, bool Back)
+		{
+			const double T = HalfDepth * (2.0 * J / Steps - 1.0);
+			const double R = Profile[I].X;
+			const double U = Back ? FMath::Sqrt(R * R - T * T) + 0.0004 : Width;
+			check(U <= Width && R > HalfDepth);
+			return Centre + Into * U + Across * T + FVector::UpVector * Profile[I].Y;
+		};
+		// Keep the UV axis along the stock all the way down both sides.
+		const int32 First = M.Positions.Num();
+		const int32 Last = Profile.Num() - 1;
+		for (int32 I = 0; I < Last; ++I)
+		{
+			const double DZ = Profile[I+1].Y - Profile[I].Y;
+			const double DR = Profile[I+1].X - Profile[I].X;
+			for (int32 J = 0; J < Steps; ++J)
+			{
+				const FVector N = -Into * DZ + FVector::UpVector * DR;
+				M.Rect(P(I,J,true), P(I,J+1,true), P(I+1,J+1,true), P(I+1,J,true), N.GetSafeNormal());
+				if (DZ > 0.0)
+				{
+					M.Rect(P(I,J,false), P(I,J+1,false), P(I+1,J+1,false), P(I+1,J,false), Into);
+				}
+			}
+			for (int32 J : {0, Steps})
+			{
+				M.Rect(P(I,J,true), P(I,J,false), P(I+1,J,false), P(I+1,J,true), J == 0 ? -Across : Across);
+			}
+		}
+		for (int32 I : {0, Last})
+		{
+			for (int32 J = 0; J < Steps; ++J)
+			{
+				M.Rect(P(I,J,true), P(I,J+1,true), P(I,J+1,false), P(I,J,false), I == 0 ? -FVector::UpVector : FVector::UpVector);
+			}
+		}
+		for (int32 I = First; I < M.UVs.Num(); ++I)
+		{
+			if (FMath::Abs(M.Normals[I].Z) < 0.7) { M.UVs[I] = FVector2D(-M.UVs[I].Y, M.UVs[I].X); }
+		}
+		OffsetMemberU(M, First, Centre);
+		return true;
 	}
 
 	void DoorLeaf(FChMeshes& Out, const FLocal& F, double U, double V, double Z, double W, double H, int32 FramePart, ELattice Pattern)

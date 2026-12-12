@@ -29,6 +29,10 @@ namespace ChenghuaiHall
 	using ChenghuaiKit::FLocal;
 	using ChenghuaiBuild::FChMeshes;
 
+	/** Fit a frame member against the existing round column and its stone. */
+	bool Scribe(FChMeshes& Out, int32 Finish, const TCHAR* Name, const FLocal& L, double Axis, double V,
+				double Dir, double Inside, double HalfDepth, double Floor, double Top);
+
 	/** What fills a bay of the front. */
 	enum class EBay : uint8
 	{

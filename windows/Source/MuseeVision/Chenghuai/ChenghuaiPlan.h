@@ -85,6 +85,7 @@ namespace Chenghuai
 	 * columns (y −44.0), on a platform x −14.7 … −3.7, y −51.9 … −43.3, 0.75 high; three bays (3.05, 3.9, 3.05). */
 	constexpr double HallX0 = -14.2, HallX1 = -4.2, HallFace = -45.3, HallEave = -44.0, HallBack = -51.4;
 	constexpr double HallPlatformS = -43.3, HallPlinth = 0.75;
+	constexpr double HallInnerV = 6.36, HallShaftD = 0.32;
 	constexpr double HallCols[4] = {-14.2, -11.15, -7.25, -4.2};
 	constexpr double HallCol = 3.9;              // raised so Fan Kuan hangs in his full mount
 	constexpr double HallPurlinStep = 1.275;     // seven purlins, 举架 5, 7, 9 tenths

@@ -59,8 +59,15 @@ namespace ChenghuaiBuild
 		PartCount
 	};
 
+	struct FPostSeat
+	{
+		FVector Origin;
+		TArray<FVector2D> Outline;  // radius and height above the square stone
+	};
+
 	struct FChMeshes
 	{
+		TArray<FPostSeat> Seats;
 		FPart Parts[PartCount];
 		FChMeshes()
 		{

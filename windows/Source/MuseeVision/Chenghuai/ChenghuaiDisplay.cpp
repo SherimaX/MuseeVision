@@ -323,20 +323,26 @@ namespace ChenghuaiDisplayImpl
 	void OpenScreen(FChMeshes& Out, double X, double Y0, double Y1, double F, double TopZ)
 	{
 		using ChenghuaiHall::ELattice;
+		const double R = 0.5 * (CH::HallShaftD + 0.03);
+		Y0 -= R;
+		Y1 += R;
 		const FLocal L = Frame(X, Y0, 0, -1, 1, 0);   // u from the front back (north), v across the screen
 		const double Len = Y0 - Y1, Post = 0.09, LegW = 0.55, Frieze = 0.5, Base = 0.42;
 		FPart& W = Out[CB::Nanmu];
 		for (int32 e = 0; e < 2; ++e)
 		{
 			const double A = e ? Len - Post : 0.0;
-			Kit::LBox(W, TEXT("Screen post"), L, A, A + Post, -0.045, 0.045, F, TopZ);
+			const bool bFitted = ChenghuaiHall::Scribe(Out, CB::Nanmu, TEXT("Screen post"), L,
+				e ? Len + R : -R, 0.0, e ? -1.0 : 1.0, e ? A : A + Post, 0.045, F, TopZ);
+			checkf(bFitted, TEXT("The open screen has lost its supporting post"));
+			if (!bFitted) { return; }
 			const double LA = e ? Len - Post - LegW : Post, LB = LA + LegW;
 			Kit::LBox(W, TEXT("Screen leg post"), L, e ? LA - 0.06 : LB, e ? LA : LB + 0.06, -0.035, 0.035, F, TopZ - Frieze);
 			Kit::LBox(W, TEXT("Screen base"), L, e ? LA - 0.06 : LA, e ? LB : LB + 0.06, -0.03, 0.03, F, F + Base);
 			ChenghuaiHall::LatticePanel(Out, L, LA, -0.012, F + Base, LegW, TopZ - Frieze - F - Base, ELattice::StepBrocade, CB::Nanmu, false);
 		}
 		Kit::LBox(W, TEXT("Screen frieze rail"), L, Post, Len - Post, -0.035, 0.035, TopZ - Frieze - 0.06, TopZ - Frieze);
-		Kit::LBox(W, TEXT("Screen head"), L, 0.0, Len, -0.045, 0.045, TopZ - 0.07, TopZ);
+		Kit::LBox(W, TEXT("Screen head"), L, Post, Len - Post, -0.045, 0.045, TopZ - 0.07, TopZ);
 		ChenghuaiHall::LatticePanel(Out, L, Post, -0.012, TopZ - Frieze, Len - 2.0 * Post, Frieze - 0.07, ELattice::Lantern, CB::Nanmu, false);
 		// The spandrels (花牙子) in the opening's upper corners.
 		const double SA = Post + LegW + 0.06, SB = Len - Post - LegW - 0.06;
@@ -569,8 +575,8 @@ namespace ChenghuaiDisplayImpl
 			if (!Lights)
 			{
 				Table(Out, Frame(0.0, 0.0, 1, 0, 0, 1), CH::Axis - 1.0, CH::Axis + 1.0, -49.96, -49.54, F, 0.82, true);
-				OpenScreen(Out, CH::HallCols[1], CH::HallFace - 0.16, CH::HallBack + 1.05, F, F + CH::HallCol - 0.02);
-				OpenScreen(Out, CH::HallCols[2], CH::HallFace - 0.16, CH::HallBack + 1.05, F, F + CH::HallCol - 0.02);
+				OpenScreen(Out, CH::HallCols[1], CH::HallFace, CH::HallEave - CH::HallInnerV, F, F + CH::HallCol - 0.02);
+				OpenScreen(Out, CH::HallCols[2], CH::HallFace, CH::HallEave - CH::HallInnerV, F, F + CH::HallCol - 0.02);
 			}
 		}
 		// The ear rooms: one wall case on the back wall, one on the outer gable wall (清閟 west, 停雲 east).
