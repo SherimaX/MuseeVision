@@ -507,22 +507,30 @@ namespace ChenghuaiHall
 
 	namespace HallBuild
 	{
+		int32 StairRisers(double Rise)
+		{
+			return FMath::Max(1, FMath::CeilToInt32(Rise / 0.16 - 0.05));
+		}
+
 		void Platform(FChMeshes& Out, const FHallSpec& H)
 		{
 			const FLocal& L = H.L;
 			const double U0 = H.PlatformU0, U1 = H.PlatformU1, V0 = H.PlatformFront, V1 = H.PlatformBack, F = H.Floor;
+			// At a stair, the last riser belongs to the kerb. Its bed needs
+			// to meet the top tread without an exposed strip of backing brick.
+			const double Depth = H.Steps.IsEmpty() ? KerbT : FMath::Max(KerbT, F / StairRisers(F));
 			// The brick body, the footing course and the kerb.
-			Kit::LBox(Out[H.PlatformPart], TEXT("Platform body"), L, U0 + 0.01, U1 - 0.01, V0 + 0.01, V1 - 0.01, -0.10, F - KerbT + 0.002);
+			Kit::LBox(Out[H.PlatformPart], TEXT("Platform body"), L, U0 + 0.01, U1 - 0.01, V0 + 0.01, V1 - 0.01, -0.10, F - Depth + 0.002);
 			Kit::LBox(Out[CB::StoneKerb], TEXT("Platform footing"), L, U0 - FootOut, U1 + FootOut, V0 - FootOut, V1 + FootOut, -0.10, 0.03);
-			if (F - KerbT > 0.08)
+			if (F - Depth > 0.08)
 			{
-				Kit::LBox(Out[CB::StoneKerb], TEXT("Kerb front"), L, U0, U1, V0, V0 + KerbW, F - KerbT, F);
-				Kit::LBox(Out[CB::StoneKerb], TEXT("Kerb back"), L, U0, U1, V1 - KerbW, V1, F - KerbT, F);
-				Kit::LBox(Out[CB::StoneKerb], TEXT("Kerb side"), L, U0, U0 + KerbW, V0 + KerbW, V1 - KerbW, F - KerbT, F);
-				Kit::LBox(Out[CB::StoneKerb], TEXT("Kerb side"), L, U1 - KerbW, U1, V0 + KerbW, V1 - KerbW, F - KerbT, F);
+				Kit::LBox(Out[CB::StoneKerb], TEXT("Kerb front"), L, U0, U1, V0, V0 + KerbW, F - Depth, F);
+				Kit::LBox(Out[CB::StoneKerb], TEXT("Kerb back"), L, U0, U1, V1 - KerbW, V1, F - Depth, F);
+				Kit::LBox(Out[CB::StoneKerb], TEXT("Kerb side"), L, U0, U0 + KerbW, V0 + KerbW, V1 - KerbW, F - Depth, F);
+				Kit::LBox(Out[CB::StoneKerb], TEXT("Kerb side"), L, U1 - KerbW, U1, V0 + KerbW, V1 - KerbW, F - Depth, F);
 				// Corner stones (埋头) at the front corners.
-				Kit::LBox(Out[CB::StoneKerb], TEXT("Corner stone"), L, U0 - 0.005, U0 + 0.3, V0 - 0.005, V0 + 0.3, 0.03, F - KerbT);
-				Kit::LBox(Out[CB::StoneKerb], TEXT("Corner stone"), L, U1 - 0.3, U1 + 0.005, V0 - 0.005, V0 + 0.3, 0.03, F - KerbT);
+				Kit::LBox(Out[CB::StoneKerb], TEXT("Corner stone"), L, U0 - 0.005, U0 + 0.3, V0 - 0.005, V0 + 0.3, 0.03, F - Depth);
+				Kit::LBox(Out[CB::StoneKerb], TEXT("Corner stone"), L, U1 - 0.3, U1 + 0.005, V0 - 0.005, V0 + 0.3, 0.03, F - Depth);
 			}
 			else
 			{
@@ -535,7 +543,7 @@ namespace ChenghuaiHall
 			}
 			// The floor of square bricks inside the kerb.
 			const int32 FloorPart = H.FloorPart >= 0 ? H.FloorPart : (H.Floor >= 0.5 ? CB::FloorLarge : CB::FloorSmall);
-			Kit::LBox(Out[FloorPart], TEXT("Floor"), L, U0 + KerbW, U1 - KerbW, V0 + KerbW, V1 - KerbW, F - KerbT + 0.001, F - 0.002);
+			Kit::LBox(Out[FloorPart], TEXT("Floor"), L, U0 + KerbW, U1 - KerbW, V0 + KerbW, V1 - KerbW, F - Depth + 0.001, F - 0.002);
 		}
 
 		void Steps(FChMeshes& Out, const FHallSpec& H)
@@ -543,7 +551,7 @@ namespace ChenghuaiHall
 			const FLocal& L = H.L;
 			for (const FSteps& S : H.Steps)
 			{
-				const int32 Risers = FMath::Max(1, FMath::CeilToInt32(H.Floor / 0.16 - 0.05));
+				const int32 Risers = StairRisers(H.Floor);
 				const double R = H.Floor / Risers;
 				const double Edge = S.bBack ? H.PlatformBack : H.PlatformFront;
 				const double Out1 = S.bBack ? 1.0 : -1.0;
