@@ -177,7 +177,10 @@ def floor_tile(size, colour, rough, coat, joint, coat_rough=0.3, normal=0.7, rou
     """Square floor bricks (方砖): ground smooth, laid on the square with fine joints; the hall's soaked in tung oil."""
     s = MAT.merged(MAT.QUIET_DRAWN, MAT.STONE_FLOOR, StrataAmount=0.0, PoreAmount=0.1, PoreSize=0.004, VeinAmount=0.0,
                    CourseHeight=size, BlockLength=size, FloorSlab=size, FloorAspect=1.0, FloorStagger=0.0, WallJoints=1.0,
-                   FloorJoints=1.0, JointWidth=joint, JointDarkness=0.72, BlockTone=0.2, BlockHue=0.012, Roughness=rough,
+                   # Ground edges meet closely. Let a subpixel joint recede instead of drawing the
+                   # full-width dark grid used for large museum slabs.
+                   FloorJoints=1.0, JointWidth=joint, JointDarkness=0.89, JointMinVisible=0.37, JointAO=0.63,
+                   JointRough=0.20, JointBevel=0.001, BlockTone=0.2, BlockHue=0.012, Roughness=rough,
                    RoughnessVariation=0.07, ClearCoat=coat, ClearCoatRoughness=coat_rough, SlabTilt=0.2, TrafficWear=0.9, RoughWear=0.12,
                    Specular=0.5)
     return MAT.spec("M_Ch_Stone", s, {"BaseColor": colour},
@@ -267,9 +270,9 @@ def specs():
     # ---- Floors: 尺七方砖 soaked in tung oil (the hall, the ear rooms); 尺四 ground-jointed (the rest); the courts' paving
     #      (photographed: moss and dirt in its joints); city bricks on edge for the paths.
     # Oiled hall bricks retain the silhouette of the posts, with softer reflections at the joints.
-    out["FloorLarge"] = floor_tile(0.54, (0.067, 0.062, 0.056), 0.315, 0.69, 0.0015, coat_rough=0.088,
+    out["FloorLarge"] = floor_tile(0.54, (0.067, 0.062, 0.056), 0.315, 0.69, 0.0016, coat_rough=0.088,
                                    normal=0.32, rough_influence=0.32, contrast=0.4)
-    out["FloorSmall"] = floor_tile(0.45, lin(0x585B5C), 0.4, 0.3, 0.002, coat_rough=0.15)
+    out["FloorSmall"] = floor_tile(0.45, lin(0x585B5C), 0.4, 0.3, 0.0016, coat_rough=0.15)
     # (Round 3: the courts' paving worn and patchy as in the references: the drift 0.08 -> 0.2, the traffic's polish and
     # the photograph's contrast up, a little more moss.)
     court = MAT.merged(NJ, UB, StrataAmount=0.0, PoreAmount=0.0, BlockTone=0.0, MacroScale=4.0, MacroVariation=0.2, Roughness=0.42,
