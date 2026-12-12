@@ -580,7 +580,9 @@ namespace ChenghuaiHall
 					// room for the next tread and the bedding between courses.
 					Kit::LBox(Out[CB::BrickFine], TEXT("Tread bedding core"), L, U0, U1,
 						FMath::Min(A, B), FMath::Max(A, B), -0.080, Seat);
-					Kit::LBox(Stone, TEXT("Lime pointing"), L, U0, U1, V0 + 0.004, V1 - 0.004, Seat, Bottom);
+					// Bring the bed up to the face. Its lower edge accommodates
+					// the sub-millimetre dressed variation of the next tread.
+					Kit::LBox(Stone, TEXT("Lime pointing"), L, U0, U1, V0, V1, Seat - 0.00075, Bottom);
 					// The joints along the step: lengths 0.9 to 2.1 m, starting each step at its own offset.
 					TArray<double> Cuts = {U0};
 					double At = U0 + 0.6 + 1.2 * Kit::Hash01(Key + k, 5);
@@ -599,7 +601,22 @@ namespace ChenghuaiHall
 					{
 						const double V = 0.5 * (V0 + V1);
 						const double MidZ = 0.5 * (Z + Bottom);
-						Kit::Member(Stone, Label, L.P(A0, V, MidZ), L.P(A1, V, MidZ), L.V3(), V1 - V0, Z - Bottom, Nosing);
+						// Only the walking arris wears round. A matching roll under
+						// the riser leaves an open black groove above the bed.
+						const double W = 0.5 * (V1 - V0), D = 0.5 * (Z - Bottom);
+						FProfile P;
+						P.bClosed = true;
+						P.Add(-W, -D).Add(W, -D);
+						for (const double Side : {1.0, -1.0})
+						{
+							for (int32 I = 0; I <= 3; ++I)
+							{
+								const double T = (I + (Side > 0.0 ? 0 : 3)) * (UE_DOUBLE_PI / 6.0);
+								P.Add(Side * (W - Nosing) + Nosing * FMath::Cos(T),
+									  D - Nosing + Nosing * FMath::Sin(T), I > 0 && I < 3);
+							}
+						}
+						Kit::SweepSolid(Stone, Label, Kit::RunFrames(L.P(A0, V, MidZ), L.P(A1, V, MidZ), L.V3()), P);
 					};
 					for (int32 j = 0; j + 1 < Cuts.Num(); ++j)
 					{

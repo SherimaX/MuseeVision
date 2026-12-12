@@ -31,13 +31,15 @@ Each atlas texel is sampled at the corresponding 3D point in the measured solid.
 
 | Family | Aevum revision | Solids | Face mm per texel | UV body SHA-256 |
 | --- | --- | ---: | ---: | --- |
-| StepStone | e382458 | 190 | 2.441 | 168b168330a95d81d6845e50834cb198808f7d398d63d0d96036ffac0d66f8ec |
+| StepStone | e382458 | 190 | 2.447 | 8c0096c78c88638f2a3b85a039873a52d906fcc8a1c417111eb80c5712f238db |
 | Granite | e382458 | 24 | 1.233 | 6430e103eb60b6c6edf588c6944800107d5aef6c19757415d46478b5cd1bdff2 |
 
 Round scores and timings are in [the Aevum experiment log](https://github.com/SherimaX/Aevum/blob/codex/aevum-grown-20261212/UnrealTest/results/GROWN.md). The initial independent survey took 11.37 s and produced a byte-identical 17,288,818 byte survey to the in-bake version without loading the museum map or replacing a mesh.
 
 ## Stair profile
 
-The [component drawings](https://www.sohu.com/a/473039110_121124384) help distinguish the sloping curb, the supporting cheek and the apron stone. The foot of the inclined stone sits in a 24 mm deep seat relative to the first 10 mm trial apron. The 20 mm tread lap sets the projecting margin. The apron elevation now follows the paving, 6 mm proud of the reference approach. Raised paths need their own reference. At the main hall that means 32 mm relative to the building origin. A 10 mm first attempt was hidden by the 26 mm central path.
+The [component drawings](https://www.sohu.com/a/473039110_121124384) help distinguish the sloping curb, the supporting cheek and the apron stone. Each sloping stone seats in a rebate cut to 14 mm below the building datum. The 20 mm tread lap sets the projecting margin. The apron elevation now follows the paving, 6 mm proud of the reference approach. Raised paths need their own reference. At the main hall that means 32 mm relative to the building origin. A 10 mm first attempt was hidden by the 26 mm central path.
 
-The 190 pieces include 42 treads, 20 aprons, 20 seats, 20 sloping curbs, 20 cheeks, 16 screen stones and 52 separate pointing and bedding pieces. The trial scored 6.8/10 against [the Beijing staircase](https://www.thepaper.cn/newsDetail_forward_24167257). The revised assembly reached 7.2. The 1920×1080 capped run produced 24 rendered and 48 displayed FPS. Compilation took 7.91 s, survey 11.34 s, cutting and export 1.49 s, baking 36.86 s and the game session 54.91 s including 28 s of capture. The strongest remaining defect is the dark line at the bed of each step.
+The 190 pieces include 42 treads, 20 aprons, 20 seats, 20 sloping curbs, 20 cheeks, 16 screen stones and 52 separate pointing and bedding pieces. The trial scored 6.8/10 against [the Beijing staircase](https://www.thepaper.cn/newsDetail_forward_24167257). The revised assembly reached 7.2. The 1920×1080 capped run produced 24 rendered and 48 displayed FPS. Compilation took 7.91 s, survey 11.34 s, cutting and export 1.49 s, baking 36.86 s and the game session 54.91 s including 28 s of capture. The bed of each step still showed a dark line.
+
+Leaving the bottom of each riser square and pointing the bed flush removed the line. Only the walking edge wears round. This raised the joint score to 7.5/10. Stages took 4.44 s to compile, 11.36 s to survey, 1.50 s to cut and export, 36.38 s to bake and 48.62 s in game including 20.7 s capture. GPU time was 10.11 ms at the same 24/48 FPS test cap. Weathering is still overly uniform.
