@@ -1,4 +1,5 @@
 #include "Chenghuai/ChenghuaiHall.h"
+#include "Chenghuai/ChenghuaiStone.h"
 #include "Algo/Reverse.h"
 
 #include "Chenghuai/ChenghuaiPaint.h"
@@ -521,25 +522,29 @@ namespace ChenghuaiHall
 			const double Depth = H.Steps.IsEmpty() ? KerbT : FMath::Max(KerbT, F / StairRisers(F));
 			// The brick body, the footing course and the kerb.
 			Kit::LBox(Out[H.PlatformPart], TEXT("Platform body"), L, U0 + 0.01, U1 - 0.01, V0 + 0.01, V1 - 0.01, -0.10, F - Depth + 0.002);
-			Kit::LBox(Out[CB::StoneKerb], TEXT("Platform footing"), L, U0 - FootOut, U1 + FootOut, V0 - FootOut, V1 + FootOut, -0.10, 0.03);
-			if (F - Depth > 0.08)
+			// A perimeter footing bears the exposed edge. Earth and the
+			// brick body occupy the centre of the platform.
+			auto& Trim = Out[CB::StoneKerb];
+			auto Foot = [&](double A, double B, double C, double D)
 			{
-				Kit::LBox(Out[CB::StoneKerb], TEXT("Kerb front"), L, U0, U1, V0, V0 + KerbW, F - Depth, F);
-				Kit::LBox(Out[CB::StoneKerb], TEXT("Kerb back"), L, U0, U1, V1 - KerbW, V1, F - Depth, F);
-				Kit::LBox(Out[CB::StoneKerb], TEXT("Kerb side"), L, U0, U0 + KerbW, V0 + KerbW, V1 - KerbW, F - Depth, F);
-				Kit::LBox(Out[CB::StoneKerb], TEXT("Kerb side"), L, U1 - KerbW, U1, V0 + KerbW, V1 - KerbW, F - Depth, F);
+				ChenghuaiStone::Course(Trim, TEXT("Platform footing"), L, A, B, C, D, -0.10, 0.03, nullptr, true);
+			};
+			constexpr double Toe = 0.135;
+			Foot(U0 - FootOut, U1 + FootOut, V0 - FootOut, V0 + Toe);
+			Foot(U0 - FootOut, U1 + FootOut, V1 - Toe, V1 + FootOut);
+			Foot(U0 - FootOut, U0 + Toe, V0 + Toe, V1 - Toe);
+			Foot(U1 - Toe, U1 + FootOut, V0 + Toe, V1 - Toe);
+			const bool bHigh = F - Depth > 0.08;
+			const double Bed = bHigh ? F - Depth : 0.03;
+			ChenghuaiStone::Course(Trim, TEXT("Kerb front"), L, U0, U1, V0, V0 + KerbW, Bed, F, &H.ColU);
+			ChenghuaiStone::Course(Trim, TEXT("Kerb back"), L, U0, U1, V1 - KerbW, V1, Bed, F, &H.ColU);
+			ChenghuaiStone::Course(Trim, TEXT("Kerb side"), L, U0, U0 + KerbW, V0 + KerbW, V1 - KerbW, Bed, F);
+			ChenghuaiStone::Course(Trim, TEXT("Kerb side"), L, U1 - KerbW, U1, V0 + KerbW, V1 - KerbW, Bed, F);
+			if (bHigh)
+			{
 				// Corner stones (埋头) at the front corners.
 				Kit::LBox(Out[CB::StoneKerb], TEXT("Corner stone"), L, U0 - 0.005, U0 + 0.3, V0 - 0.005, V0 + 0.3, 0.03, F - Depth);
 				Kit::LBox(Out[CB::StoneKerb], TEXT("Corner stone"), L, U1 - 0.3, U1 + 0.005, V0 - 0.005, V0 + 0.3, 0.03, F - Depth);
-			}
-			else
-			{
-				// A low platform (the garden's walk): kerb stones round all four edges, solid to the footing (a strip at the
-				// back once showed the body and the footing, coplanar with the garden's earth: it flickered).
-				Kit::LBox(Out[CB::StoneKerb], TEXT("Kerb"), L, U0, U1, V0, V0 + KerbW, 0.03, F);
-				Kit::LBox(Out[CB::StoneKerb], TEXT("Kerb back"), L, U0, U1, V1 - KerbW, V1, 0.03, F);
-				Kit::LBox(Out[CB::StoneKerb], TEXT("Kerb side"), L, U0, U0 + KerbW, V0 + KerbW, V1 - KerbW, 0.03, F);
-				Kit::LBox(Out[CB::StoneKerb], TEXT("Kerb side"), L, U1 - KerbW, U1, V0 + KerbW, V1 - KerbW, 0.03, F);
 			}
 			// The floor of square bricks inside the kerb.
 			const int32 FloorPart = H.FloorPart >= 0 ? H.FloorPart : (H.Floor >= 0.5 ? CB::FloorLarge : CB::FloorSmall);
@@ -601,22 +606,9 @@ namespace ChenghuaiHall
 					{
 						const double V = 0.5 * (V0 + V1);
 						const double MidZ = 0.5 * (Z + Bottom);
-						// Only the walking arris wears round. A matching roll under
-						// the riser leaves an open black groove above the bed.
-						const double W = 0.5 * (V1 - V0), D = 0.5 * (Z - Bottom);
-						FProfile P;
-						P.bClosed = true;
-						P.Add(-W, -D).Add(W, -D);
-						for (const double Side : {1.0, -1.0})
-						{
-							for (int32 I = 0; I <= 3; ++I)
-							{
-								const double T = (I + (Side > 0.0 ? 0 : 3)) * (UE_DOUBLE_PI / 6.0);
-								P.Add(Side * (W - Nosing) + Nosing * FMath::Cos(T),
-									  D - Nosing + Nosing * FMath::Sin(T), I > 0 && I < 3);
-							}
-						}
-						Kit::SweepSolid(Stone, Label, Kit::RunFrames(L.P(A0, V, MidZ), L.P(A1, V, MidZ), L.V3()), P);
+						const auto Frames = Kit::RunFrames(L.P(A0, V, MidZ), L.P(A1, V, MidZ), L.V3());
+						const double Front = Out1 * FVector::DotProduct(Frames[0].AxisA, L.V3());
+						Kit::SweepSolid(Stone, Label, Frames, ChenghuaiStone::DressedProfile(V1 - V0, Z - Bottom, Nosing, Front));
 					};
 					for (int32 j = 0; j + 1 < Cuts.Num(); ++j)
 					{

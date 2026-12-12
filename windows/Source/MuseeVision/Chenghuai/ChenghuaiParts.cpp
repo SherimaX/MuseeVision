@@ -1,4 +1,5 @@
 #include "Chenghuai/ChenghuaiParts.h"
+#include "Chenghuai/ChenghuaiStone.h"
 
 namespace ChenghuaiParts
 {
@@ -191,10 +192,21 @@ namespace ChenghuaiParts
 
 	void KerbRect(FChMeshes& Out, double X0, double Y0, double X1, double Y1, double W, double Z0, double Z1, int32 Part)
 	{
-		Kit::Box(Out[Part], TEXT("Kerb"), FVector(X0, Y0, Z0), FVector(X1, Y0 + W, Z1));
-		Kit::Box(Out[Part], TEXT("Kerb"), FVector(X0, Y1 - W, Z0), FVector(X1, Y1, Z1));
-		Kit::Box(Out[Part], TEXT("Kerb"), FVector(X0, Y0 + W, Z0), FVector(X0 + W, Y1 - W, Z1));
-		Kit::Box(Out[Part], TEXT("Kerb"), FVector(X1 - W, Y0 + W, Z0), FVector(X1, Y1 - W, Z1));
+		auto Edge = [&](double A, double B, double C, double D)
+		{
+			if (Part == CB::StoneKerb)
+			{
+				ChenghuaiStone::Course(Out[Part], TEXT("Kerb"), FLocal{}, A, B, C, D, Z0, Z1);
+			}
+			else
+			{
+				Kit::LBox(Out[Part], TEXT("Kerb"), FLocal{}, A, B, C, D, Z0, Z1);
+			}
+		};
+		Edge(X0, X1, Y0, Y0 + W);
+		Edge(X0, X1, Y1 - W, Y1);
+		Edge(X0, X0 + W, Y0 + W, Y1 - W);
+		Edge(X1 - W, X1, Y0 + W, Y1 - W);
 	}
 
 	void Coping(FChMeshes& Out, const FLocal& L, double U0, double U1, double VC, double Thick, double Z)

@@ -1,4 +1,5 @@
 #include "Chenghuai/ChenghuaiGeometry.h"
+#include "Chenghuai/ChenghuaiStone.h"
 
 #include "Chenghuai/ChenghuaiHall.h"
 #include "Chenghuai/ChenghuaiPaint.h"
@@ -638,7 +639,8 @@ namespace ChenghuaiHouse
 			const double XA = Side * CH::PorchHalf, XB = Side * CH::PorchWallOut;
 			const double YD = -FMath::Sqrt(FMath::Square(CH::DrumOuter) - XB * XB) + 0.08;
 			Kit::Box(Out[CB::BrickFine], TEXT("Porch wall"), FVector(FMath::Min(XA, XB), -16.96, -0.1), FVector(FMath::Max(XA, XB), YD, 0.98));
-			Kit::Box(Out[CB::StoneKerb], TEXT("Porch coping"), FVector(FMath::Min(XA, XB) - 0.04, -16.96, 0.98), FVector(FMath::Max(XA, XB) + 0.04, YD, 1.1));
+			ChenghuaiStone::Course(Out[CB::StoneKerb], TEXT("Porch coping"), FLocal{},
+				FMath::Min(XA, XB) - 0.04, FMath::Max(XA, XB) + 0.04, -16.96, YD, 0.98, 1.1);
 		}
 	}
 
