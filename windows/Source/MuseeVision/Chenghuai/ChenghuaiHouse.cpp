@@ -345,6 +345,73 @@ namespace ChenghuaiHouse
 
 	// ------------------------------------------------------------------------------------------------ the festooned gate
 
+	/** A hanging pull and a domed plate. The ring hangs in a vertical plane parallel to the leaf. */
+	void DoorPull(FChMeshes& Out, const FVector& Centre, const FVector& Normal, double Radius)
+	{
+		FProfile Plate;
+		Plate.Add(0, 0).Add(Radius, 0).Add(Radius, 0.005, true).Add(0.93 * Radius, 0.009, true)
+			.Add(0.86 * Radius, 0.005).Add(0.52 * Radius, 0.009, true)
+			.Add(0.28 * Radius, 0.016, true).Add(0.24 * Radius, 0.034, true).Add(0, 0.038);
+		Kit::Lathe(Out[CB::Brass], TEXT("Pull plate"), Centre, Normal, Plate, 32, Radius);
+		FProfile Ring;
+		Ring.bClosed = true;
+		const double R = 0.66 * Radius;
+		for (int32 k = 0; k < 10; ++k)
+		{
+			const double T = 2.0 * UE_DOUBLE_PI * k / 10;
+			Ring.Add(R + 0.008 * FMath::Cos(T), 0.033 + 0.008 * FMath::Sin(T), true);
+		}
+		Kit::Lathe(Out[CB::Brass], TEXT("Hanging ring"), Centre - Kit::Zenith * R, Normal, Ring, 32, R);
+	}
+
+	/** The closed screen in the second bay of the hanging-flower gate. Two boarded leaves,
+	 * framed side panels and a solid core housed in the round jambs, sill and head. */
+	void ScreenDoor(FChMeshes& Out, double Floor, double Head)
+	{
+		const double Half = 0.5 * (CH::ChuihuaColX1 - CH::ChuihuaColX0);
+		const double Jamb = Half - 0.067, Inner = Jamb - 0.40;
+		const double Z0 = Floor + 0.127, Z1 = Head - 0.016;
+		const FLocal L = Frame(CH::Axis, CH::ChuihuaScreenY, 1, 0, 0, 1);
+		Kit::LBox(Out[CB::RafterRed], TEXT("Opaque screen core"), L, 0.02 - Half, Half - 0.02,
+				  -0.018, 0.018, Floor + 0.049, Head + 0.138);
+		auto Board = [&](double A, double B, double Bottom, double Top, double Depth, double Bevel)
+		{
+			Kit::LRoundBox(Out[CB::RedLacquer], TEXT("Screen joinery"), L, A, B, -Depth, Depth, Bottom, Top, Bevel);
+		};
+		for (const double Side : {-1.0, 1.0})
+		{
+			// Short flat panels between the full-height stiles.
+			const double A = Side < 0.0 ? -Jamb : Inner;
+			const double B = A + (Jamb - Inner);
+			const double Waist = Z0 + (Z1 - Z0) * 0.42;
+			Board(A, B, Z0, Z1, 0.026, 0.004);
+			Board(A, A + 0.061, Z0, Z1, 0.051, 0.005);
+			Board(B - 0.061, B, Z0, Z1, 0.051, 0.005);
+			for (const double Z : {Z0, Waist - 0.153, Waist + 0.078, Z1 - 0.075})
+			{
+				Board(A + 0.061, B - 0.061, Z, Z + 0.075, 0.049, 0.005);
+			}
+			Board(A + 0.084, B - 0.084, Z0 + 0.10, Waist - 0.177, 0.037, 0.010);
+			Board(A + 0.084, B - 0.084, Waist - 0.058, Waist + 0.058, 0.037, 0.010);
+			Board(A + 0.084, B - 0.084, Waist + 0.177, Z1 - 0.10, 0.037, 0.010);
+
+			const double Start = Side < 0.0 ? -Inner + 0.004 : 0.004;
+			const double Width = (Inner - 0.008) / 5;
+			for (int32 k = 0; k < 5; ++k)
+			{
+				const double X = Start + k * Width;
+				Board(X, X + Width - 0.0015, Z0, Z1, 0.038, 0.002);
+			}
+			// Battens on the courtyard side. The two pulls face the approaching visitor.
+			for (const double Z : {Z0 + 0.16, Waist, Z1 - 0.16})
+			{
+				Kit::LRoundBox(Out[CB::RedLacquer], TEXT("Screen batten"), L, Start + 0.015, Start + 5 * Width - 0.015,
+							  -0.072, -0.036, Z - 0.050, Z + 0.050, 0.007);
+			}
+			DoorPull(Out, L.P(Side * 0.137, 0.036, Floor + 1.39), L.V3(), 0.086);
+		}
+	}
+
 	void Chuihuamen(FChMeshes& Out)
 	{
 		const double F = CH::ChuihuaPlinth;
@@ -420,28 +487,32 @@ namespace ChenghuaiHouse
 		ChenghuaiHall::LatticePanel(Out, Posts, 0.1, -0.02, LintelBottom - 0.3, CH::ChuihuaColX1 - CH::ChuihuaColX0 - 0.2, 0.3,
 									ChenghuaiHall::ELattice::StepBrocade, CB::RedLacquer, false);
 		const double DH = LintelBottom - 0.14;
-		Kit::Box(Out[CB::RedLacquer], TEXT("Door frame"), FVector(CH::ChuihuaColX0 + 0.12, CH::ChuihuaFrontY - 0.07, F), FVector(CH::ChuihuaColX0 + 0.24, CH::ChuihuaFrontY + 0.07, DH));
-		Kit::Box(Out[CB::RedLacquer], TEXT("Door frame"), FVector(CH::ChuihuaColX1 - 0.24, CH::ChuihuaFrontY - 0.07, F), FVector(CH::ChuihuaColX1 - 0.12, CH::ChuihuaFrontY + 0.07, DH));
-		Kit::Box(Out[CB::RedLacquer], TEXT("Door head"), FVector(CH::ChuihuaColX0 + 0.12, CH::ChuihuaFrontY - 0.07, DH), FVector(CH::ChuihuaColX1 - 0.12, CH::ChuihuaFrontY + 0.07, LintelBottom + 0.002));
-		Kit::Box(Out[CB::RedLacquer], TEXT("Door sill"), FVector(CH::ChuihuaColX0 + 0.12, CH::ChuihuaFrontY - 0.08, F), FVector(CH::ChuihuaColX1 - 0.12, CH::ChuihuaFrontY + 0.08, F + 0.12));
-		// The green screen door (屏门) on the back columns' line, shut: four leaves.
-		// (Round 11, Andy: "I can see through it ... the texts on the other side look like they're from a computer". The
-		// leaves stood 2 cm apart, so the court showed through three slits; now they fill the frame and lap a few
-		// millimetres at each joint (the joint a hairline shadow, as a shut 屏门's are), and the printed 斗方 discs
-		// with their characters are gone: plain green leaves.)
+		Kit::Box(Out[CB::RedLacquer], TEXT("Door frame"), FVector(CH::ChuihuaColX0 + 0.08, CH::ChuihuaFrontY - 0.07, F), FVector(CH::ChuihuaColX0 + 0.306, CH::ChuihuaFrontY + 0.07, DH));
+		Kit::Box(Out[CB::RedLacquer], TEXT("Door frame"), FVector(CH::ChuihuaColX1 - 0.306, CH::ChuihuaFrontY - 0.07, F), FVector(CH::ChuihuaColX1 - 0.08, CH::ChuihuaFrontY + 0.07, DH));
+		Kit::Box(Out[CB::RedLacquer], TEXT("Door head"), FVector(CH::ChuihuaColX0 + 0.08, CH::ChuihuaFrontY - 0.07, DH), FVector(CH::ChuihuaColX1 - 0.08, CH::ChuihuaFrontY + 0.07, LintelBottom + 0.002));
+		Kit::Box(Out[CB::RedLacquer], TEXT("Door sill"), FVector(CH::ChuihuaColX0 + 0.08, CH::ChuihuaFrontY - 0.08, F), FVector(CH::ChuihuaColX1 - 0.08, CH::ChuihuaFrontY + 0.08, F + 0.12));
+		// Close the narrow infill between the dividing wall and the round posts. The
+		// perpendicular gallery behind the front frame is the route around the screen.
+		const FLocal FrontFrame = Frame(CH::Axis, CH::ChuihuaFrontY, 1, 0, 0, 1);
+		const double Pier = CH::ChuihuaColX1 - CH::Axis;
+		const double Reveal = CH::ChuihuaX1 - CH::Axis;
+		for (const double Side : {-1.0, 1.0})
 		{
-			const double X0F = CH::ChuihuaColX0 + 0.12, Leaf = (CH::ChuihuaColX1 - CH::ChuihuaColX0 - 0.24) / 4.0;
-			for (int32 k = 0; k < 4; ++k)
+			const double A = Side < 0 ? -Reveal - 0.012 : Pier + 0.045;
+			const double B = Side < 0 ? -Pier - 0.045 : Reveal + 0.012;
+			Kit::LRoundBox(Out[CB::RedLacquer], TEXT("Gate infill"), FrontFrame, A, B, -0.038, 0.038, F - 0.01, LintelBottom + 0.015, 0.005);
+			const double Stile = Side * (Reveal - 0.024);
+			Kit::LRoundBox(Out[CB::RedLacquer], TEXT("Wall stile"), FrontFrame, Stile - 0.036, Stile + 0.036,
+						  -0.071, 0.071, F - 0.01, LintelBottom + 0.015, 0.006);
+			for (const double Z : {F, DH - 0.08})
 			{
-				const double X0 = X0F + Leaf * k - (k > 0 ? 0.004 : 0.0), X1 = X0F + Leaf * (k + 1);
-				const double Proud = 0.003 * (k % 2);   // alternate leaves a hair proud, so the laps never z-fight
-				Kit::Box(Out[CB::GreenLacquer], TEXT("Screen panel"), FVector(X0, CH::ChuihuaScreenY - 0.03 - Proud, F + 0.12),
-						 FVector(X1, CH::ChuihuaScreenY + 0.03 + Proud, DH - 0.015));
+				Kit::LRoundBox(Out[CB::RedLacquer], TEXT("Infill rail"), FrontFrame, A, B, -0.065, 0.065, Z, Z + 0.08, 0.005);
 			}
 		}
-		Kit::Box(Out[CB::RedLacquer], TEXT("Screen head"), FVector(CH::ChuihuaColX0 + 0.12, CH::ChuihuaScreenY - 0.06, DH - 0.02), FVector(CH::ChuihuaColX1 - 0.12, CH::ChuihuaScreenY + 0.06, DH + 0.12));
-		Kit::Box(Out[CB::RedLacquer], TEXT("Screen board"), FVector(CH::ChuihuaColX0 + 0.12, CH::ChuihuaScreenY - 0.025, DH + 0.12), FVector(CH::ChuihuaColX1 - 0.12, CH::ChuihuaScreenY + 0.025, LintelBottom + 0.002));
-		Kit::Box(Out[CB::RedLacquer], TEXT("Screen sill"), FVector(CH::ChuihuaColX0 + 0.12, CH::ChuihuaScreenY - 0.06, F), FVector(CH::ChuihuaColX1 - 0.12, CH::ChuihuaScreenY + 0.06, F + 0.13));
+		ScreenDoor(Out, F, DH);
+		Kit::Box(Out[CB::RedLacquer], TEXT("Screen head"), FVector(CH::ChuihuaColX0 + 0.045, CH::ChuihuaScreenY - 0.06, DH - 0.02), FVector(CH::ChuihuaColX1 - 0.045, CH::ChuihuaScreenY + 0.06, DH + 0.12));
+		Kit::Box(Out[CB::RedLacquer], TEXT("Screen board"), FVector(CH::ChuihuaColX0 + 0.045, CH::ChuihuaScreenY - 0.025, DH + 0.12), FVector(CH::ChuihuaColX1 - 0.045, CH::ChuihuaScreenY + 0.025, LintelBottom + 0.002));
+		Kit::Box(Out[CB::RedLacquer], TEXT("Screen sill"), FVector(CH::ChuihuaColX0 + 0.045, CH::ChuihuaScreenY - 0.06, F), FVector(CH::ChuihuaColX1 - 0.045, CH::ChuihuaScreenY + 0.06, F + 0.13));
 	}
 
 	// ------------------------------------------------------------------------------------------------ the screen wall
@@ -546,7 +617,7 @@ namespace ChenghuaiHouse
 			Behind.BodyPart = CB::BrickFine;
 			CP::Wall(Out, L, CH::YardWallX0, CH::HouseInE, 0.0, 0.4, Behind, {});   // behind the screen wall
 		}
-		// The entry yard's west wall, the green screen door into the front court.
+		// The entry yard's west wall, the open passage into the front court.
 		{
 			CP::FWallSpec Yard = Court;
 			Yard.BodyPart = CB::BrickFine;
