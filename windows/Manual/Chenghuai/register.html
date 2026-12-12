@@ -109,7 +109,11 @@ function stockInfo(r) {
       table(['Post','Species','Age','Finish','Red earth %','Colour coats','Relative load','Profile','Foot Ø mm','Length mm','X m','Y m','Log start m','DBH mm','Hewing margin mm','Heartwood margin mm','Tree seed','Record SHA-256'],s.trees.map(t=>[t.part,t.species,t.years,t.surface,t.red_earth_pct||'—',t.colour_coats||'—',t.relative_load,t.paint_profile||'—',t.foot_dia_mm,t.length_mm,Number(t.x_mm/1000).toFixed(2),Number(t.y_mm/1000).toFixed(2),t.start_m,t.dbh_mm,t.rough_margin_mm,t.heartwood_margin_mm||'—',t.tree_seed,t.tree_sha256])))
   }
   if(s.kiln.length) {
+    const names={ink:'Ink',oil:'Oil',polishing:'Polishing',arris:'Edge wear',traffic:'Foot traffic',abrasion:'Scratches',specks:'Exposed grains',oil_aging:'Oil ageing'}
+    const rub=Object.entries(s.finishes).map(([part,values])=>
+      table(['Area',...Object.values(names)],[[part,...Object.keys(names).map(k=>values[k])]])).join('')
     return fold('Kiln and floor schedule  ·  '+s.kiln.length+' bricks',
+      '<p>After firing · Relative model settings for work on the laid surface. These are unrelated to brick dimensions or pigment percentages.</p>'+rub+
       '<p>Coordinates locate the low corner of the fitted piece in millimetres. The cut dimensions include returns. Temperatures, porosity and the reduced fraction of iron describe the simulated firing, before grinding. The skin is the outside of the fired blank.</p>'+
       table(['No.','Seed','X mm','Y mm','Z mm','Square mm','Cut X mm','Cut Y mm','Peak °C','Rubbed off mm','Voids, skin %','Voids, core %','Reduced, skin %','Reduced, core %'],s.kiln))
   }

@@ -163,3 +163,26 @@ The [Shoukang Palace survey](https://img.dpm.org.cn/Uploads/File/2020/04/15/u5e9
 Reproduce the geometry with the existing `CH_BUILD_GUIDE=1` survey. Run `stock.py $survey FloorLarge --pixels 8192 --out $fresh`. Preserve the previous source directory on D before copying just the resulting FloorLarge directory to `windows/SourceArt/Aevum`. The first change requires `chenghuai_round.py part=FloorLarge structure meshes only=Structure` in the UE commandlet. Omit `structure meshes only=Structure` for material changes with identical coordinates. Run the [register checks](Manual/Chenghuai/README.md) afterwards.
 
 Fixed views with hardware RT against the [Qing paving photographs](https://xinwen.bjd.com.cn/content/s64d9a2c3e4b04df03a11dd25.html), 4.8 to **6.2/10**. The visible paste now follows only real joint contacts and no longer breaks into dashes. The texture is cloudy and the edges still too uniform. The kept variant took 75.54 s at 41.3 FPS with a 42 FPS test limit. Cached recut time was 6.08 s. One new 4K run started on coarse mips and failed inspection. The hall now requests this material on approach for ten seconds. An optional live-shot setting waits on material readiness without forcing any texture resident. Rerun at 3840 × 2160, hardware RT and DLSS Quality, 13 shots, first material ready at 2.55 s, all views in 60.4 s, 88.52 s including launch. Median 26.5 FPS rendered and presented under a 30 FPS cap, GPU 35.53 ms. This is a diagnostic sample.
+
+## T10 · Polished surfaces and the reflection check
+
+Use [Aevum e4da9c4](https://github.com/SherimaX/Aevum/tree/e4da9c4/stone-fast/quarry) with the same geometry survey. The installed finish is in the independent [paving schedule](Manual/Chenghuai/paving.py). Polishing at 1.72 and oil ageing at 0.81 are relative simulation inputs. The morning and afternoon appearance still depends on the light, angle and exposure. At 4K the warmer treatment and reflected post are closer to the [Taihe Hall photograph](https://m.bjnews.com.cn/detail/161758840715546.html). I rate the floor **6.9/10**. Fine breaks along the distant putty line and too much evenly distributed colour variation are still visible.
+
+A fresh cut with `stock.py $survey FloorLarge --pixels 8192 --fast-png --out $fresh` matched all nine source files. Reusing the cut took 2.20 s, the new import 18.47 s and the initial eight-view visit 63.93 s including load. The UE import uses the packed roughness inside Optics. All five maps were resident for these shots.
+
+### Fixed camera check
+
+The dark moving squares on reflections persisted when the relief was disabled, and after replacing two optical interfaces with a single slab. Blending all the optical parameters lost the red reflection. Keep the material intact. In a standalone game with the bundled plugin, an unassigned DLSS RR preset now uses D only on the approach to the hall. This changes neither the screen scale nor the player's choice to use RR. The tagged setting is withdrawn on leaving and on EndPlay. The default model in this test was F. Setting the preset explicitly takes precedence. These are observations on the local 4090 and driver.
+
+Run the private game with `-Live`. Redirect the [floor request](Scripts/chenghuai_floor_check.py) to its `Saved/Live/shots.json` in UTF-8, using a new `--id` on each visit. Pass the completed shots folder to the same script. The three low camera poses are identical. The detector counts clusters darker than their surroundings in one clear patch. A fixed line can also trigger it. Compare the pixel locations and inspect the images.
+
+| Pass | Mark counts in three views | Flagged pixels per view | Median FPS | Machine time |
+| --- | --- | --- | ---: | ---: |
+| 4K F | 69, 73, 68 | 332, 316, 318 | 24.0 | 63.93 s initial |
+| 4K D | 27, 31, 25 | 31, 33, 28 | 24.0 | 36.22 s warm |
+| 4K native denoising | 35, 32, 34 | 40, 36, 36 | 24.0 | 20.88 s warm |
+| 4K E | 120, 106, 78 | 627, 606, 397 | 24.0 | 20.94 s warm |
+| 1080p hall switch | 0, 0, 0 | 0, 0, 0 | 29.9 | 85.98 s initial |
+| 1080p explicit F | 33, 31, 30 | 171, 170, 161 | 29.9 | 88.29 s initial |
+
+RT on throughout, with 24 and 30 FPS test limits. D had 22 common dark pixels across the three 4K samples, concentrated along a joint. F had one common pixel. Full 4K D median GPU time was 32.70 ms. The 1080p route went through the Salon twice. The engine reported F, D, F, D as the visitor entered, left and returned to Chenghuai. With F specified explicitly the result stayed F. Across the two runs, matched Salon and west doorway shots differed by 0.66 to 0.82 intensity levels on average on a scale of 255. The lighting varied between visits even in the control run. The museum test suite passed 15 checks, the three fitted fields passed the 10,168-cell volume check, and the 70-stem schedule is unchanged.

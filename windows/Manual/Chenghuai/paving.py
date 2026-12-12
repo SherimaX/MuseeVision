@@ -17,11 +17,22 @@ import re
 
 ROOT = Path(__file__).resolve().parents[2]
 JOINT_MM = 10./14.
+# Retain the surface schedule independently from the generated cutting lists.
+RUB = {"FloorLarge": {"ink": 0, "oil": 1, "polishing": 1.72, "arris": 1,
+                      "traffic": 0, "abrasion": 0, "specks": 0, "oil_aging": 0.81}}
 
 
 def check(truth, reason):
     if not truth:
         raise ValueError(reason)
+
+
+def check_rub(family, cuts):
+    rub = cuts.get("rub")
+    check(family in RUB and isinstance(rub, dict) and
+          all(type(v) in (int, float) for v in rub.values()) and rub == RUB[family],
+          f"Finish differs from the recorded paving for {family}")
+    return rub
 
 
 @dataclass(frozen=True)
@@ -111,6 +122,7 @@ def fit(field, objects):
 def inspect(saved, source, family="FloorLarge"):
     uv = (source/(family+".chuv")).read_bytes()
     cuts = json.loads((source/(family+".stock.json")).read_text(encoding="utf-8-sig"))
+    check_rub(family, cuts)
     check(uv[:4] == b"CH01" and hashlib.sha256(uv[4:]).hexdigest() == cuts["sha256"],
           "Mismatched layout")
     order = {row["number"]: row for row in cuts["parts"]}

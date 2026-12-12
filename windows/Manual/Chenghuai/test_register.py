@@ -126,6 +126,15 @@ class RegisterTests(unittest.TestCase):
         self.assertEqual(result["kiln"], [[2, 72, 1., 2., 3., 565., 565., 350., 985., 1.6,
                                           25.3, 25.4, 85., 78.]])
         self.assertEqual(result["pieces"][1][-1], "pressed")
+        self.assertEqual(result["finishes"], {"FloorLarge": survey.RUB["FloorLarge"]})
+
+    def test_finish_order(self):
+        for family, rub in survey.RUB.items():
+            self.assertEqual(survey.check_rub(family, dict(rub=rub.copy())), rub)
+            for bad in ({}, dict(rub=None), dict(rub=dict(rub, oil=False)),
+                        dict(rub=dict(rub, polishing=rub["polishing"]+.1))):
+                with self.assertRaises(ValueError):
+                    survey.check_rub(family, bad)
 
     def test_paving_obstructions(self):
         import paving

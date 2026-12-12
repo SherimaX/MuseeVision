@@ -47,6 +47,7 @@ public:
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void PostInitializeComponents() override;
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void Tick(float DeltaSeconds) override;
 
 	/** USD paths of the imported prims this wing replaces (the Sculpture Hall's, all retired). */
@@ -165,10 +166,13 @@ private:
 	void AddTags();
 
 	void UpdateCourtExposure(float DeltaSeconds);
+	void SetHallReconstruction(bool bNear);
 
 	float LastDaylight = -1.f;
 	float OutdoorWeight = 0.f;
 	float RoomWeight = 0.f;
 	bool bWasOutdoor = false;
 	bool bFloorRequested = false;
+	bool bInHallRange = false;
+	bool bOwnHallPreset = false;
 };

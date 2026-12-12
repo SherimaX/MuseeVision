@@ -486,6 +486,40 @@ void AChenghuaiStructure::BeginPlay()
 	LastDaylight = -1.f;
 }
 
+void AChenghuaiStructure::EndPlay(const EEndPlayReason::Type Reason)
+{
+	SetHallReconstruction(false);
+	Super::EndPlay(Reason);
+}
+
+void AChenghuaiStructure::SetHallReconstruction(bool bNear)
+{
+	if (bNear == bInHallRange) { return; }
+	bInHallRange = bNear;
+	// UE 5.8 + the bundled DLSS plugin. The default F model left moving
+	// black squares on rubbed surfaces. D keeps the reflected doorway.
+	// This selects a model only. Never force DLSS, RR, or a screen scale.
+	IConsoleVariable* Preset = IConsoleManager::Get().FindConsoleVariable(TEXT("r.NGX.DLSSRR.Preset"));
+	if (!Preset) { return; }
+	static const FName Tag(TEXT("Musee.Chenghuai.Hall"));
+	constexpr int32 ModelD = 4;
+	if (bNear)
+	{
+		// Use a tagged, removable setting below game and user config.
+		// Leave any pre-existing choice, including an explicit 0, alone.
+		if (Preset->TestFlags(ECVF_SetByMask) || Preset->GetInt() != 0) { return; }
+		Preset->Set(ModelD, ECVF_SetByScalability, Tag);
+		bOwnHallPreset = true;
+	}
+	else
+	{
+		if (!bOwnHallPreset) { return; }
+		bOwnHallPreset = false;
+		Preset->Unset(ECVF_SetByScalability, Tag);
+	}
+	UE_LOG(LogMusee, Log, TEXT("Chenghuai hall RR %s, preset %d."), bNear ? TEXT("entered") : TEXT("left"), Preset->GetInt());
+}
+
 void AChenghuaiStructure::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -506,6 +540,7 @@ void AChenghuaiStructure::UpdateCourtExposure(float DeltaSeconds)
 	float Target = 0.f, RoomTarget = 0.f;
 	UWorld* World = GetWorld();
 	APlayerCameraManager* Camera = World ? UGameplayStatics::GetPlayerCameraManager(this, 0) : nullptr;
+	bool bInRange = false;
 	if (Camera)
 	{
 		const FVector At = Camera->GetCameraLocation();
@@ -522,8 +557,14 @@ void AChenghuaiStructure::UpdateCourtExposure(float DeltaSeconds)
 		// Reading a large fitted atlas from its smallest mips mixes
 		// unrelated faces. Request this floor as the visitor crosses the
 		// inner court. Release it to normal streaming after the approach.
-		const bool bNearHall = bOnSite && In(Chenghuai::EarX0 - 3., M - Chenghuai::EarX0 + 3.,
-			Chenghuai::HallBack - 3., Chenghuai::HallFace + 11.);
+		// A metre of hysteresis avoids repeated transitions at the edge.
+		const double Margin = bInHallRange ? 1. : 0.;
+		const bool bNearHall = bOnSite && Plan.Z > -1.5
+			&& In(Chenghuai::EarX0 - 3. - Margin, M - Chenghuai::EarX0 + 3. + Margin,
+				Chenghuai::HallBack - 3. - Margin, Chenghuai::HallFace + 11. + Margin);
+		// Leave PIE, network play and shared viewports alone.
+		bInRange = bNearHall && World->WorldType == EWorldType::Game
+			&& World->GetNetMode() == NM_Standalone && World->GetNumPlayerControllers() == 1;
 		if (bNearHall && !bFloorRequested && PartMaterials.IsValidIndex(CB::FloorLarge))
 		{
 			if (UMaterialInterface* Floor = PartMaterials[CB::FloorLarge].Get())
@@ -551,6 +592,7 @@ void AChenghuaiStructure::UpdateCourtExposure(float DeltaSeconds)
 			Target = bOnWing ? 1.f : 0.f;
 		}
 	}
+	SetHallReconstruction(bInRange);
 	if ((Target > 0.5f) != bWasOutdoor)
 	{
 		bWasOutdoor = Target > 0.5f;

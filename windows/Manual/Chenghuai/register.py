@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 import re
 
+from paving import RUB, check_rub
 from timber import COATING, coating
 
 HERE = Path(__file__).resolve().parent
@@ -46,6 +47,8 @@ def read_stock(root, geometry):
         path = root / family / f"{family}.stock.json"
         stock = read_json(path)
         hashes[family] = digest(path)
+        if family in RUB:
+            check_rub(family, stock)
         for piece in stock["parts"]:
             key = piece["part"], int(piece["number"])
             if key in result or key[0] != family or geometry.get(key, [""])[0] != piece["name"]:
@@ -104,6 +107,8 @@ def summarise_stock(keys, stock, tree_ledger):
         "materials": dict(Counter(p["material"] for p in pieces)),
         "sources": len({p["source"] for p in pieces}),
         "trees": trees,
+        "finishes": {f: RUB[f] for f in sorted({p["part"] for p in pieces
+                                                if p["material"] == "Jinzhuan"})},
         "kiln": [
             [p["number"], p["seed"], *p["location_mm"], p["fired_face_mm"],
              *p["blank_mm"][:2], round(p["kiln"]["peak_c"], 1), round(p["kiln"]["grind"], 2),
