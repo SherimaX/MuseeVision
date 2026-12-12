@@ -5,6 +5,7 @@
 #include "Chenghuai/ChenghuaiPaint.h"
 #include "Chenghuai/ChenghuaiParts.h"
 #include "Chenghuai/ChenghuaiPlan.h"
+#include "Plan/MuseePlan.h"
 
 /**
  * The house (Plan board): every building's spec in its own frame, the walls, the gate, the screen wall, the festooned
@@ -649,19 +650,31 @@ namespace ChenghuaiHouse
 	void Courts(FChMeshes& Out)
 	{
 		const double Z = 0.02;
-		// The porch: city bricks on edge from the drum to the gate's steps.
+		// Pave the full depth of the Rotunda door. The clock rim is a
+		// polygon, so follow its stations exactly beneath the brass inlay.
 		{
+			constexpr double R = MuseePlan::SunClock::RingOuter;
+			constexpr double Step = 2.0 * UE_DOUBLE_PI / MuseePlan::HallOfLight::SunClockSegments;
+			constexpr double DoorHalf = 0.5 * MuseePlan::Rotunda::DoorWidthNorthSouth;
+			const int32 Half = FMath::CeilToInt32(FMath::Asin(DoorHalf / R) / Step);
+			// The porch narrows on the garden side of the jambs.
+			const double ShoulderY = -FMath::Sqrt(FMath::Square(CH::DrumOuter) - FMath::Square(CH::PorchHalf));
+			const double X = R * FMath::Sin(Half * Step);
 			TArray<FVector2D> P;
-			const double R = CH::DrumOuter + 0.002;
-			for (int32 k = 0; k <= 12; ++k)
+			P.Emplace(-CH::PorchHalf, ShoulderY);
+			P.Emplace(-X, ShoulderY);
+			for (int32 k = -Half; k <= Half; ++k)
 			{
-				const double X = -CH::PorchHalf + 2.0 * CH::PorchHalf * k / 12;
-				P.Add(FVector2D(X, -FMath::Sqrt(R * R - X * X)));
+				P.Emplace(R * FMath::Sin(Step * k), -R * FMath::Cos(Step * k));
 			}
+			P.Emplace(X, ShoulderY);
+			P.Emplace(CH::PorchHalf, ShoulderY);
 			P.Add(FVector2D(CH::PorchHalf, -17.02));
 			P.Add(FVector2D(-CH::PorchHalf, -17.02));
 			Algo::Reverse(P);
-			CP::Paving(Out, CB::CourtPath, P, -0.002);
+			// Seat the brick bed one full face relief below datum (CourtPath 3.5 mm).
+			// The 0.5 mm proud brass edging must clear even the highest crown.
+			CP::Paving(Out, CB::CourtPath, P, -0.0035);
 		}
 		// The entry yard.
 		CP::Paving(Out, CB::CourtPaving, CP::Rect(CH::YardWallX1, CH::YardN, CH::HouseInE, CH::GateN), Z);
