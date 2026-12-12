@@ -57,6 +57,7 @@ namespace ChenghuaiHall
 		double Width = 1.6;
 		bool bBack = false;       // at the back edge
 		double Going = 0.30;
+		double Paving = 0.020; // elevation of the finished approach, including raised brick paths
 	};
 
 	struct FHallSpec

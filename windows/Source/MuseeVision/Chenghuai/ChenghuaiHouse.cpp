@@ -98,7 +98,7 @@ namespace ChenghuaiHouse
 		H.bPainted = false; H.bRafterEnds = false; H.bColumns = false; H.bFrames = false;
 		H.WallPart = CB::BrickFine; H.BaseCourse = CB::BrickFine; H.bInteriorPlaster = false; H.FloorPart = CB::FloorSmall;
 		H.GableBackV = 5.36;                                        // on over the front row's corner
-		H.Steps = {{2.3, 2.4, false, 0.22}, {2.3, 2.4, true, 0.28}};
+		H.Steps = {{2.3, 2.4, false, 0.22, -0.002}, {2.3, 2.4, true, 0.28}};
 		return H;
 	}
 
@@ -146,7 +146,7 @@ namespace ChenghuaiHouse
 		// The veranda's ends open through the gables (the galleries); a door into each ear room.
 		H.GableOpenings = {{false, 0.08, 1.22, 2.45, true}, {true, 0.08, 1.22, 2.45, true},
 						   {false, 4.4, 5.6, 2.3, true}, {true, 4.4, 5.6, 2.3, true}};
-		H.Steps = {{5.5, 3.0, false, 0.25}};
+		H.Steps = {{5.5, 3.0, false, 0.25, 0.026}};
 		return H;
 	}
 

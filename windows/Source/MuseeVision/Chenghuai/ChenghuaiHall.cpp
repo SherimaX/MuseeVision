@@ -556,10 +556,11 @@ namespace ChenghuaiHall
 				const double Edge = S.bBack ? H.PlatformBack : H.PlatformFront;
 				const double Out1 = S.bBack ? 1.0 : -1.0;
 				const double U0 = S.U - 0.5 * S.Width, U1 = S.U + 0.5 * S.Width;
-				// Round 11b (Andy: "stairs looks like repetitive patterns"): each step was one box under the material's drawn
-				// joint grid, the same blocks in the same tones on every step, a checkerboard. A real 踏跺 is laid of long
-				// stones (条石), one to two metres, as the quarry gave them: each step two or three of them, the joints
-				// staggered step to step, each stone its own shade and set a hair proud or low of its neighbour.
+				// Set the contact surfaces out from the paving. A tread laps
+				// the next stone by the width of the exposed foot margin.
+				constexpr double Lap = 0.020, Bed = 0.0024, HalfJoint = 0.0015;
+				const double Apron = S.Paving + 0.006;
+				const double Run = (Risers - 1) * S.Going + Lap;
 				Kit::FPart& Stone = Out[CB::StepStone];
 				const int32 Key = FMath::RoundToInt32(S.U * 37.0 + Edge * 101.0);
 				auto Tone = [&](int32 I) -> FColor
@@ -572,7 +573,14 @@ namespace ChenghuaiHall
 				{
 					const double Top = H.Floor - k * R;
 					const double A = Edge + Out1 * (k - 1) * S.Going, B = Edge + Out1 * k * S.Going;
-					const double V0 = FMath::Min(A, B) - (S.bBack ? 0.0 : 0.02), V1 = FMath::Max(A, B) + (S.bBack ? 0.02 : 0.0);
+					const double V0 = FMath::Min(A, B) - (S.bBack ? 0.0 : Lap), V1 = FMath::Max(A, B) + (S.bBack ? Lap : 0.0);
+					const double Seat = k == Risers - 1 ? Apron : Top - R;
+					const double Bottom = Seat + Bed;
+					// The stepped backing stops behind the exposed lap, leaving
+					// room for the next tread and the bedding between courses.
+					Kit::LBox(Out[CB::BrickFine], TEXT("Tread bedding core"), L, U0, U1,
+						FMath::Min(A, B), FMath::Max(A, B), -0.080, Seat);
+					Kit::LBox(Stone, TEXT("Lime pointing"), L, U0, U1, V0 + 0.004, V1 - 0.004, Seat, Bottom);
 					// The joints along the step: lengths 0.9 to 2.1 m, starting each step at its own offset.
 					TArray<double> Cuts = {U0};
 					double At = U0 + 0.6 + 1.2 * Kit::Hash01(Key + k, 5);
@@ -585,14 +593,13 @@ namespace ChenghuaiHall
 					Cuts.Add(U1);
 					// Fitted end faces. Point the exposed joint flush to the lower
 					// stone. Carry the same profile around the worn tread nose.
-					constexpr double HalfJoint = 0.0015;
-					constexpr double Nosing = 0.012;
+					constexpr double Nosing = 0.009;
 					auto TopAt = [&](int32 J) { return Top + 0.0014 * (Kit::Hash01(Key + k * 17 + J, 21) - 0.5); };
 					auto Piece = [&](const TCHAR* Label, double A0, double A1, double Z)
 					{
 						const double V = 0.5 * (V0 + V1);
-						const double MidZ = 0.5 * (Z - 0.08);
-						Kit::Member(Stone, Label, L.P(A0, V, MidZ), L.P(A1, V, MidZ), L.V3(), V1 - V0, Z + 0.08, Nosing);
+						const double MidZ = 0.5 * (Z + Bottom);
+						Kit::Member(Stone, Label, L.P(A0, V, MidZ), L.P(A1, V, MidZ), L.V3(), V1 - V0, Z - Bottom, Nosing);
 					};
 					for (int32 j = 0; j + 1 < Cuts.Num(); ++j)
 					{
@@ -608,16 +615,34 @@ namespace ChenghuaiHall
 						}
 					}
 				}
-				// The sloping side stones (垂带), 0.3 wide.
-				const double Run = (Risers - 1) * S.Going + 0.02;
+				// The foot stones (砚窝石) project one margin past the two
+				// sloping curbs (垂带). The foot seats the end of each incline
+				// in a shallow rebate, supported above by the cheek (象眼).
+				const double Foot = Run - Lap, Toe = Run + 0.70 * S.Going;
+				auto FootPiece = [&](const TCHAR* Name, double P, double Q)
+				{
+					const double A = Edge + Out1 * Foot, B = Edge + Out1 * (Toe + Lap);
+					Kit::LBox(Stone, Name, L, P, Q, FMath::Min(A, B), FMath::Max(A, B), -0.105, Apron);
+				};
+				FootPiece(TEXT("Apron stone"), U0, S.U - HalfJoint);
+				FootPiece(TEXT("Lime pointing"), S.U - HalfJoint, S.U + HalfJoint);
+				FootPiece(TEXT("Apron stone"), S.U + HalfJoint, U1);
 				int32 SideI = 0;
 				for (const double Su : {U0 - 0.3, U1})
 				{
-					TArray<FVector2D> Side = {FVector2D(0.0, -0.08), FVector2D(Out1 * (Run + 0.05), -0.08), FVector2D(Out1 * (Run + 0.05), 0.12),
-											  FVector2D(0.0, H.Floor)};
-					if (Out1 < 0.0) { Algo::Reverse(Side); }
+					auto Section = [&](const TCHAR* Label, TArray<FVector2D> Outline)
+					{
+						for (auto& P : Outline) { P.X *= Out1; }
+						if (Out1 < 0.0) { Algo::Reverse(Outline); }
+						Kit::Extrude(Stone, Label, Outline, L.P(0.0, Edge, 0.0), L.V3(), FVector::UpVector, L.U3(), Su, Su + 0.3);
+					};
+					const double Shoulder = H.Floor - FMath::Min(0.155, 0.46 * H.Floor);
+					constexpr double Socket = -0.014;
+					Section(TEXT("Cheek stone"), {{0, -0.090}, {Foot, -0.090}, {Foot, Socket}, {0, Shoulder}});
+					Section(TEXT("Foot seat"), {{Foot, -0.105}, {Toe + Lap, -0.105}, {Toe + Lap, Apron},
+						{Toe, Apron}, {Toe, Socket}, {Foot, Socket}});
 					const int32 First = Stone.M.Positions.Num();
-					Kit::Extrude(Stone, TEXT("Side stone"), Side, L.P(0.0, Edge, 0.0), L.V3(), FVector::UpVector, L.U3(), Su, Su + 0.3);
+					Section(TEXT("Side stone"), {{0, Shoulder}, {Foot, Socket}, {Toe, Socket}, {Toe, 0.060}, {0, H.Floor}});
 					Stone.M.Paint(First, Tone(900 + SideI++));
 				}
 			}
