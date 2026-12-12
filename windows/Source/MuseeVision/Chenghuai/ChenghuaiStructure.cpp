@@ -508,6 +508,15 @@ void AChenghuaiStructure::ApplyMaterials()
 void AChenghuaiStructure::PlaceLights()
 {
 	const TArray<CB::FChLight> L = CB::Lights();
+	// A saved level may restore a shorter component array over the constructor's list. Resolve
+	// appended default subobjects by their stable names before setting transforms and intensity.
+	for (int32 i = Lamps.Num(); i < L.Num(); ++i)
+	{
+		const FName Name(*FString::Printf(TEXT("Lamp%03d"), i));
+		URectLightComponent* Added = Cast<URectLightComponent>(GetDefaultSubobjectByName(Name));
+		if (!ensure(Added)) { break; }
+		Lamps.Add(Added);
+	}
 	for (int32 i = 0; i < Lamps.Num() && i < L.Num(); ++i)
 	{
 		URectLightComponent* Light = Lamps[i];

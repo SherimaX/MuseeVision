@@ -813,6 +813,29 @@ namespace ChenghuaiHouse
 
 	// ------------------------------------------------------------------------------------------------ the whole house
 
+	/** Diffuse skylight transmitted by the paper. Stay within the clear opening between sill and head
+	 * and point into the room. The glass cases and open doors already receive their own light. */
+	void WindowLights(TArray<CB::FChLight>& Out, const FHallSpec& H)
+	{
+		// A deep veranda masks part of the sky above the main and side hall windows.
+		const double FluxPerArea = H.FacadeV > 0.01 ? 525.0 : 1250.0;
+		const double Bottom = H.Floor + 0.99;
+		const double Top = H.Floor + H.ColH - (0.9 * H.ColD + 0.20);
+		for (int32 i = 0; i < H.Bays.Num() && i + 1 < H.ColU.Num(); ++i)
+		{
+			if (H.Bays[i] != EBay::Windows || Top <= Bottom) { continue; }
+			CB::FChLight& Light = Out.AddDefaulted_GetRef();
+			Light.Name = FString::Printf(TEXT("%s window %d"), *H.Name, i);
+			Light.Centre = H.L.P(0.5 * (H.ColU[i] + H.ColU[i + 1]), H.FacadeV + 0.075, 0.5 * (Bottom + Top));
+			Light.Facing = H.L.V3();
+			Light.Along = H.L.U3();
+			Light.Width = H.ColU[i + 1] - H.ColU[i] - H.ColD - 0.32;
+			Light.Height = Top - Bottom;
+			Light.Lumens = FluxPerArea * Light.Width * Light.Height;
+			Light.bDaylit = true;
+		}
+	}
+
 	void BuildHouse(FChMeshes& Out)
 	{
 		BuildHall(Out, FrontRow());
@@ -883,6 +906,13 @@ namespace ChenghuaiBuild
 		TArray<FChLight> Out;
 		DisplayLights(Out);
 		GardenLights(Out);
+		// Append after all existing lamps to keep their saved component indices stable.
+		using namespace ChenghuaiHouse;
+		WindowLights(Out, MainHall());
+		WindowLights(Out, SideHall());
+		WindowLights(Out, Mirror(SideHall()));
+		WindowLights(Out, RearRow());
+		WindowLights(Out, FrontRow());
 		return Out;
 	}
 }
