@@ -340,10 +340,13 @@ def specs():
                                                     block_shift=1.0, scale=0.6)))
     # The rafters and the boarding over them (椽, 望板): the same iron red, darkened by a century of lamp smoke and dust
     # (the renderings' dark ceilings; the bright red bounced pink onto every wall under it).
-    # (Tuned live 2026-10-25: darker and greyer, with no drift, wear or board tint: those read as camouflage blotches. The
-    # cloudy patches left in the shade under the eaves are Lumen's GI noise there, not this material.)
-    out["RafterRed"] = paint(0x321916, 0.62, 0.15, outdoor=False, wear=0.0, variation=0.0, tone=0.0,
-                             craze=dict(colour_amount=0.05, contrast=0.4, normal=0.3, scale=0.18))
+    # Smoke-darkened boards under the overhang, with finer grain than the upright shafts.
+    soffit = MAT.merged(MAT.OAK_BOARDS, GrainAmount=0.0, FigureAmount=0.0, BoardWidth=1.0, BoardLength=40.0,
+                        BoardTone=0.0, BoardHue=0.01, BoardJoint=0.0, Variation=0.0, Roughness=0.51, ClearCoat=0.13,
+                        ClearCoatRoughness=0.24, LacquerWear=0.0, Anisotropy=0.0, Specular=0.36, PBRBlockShift=0.0)
+    out["RafterRed"] = MAT.spec("M_Ch_Wood", soffit, {"BaseColor": (0.026, 0.008, 0.0065)},
+                                photo=("CH_POST", dict(scale=1.95, colour_amount=0.53, contrast=0.65, normal=0.27,
+                                                       rough_influence=0.22, ao=0.6)))
     out["Chestnut"] = MAT.spec("M_Ch_Wood", MAT.merged(MAT.CHESTNUT_LACQUER, FootDirt=0.06, DustUp=0.06, SplashZone=0.15), {"BaseColor": lin(0x47301F)},
                                photo=("W2", MAT.OAK_PHOTO))
     # (Round 4: the atlas itself now carries the references' dark, muted 苏式 (brocade, fret, layered 箍头, a 包袱 on every
