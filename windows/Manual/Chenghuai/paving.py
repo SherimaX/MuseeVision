@@ -149,7 +149,7 @@ def inspect(saved, source, family="FloorLarge"):
             check(all(.50*w < span <= w+.001 for span in (bounds.X-bounds.x, bounds.Y-bounds.y)),
                   f"Sliver or oversize cut {key}")
         elif name == "Oil putty":
-            check(row["material"] == "OilPutty" and abs(field.Z-bounds.Z-.22) < .001
+            check(row["material"] == "OilPutty" and abs(field.Z-bounds.Z) < .001
                   and bounds.z == field.Z-80., f"Putty depth {key}")
             for box in solids_here:
                 joint = min(box.X-box.x, box.Y-box.y)
@@ -168,9 +168,6 @@ def inspect(saved, source, family="FloorLarge"):
                 objects.append((name, box))
                 if name == "Jin brick":
                     area += (box.X-box.x)*(box.Y-box.y)
-                if name == "Oil putty":
-                    # Include the measured freeboard in the coverage test.
-                    objects.append(("recess", Box(box.x, box.y, box.Z, box.X, box.Y, field.Z)))
             if name == "Jin brick":
                 bricks += 1
                 notched += len(boxes) > 1

@@ -131,7 +131,9 @@ namespace ChenghuaiFloor
 		const TArray<FRun> Rows = Courses(Lo.Y, Hi.Y, Pitch, Joint);
 		auto Set = [&](double A, double B, double C, double D, bool bJoint)
 		{
-			const FBox Tile(FVector(A, C, Bed), FVector(B, D, Hi.Z - (bJoint ? 0.00022 : 0.)));
+			// Scrape the squeezed oil paste and wet-grind the laid field
+			// as one face. The remaining local relief comes from the cut.
+			const FBox Tile(FVector(A, C, Bed), FVector(B, D, Hi.Z));
 			Fit(Floor, bJoint ? TEXT("Oil putty") : TEXT("Jin brick"), Tile, Holes);
 		};
 		double Start = Lo.X;

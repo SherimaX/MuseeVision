@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T10 · Rubbed and oiled paving",
+  "edition": "T11 · Ground clay and flush joints",
   "date": "2026-12-12",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -215,6 +215,10 @@
     "paverPutty": [
       "Beijing · Traditional floor putty ingredients",
       "https://wwj.beijing.gov.cn/bjww/resource/cms/article/bjww_366081/510683/1443072079750.pdf#page=43"
+    ],
+    "jointRub": [
+      "Beijing · Brickwork conservation, §8.4.2, trowelling and wet rubbing",
+      "https://wwj.beijing.gov.cn/bjww/resource/cms/article/363732/552295/2018011517345443015.pdf#page=72"
     ]
   },
   "records": [
@@ -988,8 +992,8 @@
       "name": "Pressed oil putty",
       "state": "Applied",
       "at": "Central hall and its west and east ear rooms",
-      "detail": "A paste of fine lime, flour, grey mineral fines and tung oil fills the dressed joints. The central field allows 10 mm across 14 pitches, about 0.71 mm at each joint. The exposed top sits 0.22 mm below the floor. Both dimensions are design choices.",
-      "finish": "Where a rubbed edge meets putty the paste fills small losses. Check walks and doorways at grazing angles. The seating of a column stays clean.",
+      "detail": "Fine lime, flour, grey mineral fines and tung oil make the putty. The main field allows 10 mm across 14 pitches. The joint is about 0.71 mm wide before filling losses along the edges. This width is a design choice.",
+      "finish": "The setter packs the joints, strikes off excess paste and rubs the floor level with water. The filler reaches the same datum as the brick. A shallow irregularity remains where paste meets the fired edge. Look along the floor from the open doors.",
       "sections": [
         "FloorLarge"
       ],
@@ -999,7 +1003,8 @@
       "sources": [
         "paverPutty",
         "finePave",
-        "laid"
+        "laid",
+        "jointRub"
       ]
     },
     {
