@@ -15,7 +15,12 @@
 #include "MuseeVision.h"
 #include "Nature/MuseeNatureActor.h"
 #include "Nature/NatureMesh.h"
+#include "Plan/MuseePlan.h"
 #include "WorldCollision.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+#include "Misc/AutomationTest.h"
+#endif
 
 namespace MuseeLawn
 {
@@ -252,6 +257,18 @@ namespace MuseeLawn
 		return Counts;
 	}
 
+	// The west passage's flush paving has no blocking volume above the ground.
+	// Keep the full footprint and blade lean off the stone. Check old surveys
+	// at placement too, since a baked map serialises its previously clear cells.
+	static bool OverlapsSalonPassage(const FVector2D& Centre, double Side)
+	{
+		constexpr double BladeReach = 0.04; // metres, as in the lawn survey
+		const double H = Side * 0.5 + BladeReach;
+		return Centre.X + H > -MuseePlan::Rotunda::WestPassageEnd
+			&& Centre.X - H < -MuseePlan::Rotunda::Radius
+			&& FMath::Abs(Centre.Y) < 0.5 * MuseePlan::Rotunda::DoorWidthWestEast + H;
+	}
+
 	/** Every instance the survey gives, with its patch mesh. */
 	void Enumerate(const AMuseeLawn& Lawn, TFunctionRef<double(const FVector2D&)> WeightAt, TFunctionRef<void(int32, const FTransform&)> Visit)
 	{
@@ -262,6 +279,7 @@ namespace MuseeLawn
 			{
 				const int32 IX = Packed & 0xFFFF, IY = int32((uint32(Packed) >> 16) & 0xFFFFu);
 				const FVector2D C = Lawn.GridOrigin + FVector2D((IX + 0.5) * S, (IY + 0.5) * S);
+				if (OverlapsSalonPassage(C, S)) { continue; }
 				const double W = WeightAt(C);
 				if (W <= 0.0) { continue; }
 				const double R = MN::Hash(IX, IY, L, 71);
@@ -482,6 +500,7 @@ int32 AMuseeLawn::Survey()
 	int64 Queries = 0, HedgeRejects = 0;
 	auto Clear = [&](const FVector2D& C, double S) -> bool
 	{
+		if (MuseeLawn::OverlapsSalonPassage(C, S)) { return false; }
 		const double H = 0.5 * S + Margin;
 		const FBox2D Box(C - FVector2D(H, H), C + FVector2D(H, H));
 		for (const FVector4& E : Exclusions)
@@ -545,3 +564,25 @@ int32 AMuseeLawn::Survey()
 	Modify();
 	return Total;
 }
+
+#if WITH_DEV_AUTOMATION_TESTS
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMuseeLawnPassageTest, "Musee.Grounds.SalonPassage",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+
+bool FMuseeLawnPassageTest::RunTest(const FString& Parameters)
+{
+	using MuseeLawn::OverlapsSalonPassage;
+	for (int32 L = 0; L < MuseeLawn::Levels; ++L)
+	{
+		const double S = MuseeLawn::TileSize(L);
+		const double H = S * 0.5;
+		TestTrue(TEXT("Paving at approach"), OverlapsSalonPassage({-10.3, 0}, S));
+		TestTrue(TEXT("Threshold overlap"), OverlapsSalonPassage({-13.4 - H + 0.01, 0}, S));
+		TestTrue(TEXT("Jamb blade lean"), OverlapsSalonPassage({-12, -1.5 - H - 0.02}, S));
+		TestFalse(TEXT("Outside the passage wall"), OverlapsSalonPassage({-12, 1.5 + H + 0.2}, S));
+		TestFalse(TEXT("No effect east of the dial"), OverlapsSalonPassage({12, 0}, S));
+		TestFalse(TEXT("No effect on garden"), OverlapsSalonPassage({6, -31}, S));
+	}
+	return true;
+}
+#endif
