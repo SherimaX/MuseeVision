@@ -20,7 +20,7 @@ class UBoxComponent;
  * material that lets the light through. The wind is in the materials: every vertex carries how
  * far it bends and its phase (see NatureMesh.h), so nothing moves on the CPU.
  *
- * Species: Birch, OrchardFruit (FruitVariant 0 cherry, 1 apple), ChinesePlum, Osmanthus, and
+ * Species: Birch, OrchardFruit (FruitVariant 0 cherry, 1 apple, 2 pomegranate), ChinesePlum, Osmanthus, and
  * Bamboo, a clump of culms at Culms.
  */
 UCLASS()
@@ -46,7 +46,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Nature")
 	FVector2D CrownRadii = FVector2D::ZeroVector;
 
-	/** OrchardFruit: 0 cherry, 1 apple. */
+	/** OrchardFruit: 0 cherry, 1 apple, 2 pomegranate. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Nature")
 	int32 FruitVariant = 0;
 

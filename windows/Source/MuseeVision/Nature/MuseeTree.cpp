@@ -228,6 +228,48 @@ namespace MuseeTreeGen
 	}
 
 	/** The season's look, after the Swift's colours (Shared/Wings/HallOfLight.swift, ChineseWing.swift). */
+	/** Pruned Punica granatum, grown in a tub. Keep the low fork, twisted wood and
+	 *  long, fine shoots in metre scale even when the whole tree is under two metres. */
+	FSpec PomegranateSpec()
+	{
+		FSpec S = OrchardSpec(true);
+		S.Height = 1.9; S.CrownCentre = 1.35; S.CrownH = 0.75; S.CrownV = 0.55;
+		S.TrunkRadius = 0.052; S.TrunkTip = 0.34; S.Flare = 0.46; S.FlareLobes = 6; S.Gnarl = 0.13;
+		S.Lean = 9; S.Wander = 8; S.TrunkZigzag = 2; S.TrunkFrac = 0.45; S.Follow = 0.35;
+		S.TrunkSegments = 12; S.TrunkSides = 24; S.MinRadius = 0.0009;
+		FLevel& Arms = S.Levels[0];
+		Arms.Count = 6; Arms.Start = 0.39; Arms.AngleLow = 44; Arms.Angle = 22;
+		Arms.AngleVar = 11; Arms.Radius = 0.62; Arms.Length = 0.86; Arms.LengthVar = 0.17;
+		Arms.Zigzag = 6; Arms.Sides = 12;
+		FLevel& Shoots = S.Levels[1];
+		Shoots.Density = 13; Shoots.Start = 0.20; Shoots.Length = 0.53; Shoots.LengthTaper = 0.48;
+		Shoots.Angle = 43; Shoots.AngleVar = 16; Shoots.Gravity = 18; Shoots.Up = 12;
+		FLevel& Sprays = S.Levels[2];
+		Sprays.Density = 20; Sprays.Start = 0.14; Sprays.Length = 0.54; Sprays.Radius = 0.52;
+		Sprays.Gravity = 15; Sprays.Up = 10; Sprays.Angle = 41;
+		FLevel& Tips = S.Levels[3];
+		Tips.Density = 15; Tips.Length = 0.55; Tips.Angle = 38; Tips.Gravity = 10; Tips.Up = 8;
+		S.LeafLevel = 2; S.LeafStart = 0.22; S.LeafCount = 6700;
+		S.LeafLength = 0.054; S.LeafAspect = 0.345; S.LeafAngle = 46; S.LeafDroop = 0.15;
+		S.LeafFold = 0.22; S.LeafCurl = 0.105; S.LeafRows = 2;
+		S.Bark = TEXT("MI_Bark_Plum"); S.LeafMaterial = TEXT("MI_Leaf_Bamboo");
+		return S;
+	}
+
+	FLook PomegranateLook(EMuseeNatureSeason Season)
+	{
+		FLook L;
+		if (Season == EMuseeNatureSeason::Winter) { L.LeafAmount = 0; return L; }
+		L.LeafColours = Palette({0x424F24, 0x536637, 0x4B5A2F, 0x5E6A33, 0x4A6035, 0x697236});
+		if (Season == EMuseeNatureSeason::Spring) { L.LeafAmount = 0.55; L.LeafScale = 0.8; return L; }
+		const bool bRipe = Season == EMuseeNatureSeason::Autumn;
+		L.FruitCount = 12; L.FruitRadius = bRipe ? 0.048 : 0.038;
+		L.FruitElong = 1.04; L.Stalk = 0.016;
+		L.FruitColours = bRipe ? Palette({0x9A3926, 0xA54230, 0xC46743})
+							   : Palette({0xB38643, 0x9D8D45, 0xB26437, 0xA3522F});
+		return L;
+	}
+
 	FLook LookFor(EMuseeTreeSpecies Kind, bool bApple, EMuseeNatureSeason Now, int32 Term)
 	{
 		FLook L;
@@ -585,10 +627,11 @@ namespace MuseeTreeGen
 				  const FLinearColor& LeafTint = FLinearColor::White, double LeafVariation = 0.0)
 	{
 		const bool bApple = Variant == 1;
+		const bool bPomegranate = Kind == EMuseeTreeSpecies::OrchardFruit && Variant == 2;
 		FSpec Spec;
 		switch (Kind)
 		{
-		case EMuseeTreeSpecies::OrchardFruit: Spec = OrchardSpec(bApple); break;
+		case EMuseeTreeSpecies::OrchardFruit: Spec = bPomegranate ? PomegranateSpec() : OrchardSpec(bApple); break;
 		case EMuseeTreeSpecies::ChinesePlum: Spec = PlumSpec(); break;
 		case EMuseeTreeSpecies::Osmanthus: Spec = OsmanthusSpec(); break;
 		default: Spec = BirchSpec(); break;
@@ -602,7 +645,7 @@ namespace MuseeTreeGen
 
 		FGrower G(Spec, Seed * 7919 + 101, TreeH, CrownCentre, CrownRadii, Keep, KeepFrom);
 		G.Run();
-		const FLook Look = LookFor(Kind, bApple, Now, Term);
+		const FLook Look = bPomegranate ? PomegranateLook(Now) : LookFor(Kind, bApple, Now, Term);
 		FRandomStream& Rng = G.Rng;
 		const int32 MaxLevel = FMath::Max(1, Spec.Levels.Num());
 

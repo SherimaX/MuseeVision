@@ -516,6 +516,14 @@ def leaf_props(species, seed):
     return {"leaf_tint": unreal.LinearColor(t[0] * k, t[1] * k, t[2] * k, 1.0), "leaf_variation": LEAF_VARIATION}
 
 
+def configure_plant(actor):
+    """Settings shared between initial planting and a single-plant refresh."""
+    if actor.get_actor_label() in {"Pomegranate_W", "Pomegranate_E"}:
+        actor.set_editor_property("fruit_variant", 2)
+        actor.set_editor_property("follow_today", False)
+        actor.set_editor_property("solar_term", 10)
+
+
 def plants(eas):
     import nature as N
     sp = N.Spawner(True)
@@ -713,12 +721,10 @@ def plants(eas):
             soil.tags = [unreal.Name(TAG), unreal.Name(WING)]
             soil.get_component_by_class(unreal.StaticMeshComponent).set_material(0, unreal.load_asset(f"{CH_MATS}/MI_Ch_GardenGround"))
             a = sp.spawn("MuseeTree", label, "Chenghuai", N.cm(x, -42.6, 0.41), {
-                "species": N.enum("MuseeTreeSpecies", "ORCHARD_FRUIT"), "fruit_variant": 1, "seed": 740 + int(x), "tree_height": 1.9,
+                "species": N.enum("MuseeTreeSpecies", "ORCHARD_FRUIT"), "fruit_variant": 2, "seed": 740 + int(x), "tree_height": 1.9,
                 "crown_height": 1.35, "crown_radii": N.v2(0.75, 0.55), **leaf_props("ORCHARD_FRUIT", 740 + int(x))})
             if a:
-                # (Round 5: green with fruit, as the court's trees, not today's yellow.)
-                N.set_prop(a, "follow_today", False)
-                N.set_prop(a, "solar_term", 10)   # (round 11: the potted ones keep summer's fruit, as the reference's pomegranates)
+                configure_plant(a)
                 a.tags = list(a.tags) + [unreal.Name(TAG)]
                 n += 1
     except Exception as ex:  # noqa: BLE001

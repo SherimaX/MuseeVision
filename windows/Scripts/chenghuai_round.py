@@ -6,6 +6,8 @@ One Chenghuai round in one editor session, touching this wing only (the other ro
     materials  chenghuai.py's materials step (MI_Ch_*, the pond, the paper)
     works      the works, their mounts and the plants again (chenghuai_works.py)
     part=NAME  update just that material instance (repeatable), without regenerating geometry
+    plant=NAME rebake only these existing Chenghuai nature actors (repeatable, exact label).
+               Use meshes for geometry-only changes. Omit it to persist revised planting settings.
     structure  rebuild just the architecture (with optional part=NAME updates)
     meshes     with structure, skip the level save when the same static meshes and material slots are reused.
                For geometry-only edits. Omit this option when changing the actor or its components.
@@ -41,6 +43,9 @@ def main(argv):
     import chenghuai
     parts = [s.split("=", 1)[1] for s in steps if s.startswith("part=")]
     selected = {s.split("=", 1)[1] for s in steps if s.startswith("only=")}
+    plants = {s.split("=", 1)[1] for s in steps if s.startswith("plant=")}
+    if plants and ("structure" in steps or "works" in steps or "" in plants):
+        raise RuntimeError("Specify the plants by name, separately from structure or works")
     if selected and ("structure" not in steps or "meshes" not in steps or "works" in steps):
         raise RuntimeError("only= requires the structure meshes commandlet")
     if parts:
@@ -56,7 +61,7 @@ def main(argv):
             if not parent or not chenghuai.MAT.material_instance("MI_Ch_" + name, chenghuai.FOLDER, parent, spec, {}):
                 raise RuntimeError("Cannot update " + name)
         log(f"updated {parts} in {time.time() - t0:.2f} s")
-        if "structure" not in steps and "works" not in steps and "materials" not in steps:
+        if not plants and not {"structure", "works", "materials"}.intersection(steps):
             return
     if "materials" in steps:
         chenghuai.make_materials(rebuild_masters="masters" in steps)   # ("masters": the four Ch graphs rebuilt too)
@@ -69,6 +74,12 @@ def main(argv):
 
     def targets():
         actors = wing_actors(eas)
+        if plants:
+            found = [a for a in actors if a.get_actor_label() in plants and "musee.nature" in map(str, a.tags)]
+            missing = plants - {a.get_actor_label() for a in found}
+            if missing or len(found) != len(plants):
+                raise RuntimeError(f"Missing or duplicate Chenghuai plants: {missing}, found {len(found)}")
+            return found
         if "structure" in steps and "works" not in steps:
             actors = [a for a in actors if a.get_class().get_path_name() == chenghuai.CLASS]
             if len(actors) != 1:
@@ -85,6 +96,14 @@ def main(argv):
         chenghuai_works.main(eas)
         log(f"works and plants at {time.time() - t0:.0f} s")
     todo = [a for a in targets() if not lib.why_not_bakeable(a)]
+    if plants:
+        if len(todo) != len(plants):
+            raise RuntimeError("At least one selected plant cannot be baked")
+        if "meshes" not in steps:
+            import chenghuai_works
+            for actor in todo:
+                chenghuai_works.configure_plant(actor)
+
     def bindings(actor):
         # Snapshot strings before BakeActors replaces the component objects in memory.
         items = []
@@ -96,8 +115,11 @@ def main(argv):
                 items.append((mesh.get_path_name(), slots))
         return sorted(items)
 
-    only_meshes = "meshes" in steps and "structure" in steps and "works" not in steps and len(todo) == 1
-    before = bindings(todo[0]) if only_meshes else []
+    def mesh_bindings():
+        return sorted(item for actor in todo for item in bindings(actor))
+
+    only_meshes = "meshes" in steps and (plants or ("structure" in steps and "works" not in steps))
+    before = mesh_bindings() if only_meshes else []
     if selected:
         # The editor bake library honours musee.nobake. These tags exist only in this
         # commandlet process. Never save this temporary actor or any partial level.
@@ -118,7 +140,9 @@ def main(argv):
     log(f"baked {len(todo)} actors ({made} mesh components) at {time.time() - t0:.0f} s")
     if "structure" in steps and not made:
         raise RuntimeError("Chenghuai structure bake failed")
-    if before and made == len(before) and bindings(todo[0]) == before:
+    if plants and (made < len(plants) or not all(lib.is_baked(a) for a in todo)):
+        raise RuntimeError("Incomplete plant bake")
+    if before and made == len(before) and mesh_bindings() == before:
         # BakeActors saved the external mesh packages. The level already points at them.
         log("same mesh and material bindings, skipped level save")
         return
