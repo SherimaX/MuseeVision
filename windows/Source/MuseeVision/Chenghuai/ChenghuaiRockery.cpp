@@ -187,7 +187,11 @@ namespace ChenghuaiRockery
 		Part.Begin(TEXT("Edge rock"));
 		// (11m: at 0.5-0.75 / 0.4-0.6 and 7 % of waves they read as pale pillows. Boxier now, as the references' bank
 		// stones are blocks with flattish faces, and their waves stronger, a few sharp enough to read as old breaks.)
-		constexpr int32 NU = 28, NV = 14;
+		constexpr int32 NU = 28, BodyRings = 14;
+		// A squashed sphere has almost no samples at the equator. Add rings only on
+		// bank stones that cross the water, so the damp band follows the waterline.
+		const int32 Extra = C.Z - RZ <= Water + 0.12 ? 3 : 0;
+		const int32 NV = BodyRings + 2 * Extra;
 		const double EH = 0.28 + 0.2 * Kit::Hash01(Seed, 41), EV = 0.22 + 0.15 * Kit::Hash01(Seed, 43);
 		FVector Dirs[6];
 		double Freq[6], Phase[6], Amp[6];
@@ -204,7 +208,7 @@ namespace ChenghuaiRockery
 		auto Sp = [](double X, double E) { return FMath::Sign(X) * FMath::Pow(FMath::Abs(X), E); };
 		auto At = [&](double U, double V) -> FVector
 		{
-			const double Th = 6.2831853 * U, Ph = -1.5707963 + 3.1415927 * V;
+			const double Th = 2.0 * UE_DOUBLE_PI * U, Ph = UE_DOUBLE_PI * (V - 0.5);
 			const double CP = FMath::Cos(Ph);
 			FVector D(Sp(CP, EV) * Sp(FMath::Cos(Th), EH), Sp(CP, EV) * Sp(FMath::Sin(Th), EH), Sp(FMath::Sin(Ph), EV));
 			double Bump = 0.0;
@@ -219,7 +223,13 @@ namespace ChenghuaiRockery
 		const double Circ = 3.1415927 * (RX + RY);
 		Kit::GridPatch(Part.M, NU, NV, [&](int32 I, int32 J, FVector& P, FVector& N, FVector2D& UV)
 		{
-			const double U = double(I) / NU, V = double(J) / NV;
+			const double U = double(I) / NU;
+			const int32 Ring = J - NV / 2, FromCentre = FMath::Abs(Ring);
+			// Invert the signed-power profile to place the in-between rings at known heights.
+			const double D = FromCentre <= Extra
+				? FMath::Asin(FMath::Pow(0.145 * FromCentre, 1.0 / EV)) / UE_DOUBLE_PI
+				: double(FromCentre - Extra) / BodyRings;
+			const double V = 0.5 + (Ring < 0 ? -D : D);
 			P = At(U, V);
 			if (J == 0 || J == NV) { N = FVector(0, 0, J == 0 ? -1.0 : 1.0); }
 			else
@@ -237,8 +247,11 @@ namespace ChenghuaiRockery
 		while (M.Colors.Num() < M.Positions.Num()) { M.Colors.Add(FColor::White); }
 		for (int32 i = M.Positions.Num() - (NU + 1) * (NV + 1); i < M.Positions.Num(); ++i)
 		{
-			const double Wet = FMath::Clamp((Water + 0.12 - M.Positions[i].Z) / 0.12, 0.0, 1.0);
-			const uint8 V = static_cast<uint8>(255.0 * Tone * (1.0 - 0.4 * Wet));
+			// The generated mesh stores centimetres. Site geometry and water level are in metres.
+			const FVector P = M.Positions[i] / SalonKit::MetresToCm;
+			const double Line = Water + 0.132 + 0.021 * FMath::Sin(13.0 * P.X + 7.0 * P.Y);
+			const double Wet = FMath::SmoothStep(0.0, 0.095, Line - P.Z);
+			const uint8 V = static_cast<uint8>(255.0 * Tone * (1.0 - 0.56 * Wet));
 			M.Colors[i] = FColor(V, V, V, 255);
 		}
 	}
