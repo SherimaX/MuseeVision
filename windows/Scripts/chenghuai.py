@@ -723,6 +723,24 @@ def make_pond():
     return mi
 
 
+def make_basin():
+    """Calmer, clearer water in the half-metre deep ceramic bowl."""
+    parent = pond_parent()
+    path = f"{FOLDER}/MI_Ch_Basin"
+    mi = unreal.load_asset(path) if EAL.does_asset_exist(path) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(
+        "MI_Ch_Basin", FOLDER, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    MEL.set_material_instance_parent(mi, parent)
+    for name, value in {"SurfaceCoverage": 0.015, "Ripple": 0.0075, "Roughness": 0.038,
+                        "ColorScaleBehindWater": 0.94}.items():
+        MEL.set_material_instance_scalar_parameter_value(mi, name, value)
+    MEL.set_material_instance_vector_parameter_value(mi, "Absorption", unreal.LinearColor(0.0082, 0.0088, 0.0118, 1))
+    MEL.set_material_instance_vector_parameter_value(mi, "Scattering", unreal.LinearColor(0.00122, 0.00125, 0.00098, 1))
+    MEL.update_material_instance(mi)
+    if not EAL.save_loaded_asset(mi):
+        raise RuntimeError("Cannot save water for the courtyard bowl")
+    return mi
+
+
 def make_case_glass():
     """
     M_Ch_CaseGlass: the cases' anti-reflective low-iron laminated glass (Hang board). The museum's M_Glass (Thin
@@ -777,6 +795,8 @@ def make_materials(rebuild_masters=False):
             made.append(part)
     if make_pond():
         made.append("MI_Ch_Pond")
+    if make_basin():
+        made.append("MI_Ch_Basin")
     import chenghuai_botany
     chenghuai_botany.make_leaves(rebuild_masters)
     chenghuai_botany.make_fruit(rebuild_masters)

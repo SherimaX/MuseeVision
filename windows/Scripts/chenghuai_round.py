@@ -6,6 +6,7 @@ One Chenghuai round in one editor session, touching this wing only (the other ro
     materials  chenghuai.py's materials step (MI_Ch_*, the pond, the paper)
     works      the works, their mounts and the plants again (chenghuai_works.py)
     part=NAME  update just that material instance (repeatable), without regenerating geometry
+    basin      assign the small basin water to the court bowl, without rebuilding other works
     plant=NAME rebake only these existing Chenghuai nature actors (repeatable, exact label).
                Use meshes for geometry-only changes. Omit it to persist revised planting settings.
     structure  rebuild just the architecture (with optional part=NAME updates)
@@ -60,6 +61,9 @@ def main(argv):
                 import chenghuai_botany
                 chenghuai_botany.make_fruit("masters" in steps)
                 continue
+            if name == "Basin":
+                chenghuai.make_basin()
+                continue
             if name == "Pond":
                 if not chenghuai.make_pond():
                     raise RuntimeError("Cannot update the pond")
@@ -69,7 +73,7 @@ def main(argv):
             if not parent or not chenghuai.MAT.material_instance("MI_Ch_" + name, chenghuai.FOLDER, parent, spec, {}):
                 raise RuntimeError("Cannot update " + name)
         log(f"updated {parts} in {time.time() - t0:.2f} s")
-        if not plants and not {"structure", "works", "materials"}.intersection(steps):
+        if not plants and not {"structure", "works", "materials", "basin"}.intersection(steps):
             return
     if "materials" in steps:
         chenghuai.make_materials(rebuild_masters="masters" in steps)   # ("masters": the four Ch graphs rebuilt too)
@@ -78,6 +82,18 @@ def main(argv):
     eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     if not les.load_level(P.MAP_PATH):
         raise RuntimeError("Cannot load the museum map")
+    if "basin" in steps:
+        if plants or {"structure", "works", "meshes"}.intersection(steps):
+            raise RuntimeError("Run the basin step separately")
+        import chenghuai_works
+        bowls = [a for a in wing_actors(eas) if a.get_actor_label() == "Fish bowl water"]
+        if len(bowls) != 1:
+            raise RuntimeError(f"Expected one courtyard bowl surface, found {len(bowls)}")
+        chenghuai_works.set_basin_water(bowls[0])
+        if not les.save_current_level():
+            raise RuntimeError("Cannot save bowl water")
+        log(f"updated the courtyard bowl in {time.time() - t0:.2f} s")
+        return
     lib = unreal.MuseeBakeLibrary
 
     def targets():

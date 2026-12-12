@@ -516,6 +516,15 @@ def leaf_props(species, seed):
     return {"leaf_tint": unreal.LinearColor(t[0] * k, t[1] * k, t[2] * k, 1.0), "leaf_variation": LEAF_VARIATION}
 
 
+def set_basin_water(actor):
+    component = actor.get_component_by_class(unreal.StaticMeshComponent)
+    water = unreal.load_asset(f"{CH_MATS}/MI_Ch_Basin")
+    if not component or not water:
+        raise RuntimeError("Missing fish bowl surface or water material")
+    component.set_material(0, water)
+    component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+
+
 def configure_plant(actor):
     """Settings shared between initial planting and a single-plant refresh."""
     if actor.get_actor_label() in {"Pomegranate_W", "Pomegranate_E"}:
@@ -710,9 +719,7 @@ def plants(eas):
         bowl.set_actor_scale3d(unreal.Vector(1.06, 1.06, 0.01))
         bowl.set_actor_label("Fish bowl water")
         bowl.tags = [unreal.Name(TAG), unreal.Name(WING), unreal.Name("musee.nobake")]
-        wc = bowl.get_component_by_class(unreal.StaticMeshComponent)
-        wc.set_material(0, unreal.load_asset(f"{P.MATERIALS}/MI_Water_Garden"))
-        wc.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+        set_basin_water(bowl)
         for label, x in (("Pomegranate_W", -11.6), ("Pomegranate_E", -6.8)):
             place_vessel(eas, profiles, "tub", None, x, -42.6, 0.0, stand=False, solid=True)
             soil = mesh_actor(eas, unreal.load_asset("/Engine/BasicShapes/Cylinder"), cm(x, -42.6, 0.405))
