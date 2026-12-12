@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>澄懷 · Chenghuai | Materials</title>
+<style>
+:root{--paper:#f8f6ef;--bone:#f1eee3;--ink:#1b322c;--green:#214e44;--faint:#626c62;--red:#923c28;--gold:#bf9b62;--rule:#d6d5c8;--serif:Georgia,"Songti SC","Noto Serif CJK SC",SimSun,serif;--sans:"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 var(--sans);color:var(--ink);background:var(--paper)}button,select,input{font:inherit;color:inherit}
+button,select{cursor:pointer}button{border:0;background:none}button:hover,a:hover{text-decoration:underline;text-underline-offset:4px}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+a{color:var(--green);text-underline-offset:3px}h1,h2,h3,p{margin:0}small,.eyebrow,.muted{color:var(--faint)}.eyebrow{font:600 11px/1.5 var(--sans);letter-spacing:.15em;text-transform:uppercase}h1,h2,h3{font:normal 1em/1.14 var(--serif)}
+.wrap{width:min(95%,1560px);margin:auto}header{color:#f5f0dd;background:#193b33;border-bottom:3px solid var(--gold)}.title,.brand,.tools,.between,.ctrl,.locus,.stats,.topic{display:flex;align-items:center;gap:16px}.between,.title{justify-content:space-between}.title{padding:22px 0}.seal{border:1px solid #efccad;box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 4px #d8b396;background:#953b29;color:#fff1dc;display:grid;place-content:center;width:43px;height:57px;line-height:1.15;font:20px/1.1 var(--serif)}
+header .eyebrow{color:#d7c29f}.brand h1{font-size:clamp(23px,2vw,34px);letter-spacing:-.45px}.brand>div:last-child{display:grid;gap:4px}.meta{text-align:right;font-size:13px;color:#e7e8d8}
+.tools{padding:18px 0 14px;border-bottom:1px solid var(--rule);gap:10px;flex-wrap:wrap}.tools input,.tools select{background:#fffefa;border:1px solid #c3c8bd;border-radius:3px;padding:10px 13px;min-width:0}.tools input{flex:1 1 310px}.tools select{min-width:150px}.tools button{padding:7px;color:var(--red)}.tools .eyebrow{margin-left:auto;white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(280px,31%) minmax(0,1fr);align-items:start}nav{min-width:0;padding-right:22px;position:sticky;top:0;height:calc(100vh - 18px);display:flex;flex-direction:column}nav>.between{padding:17px 0 12px;border-bottom:1px solid #9fa99d}.between .eyebrow{letter-spacing:.11em}.count{font-variant-numeric:tabular-nums;font-size:13px;color:var(--red)}
+#list{min-width:0;overflow-x:hidden;overflow-y:auto;padding-right:5px;scrollbar-color:#bfbcaa transparent;scrollbar-width:thin}.row{text-align:left;width:100%;border-bottom:1px solid var(--rule);display:block;padding:13px 12px;border-left:3px solid transparent;background:none}.row:hover{background:#f0efe7;text-decoration:none}.row[aria-current=true]{background:#e6eade;border-left-color:var(--red)}.row .zh{font:17px/1.32 var(--serif);letter-spacing:.06em;margin-right:6px}.row .en{font:17px/1.25 var(--serif);margin-top:3px}.row .tip{font-size:12px;line-height:1.4;color:var(--faint);margin-top:6px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.badge{border:1px solid currentColor;border-radius:2px;color:#44695d;font-size:11px;font-weight:600;letter-spacing:.04em;padding:1px 6px;white-space:nowrap}.Selected{color:#8e4228}.Proxy{color:#785722}.Grown{color:white;background:#275d4d;border-color:#275d4d}.Hidden,.Seasonal{color:#575e6e}
+article{min-width:0;padding:24px 0 0 clamp(24px,3vw,52px);border-left:1px solid var(--rule)}.topic{color:var(--red);margin-bottom:10px;flex-wrap:wrap;gap:10px}.topic .eyebrow{color:var(--red)}h2{font-size:clamp(28px,3vw,48px);letter-spacing:-.03em}h2 span{font:normal .87em var(--serif);letter-spacing:.05em;margin-right:.42em}.where{font-size:16px;color:var(--faint);margin:8px 0 20px}.bodygrid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(230px,.82fr);gap:clamp(19px,2.9vw,44px)}.notes{border-top:1px solid var(--ink);padding-top:16px}.notes p{font-size:16px;line-height:1.55;max-width:66ch;margin:5px 0 17px}.stats{gap:16px;flex-wrap:wrap;border-top:1px solid var(--rule);padding:12px 0}.stats div{min-width:77px}.stats b{display:block;font:normal 30px/1.05 var(--serif);font-variant-numeric:tabular-nums}.stats small{font-size:12px}.notice{border-left:2px solid var(--gold);font-size:13px;padding-left:11px;color:#69543b;line-height:1.5}
+figure{margin:0;background:#eeece3;padding:14px 16px 12px;border:1px solid var(--rule);align-self:start}figure svg{display:block;max-height:360px;width:100%;margin:5px auto 0}figcaption{font-size:12px;color:var(--faint);border-top:1px solid var(--rule);padding-top:8px}.legend{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:4px}
+details{border-top:1px solid var(--rule);margin:0}section.more{margin:16px 0 24px}summary{cursor:pointer;padding:12px 0;font-weight:600;overflow-wrap:anywhere}summary::marker{color:var(--red)}.fold{padding:0 0 16px;font-size:14px;line-height:1.65;overflow-wrap:anywhere}.fold p+p{margin-top:7px}#detail .refs{margin-top:10px}.refs a{margin:4px 0;display:block}.chip{font:12px/1.55 Consolas,monospace;display:inline-block;padding:2px 6px;background:var(--bone);margin:1px;border-radius:2px;max-width:100%;overflow-wrap:anywhere}.scroller{overflow:auto;max-height:360px;margin-top:10px}table{border-spacing:0;font-size:13px;white-space:nowrap;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 12px 7px 5px;border-bottom:1px solid var(--rule)}th{position:sticky;top:0;background:#e9e7dc}tbody tr:hover{background:#edeadf}.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:4px 17px}.items div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--rule)}.items b{font-weight:600}#empty{font:22px/1.45 var(--serif);padding:30px 0}.small-links{display:flex;gap:6px;flex-wrap:wrap}.small-links button{border:1px solid var(--rule);padding:3px 10px;font-size:13px;border-radius:3px;background:#f5f2ea}
+#guide{margin:5px 0 0}.help{padding:3px 0 18px;max-width:90ch;font-size:14px}.help p{margin-bottom:9px}footer{border-top:1px solid var(--rule);padding:14px 0 26px;color:var(--faint);font-size:12px}#detail{scroll-margin:18px}#return{display:none}.tiny{font-size:12px;color:var(--faint);line-height:1.65}.sectiontitle{font:23px/1.24 var(--serif);margin:20px 0 10px}
+@media(max-width:1050px){.bodygrid{grid-template-columns:1fr}figure svg{height:300px}article{padding-left:22px}.tools .eyebrow{display:none}nav{padding-right:15px}.row .en{font-size:16px}}
+@media(max-width:700px){.wrap{width:91%}.brand{gap:10px}.brand h1{font-size:23px}.brand .eyebrow{letter-spacing:.09em;font-size:9px}.meta{display:none}.title{padding:17px 0}.seal{font-size:17px;width:37px;height:49px}main{display:block}nav{height:auto;position:static;padding:0}#list{max-height:37vh;border-bottom:1px solid #acb1a6}.row{padding:9px}.row .tip{margin-top:3px}.row .zh{font-size:15px}.tools{gap:7px;padding-top:12px}.tools input{flex-basis:100%;width:100%}.tools select{width:36%;max-width:43%;font-size:13px;padding:10px 2px;min-width:0;flex:1}.tools button{font-size:13px}.topic{gap:7px}.where{font-size:15px}.notes p{font-size:15px}.notes{padding-top:11px}article{padding:16px 0;border:0}.stats b{font-size:25px}h2{font-size:27px}h2 span{display:block;font-size:24px;margin-bottom:5px}#return{display:block;margin-left:auto;font-size:13px}.ctrl{flex-wrap:wrap}.bodygrid{gap:13px}.stats{gap:9px}.stats small{font-size:11px}figure svg{height:292px}figure,.notes,.bodygrid{min-width:0}.notes p,.where,h2{overflow-wrap:anywhere}}
+@media print{.tools,nav,#guide,#return,footer,.small-links{display:none}main,.bodygrid{display:block}article{padding:12px 0;border:0}figure{break-inside:avoid}header,.title{background:white;color:var(--ink)}figure svg{height:230px}.scroller{max-height:none;overflow:visible}details{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap title"><div class="brand"><div class="seal" lang="zh" aria-hidden="true">澄<br>懷</div><div><div class="eyebrow">Musée Vision  &nbsp;/&nbsp;  Chinese wing</div><h1>Chenghuai &nbsp;·&nbsp; Materials</h1></div></div><div class="meta" id="edition"></div></div></header>
+<div class="wrap">
+<div id="filters" class="tools" role="search">
+<input type="search" id="q" autocomplete="off" aria-label="Search objects or locations" placeholder="Search stairs, pillars, wood, 金丝楠 …">
+<select id="family" aria-label="Material family"><option value="">All families</option></select>
+<select id="state" aria-label="Installation status"><option value="">All statuses</option></select>
+<button id="reset">Clear</button><span class="eyebrow" id="totals"></span>
+</div>
+<details id="guide"><summary>About this survey &nbsp;·&nbsp; How to read the entries</summary><div class="help" id="notes"></div></details>
+<main>
+<nav aria-label="Material index"><div class="between"><span class="eyebrow">Index &nbsp; / &nbsp; 目录</span><span class="count" role="status" id="found"></span></div><div id="list"></div></nav>
+<article id="detail" aria-label="Material detail"></article>
+</main>
+<footer id="foot"></footer></div>
+<script type="application/json" id="data">%%REGISTRY%%</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const db = JSON.parse($('data').textContent);
+const rows = db.records;
+const fmt = n => n.toLocaleString("en-US");
+const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const all = (a, f) => a.map(f).join('');
+const sort = o => Object.entries(o).sort(([a],[b])=>a.localeCompare(b));
+const badge = row => '<span class="badge '+row.state+'">'+esc(row.state)+'</span>';
+const metric = (n,label) => '<div><b>'+fmt(n)+'</b><small>'+esc(n===1 ? label.replace(/s$/,'') : label)+'</small></div>';
+function option(id, key, display) {
+  const opt = document.createElement('option');
+  opt.value=key; opt.textContent=display; $(id).append(opt);
+}
+Object.entries(db.families).forEach(([k,v])=>option('family',k,k+' · '+v));
+Object.keys(db.status).forEach(k=>option('state',k,k));
+$('edition').innerHTML = '<div class="eyebrow">'+esc(db.date)+'</div><div>'+esc(db.edition)+'</div>';
+$('totals').textContent=rows.length+' entries  ·  '+fmt(db.counts.groups)+' groups';
+$('foot').textContent='Musée Vision   /   '+db.capture+'   ·   '+db.counts.actors+' actors   ·   '+db.counts.sections+' structural material sections   ·   '+db.counts.visible+' visible material names';
+$('notes').innerHTML='<p>'+esc(db.description)+'</p><p>The highlighted plan shows the extents of structural groups and the centres of placed objects. North is up. Dense assemblies are simplified. The pond outline is its bounding box. A single building component can contain thousands of groups, and a planting group can contain many stems.</p><p>Layers and design selections share locations. Do not add the counts across entries. A material slot records a binding, not proof that the surface is visible from a particular viewpoint. Browse the proposed changes with the Selected filter.</p>'+
+all(Object.entries(db.status),([s,v])=>'<p><strong>'+esc(s)+'</strong> &nbsp; '+esc(v)+'</p>')+
+'<p>Press / to search and Esc to clear. Each entry has a permanent link in the address bar. The guide works offline. Reference links require an internet connection.</p>'+
+'<details><summary>Survey identifiers</summary>'+all(Object.entries(db.hashes),([k,v])=>'<p>'+esc(k)+' <code class="chip">'+esc(v)+'</code></p>')+'</details>';
+const aliases = {
+ pine:'wood timber pillar post red 红柱 柱子 柱材 红松 木材 hong song hong songmu',nan:'wood timber pillar post nanmu jinsinan jinsinanmu nan mu golden silk 楠木 金絲楠 金絲楠木 金丝楠木 澄怀堂 柱子',
+ hua:'wood huanghuali huang hua li table desk yellow rosewood 黄花梨 黃花梨 画案',zitan:'wood purple sandalwood zi tan sandalwood joinery screen 紫檀 屏风',
+ stairs:'stairs stairway steps treads riser 阶梯 台阶 臺階 楼梯',bases:'wood pillar column plinth footing post 顶石 鼓镜 柱顶石 柱子',kerb:'stone step threshold 石阶 台基',lime:'stairs seam mortar 台阶 灰缝',
+ 'post-red':'wood red pillar lacquer paint oil 红柱 油漆 丹漆 柱子',ground:'wood pillar plaster paint lacquer 柱子',wax:'polish beeswax finishing',framewood:'wood timber post beam 柱子 门 楼',
+ mainfloor:'floor tile indoor interior main hall 方砖 地面 地砖 金砖 地板',smallfloor:'floor tile indoor interior patio 方砖 地面 地砖 地板',goldbrick:'tile gold floor jin zhuan jinzhuan 金砖 金磚 地砖 地板',pan:'tile verge eave roof 屋顶 瓦当',path:'threshold entrance porch door 甬道',pond:'garden reflection water 池塘',basin:'water lotus pond 金鱼',taihu:'garden limestone rock grotto rockery 太湖石 假山',lingbi:'lingbi rock garden 靈璧石',mondo:'plant grass courtyard 草坪',pom:'pomegranate pots plant 石榴树 石榴樹'
+};
+const normalise = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[-_.]/g,' ');
+const searchable = new Map(rows.map(r=>[r.id,normalise([r.id,aliases[r.id]||'',r.name,r.zh,r.at,r.category,db.families[r.category],r.state,r.detail,r.finish,...r.labels,...r.slots,...Object.keys(r.parts),...Object.keys(r.stock?.materials||{}),...(r.stock?.trees||[]).map(t=>t.tree_seed)].join(' '))]));
+function plan(r) {
+  function rect([x,y,w,h],style) {return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" '+style+'/>'}
+  const bg = (k,style) => all(db.site[k]||[],b=>rect(b,style));
+  const label = (x,y,t)=>'<text text-anchor="middle" x="'+x+'" y="'+y+'" font-size="149" font-weight="500" fill="#3f574f" stroke="#f0eee3" stroke-width="25" paint-order="stroke">'+t+'</text>';
+  const zone = r.state==='Selected'?'#9b5e1c':'#9b3726';
+  const floor = bg('floor','fill="#dedbcf" stroke="#bdbdb1" stroke-width="6"');
+  const walls = bg('wall','fill="#a3a79a"');
+  const pond = bg('pond','fill="#c7d9d3" stroke="#abbdb6" stroke-width="5" stroke-dasharray="24 20"');
+  const beds = bg('bed','fill="#bcc8af"')+bg('deck','fill="#faf8ee"')+bg('posts','fill="#91988d"');
+  let labels = label(-920,-4760,'Hall')+label(-920,-3550,'Court')+label(935,-4510,'Pond')+label(870,-2730,'Garden')+label(0,-1450,'Gate');
+  let shape=all(r.boxes,b=>rect(b,'fill="'+zone+'" fill-opacity="0.4" stroke="'+zone+'" stroke-width="10"'));
+  const dot = (x,y,rad) => '<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+zone+'" stroke="#f9f3e3" stroke-width="'+(rad>25?10:3)+'"/>';
+  if(r.boxes.length<=95 && r.boxes.length) {
+    for(const [x,y,w,h] of r.boxes) if(Math.max(w,h)<150) shape+=dot(x+w/2,y+h/2,r.boxes.length<10?53:29);
+  }
+  shape+=all(r.points,([x,y])=>dot(x,y,r.points.length>80?13:53));
+  return '<figure><div class="between"><span class="eyebrow">Site &nbsp; / &nbsp; 方位</span><span class="eyebrow">N ↑</span></div>'+
+    '<svg viewBox="-2220 -6320 4050 5450" role="img" aria-label="'+esc(r.at)+'"><path d="M-2070 -6190H1690V-1700H190V-1110H-190V-1700H-2070Z" fill="#f9f7ed" stroke="#798679" stroke-width="13"/>'+floor+pond+beds+walls+labels+shape+'<path d="M-2060 -1120v-70m0 35h500m0 35v-70" stroke="#4a5e53" stroke-width="13"/><text x="-1460" y="-1110" font-size="122" fill="#52665b">5 m</text></svg>'+
+    '<figcaption><span class="legend" style="background:'+zone+'"></span> '+(r.state==='Selected'?'Proposed position':'Surveyed position')+' · schematic plan</figcaption></figure>'
+}
+function fold(title,body,open=false){
+  return '<details'+(open?' open':'')+'><summary>'+esc(title)+'</summary><div class="fold">'+body+'</div></details>';
+}
+function table(headers, entries){
+  return '<div class="scroller" tabindex="0"><table><thead><tr>'+all(headers,t=>'<th>'+esc(t)+'</th>')+'</tr></thead><tbody>'+all(entries,a=>'<tr>'+all(a,t=>'<td>'+esc(t)+'</td>')+'</tr>')+'</tbody></table></div>'
+}
+const tags = ids=> all(ids,id=>'<code class="chip">'+esc(id)+'</code> ');
+function stockInfo(r) {
+  const s=r.stock;
+  if(!s) return '';
+  if(s.trees.length) {
+    const ages=s.trees.map(t=>Number(t.years)), d=s.trees.map(t=>Number(t.foot_dia_mm));
+    return fold('Tree to column  ·  '+s.trees.length+' records',
+      '<p>Felled at '+Math.min(...ages)+'–'+Math.max(...ages)+' years. Finished foot diameter '+Math.min(...d)+'–'+Math.max(...d)+' mm. The location is the centre of the shaft in plan metres relative to the Rotunda.</p>'+
+      table(['Post','Species','Age','Foot Ø mm','Length mm','X m','Y m','Log start m','DBH mm','Tree seed','Record SHA-256'],s.trees.map(t=>[t.part,t.species,t.years,t.foot_dia_mm,t.length_mm,Number(t.x_mm/1000).toFixed(2),Number(t.y_mm/1000).toFixed(2),t.start_m,t.dbh_mm,t.tree_seed,t.tree_sha256])))
+  }
+  const body='<p>'+all(sort(s.materials),([m,n])=>esc(m)+' × '+fmt(n)+' &nbsp; ')+'</p><p>Dimensions belong to the sawn blank before dressing. Source IDs identify the parent lot. Multiple finished parts can come from one lot.</p>';
+  return fold('Cutting list  ·  '+s.pieces.length+' records',body+
+    table(['Batch','No.','Part','Material','Source','Blank mm','Finish ID'],s.pieces.map(([p,n,k,m,src,d,f])=>[p,n,k,m,src,d.join(' × '),f])))
+}
+function renderDetail(r) {
+  const sel=r.state==='Selected', counts=sort(r.parts), stock=r.stock;
+  const details=counts.length?fold('Parts  ·  '+counts.length+(counts.length===1?' type':' types'),'<div class="items">'+all(counts,([k,n])=>'<div><span>'+esc(k)+'</span><b>'+fmt(n)+'</b></div>')+'</div>'):'';
+  const live=fold(sel?'Current bindings at these locations':'Unreal bindings',
+     (r.slots.length?tags(r.slots):'<p>No assigned material at capture time.</p>')+
+     (r.labels.length?'<p class="tiny">Scene labels</p>'+tags(r.labels):''));
+  const linked=rows.filter(k=>k.id!==r.id && r.slots.some(s=>k.slots.includes(s))).slice(0,7);
+  const links=linked.length?'<div class="sectiontitle">Shared surfaces</div><div class="small-links">'+all(linked,v=>'<button data-link="'+v.id+'">'+esc(v.zh)+'</button>')+'</div>':'';
+  const references=r.refs.length?'<div class="refs"><div class="sectiontitle">Sources & precedents</div>'+all(r.refs,key=>{const [t,url]=db.sources[key];return '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(t)+' ↗</a>'})+'</div>':'';
+  $('detail').innerHTML='<div class="topic">'+badge(r)+'<span class="eyebrow">'+esc(r.category)+'  &nbsp; / &nbsp; '+esc(db.families[r.category])+'</span><button id="return">↑ Index</button></div>'+
+    '<h2><span lang="zh">'+esc(r.zh)+'</span>'+esc(r.name)+'</h2><p class="where">'+esc(r.at)+'</p>'+
+    '<div class="bodygrid"><div class="notes"><div class="eyebrow">'+(sel?'Design selection':'What is here')+'</div><p>'+esc(r.detail)+'</p>'+
+    '<div class="eyebrow">Finish & inspection</div><p>'+esc(r.finish)+'</p><div class="stats">'+
+    (r.groups?metric(r.groups,sel?'target groups':'geometry groups'):'')+(r.actors?metric(r.actors,'placed '+(r.actors===1?'actor':'actors')):'')+
+    (stock?metric(stock.sources,stock.trees.length?'source trees':'source lots'):'')+metric(r.slots.length,sel?'current slots':'material names')+'</div>'+
+    '<div class="notice">'+esc(db.status[r.state])+'</div></div>'+plan(r)+'</div>'+
+    '<section class="more">'+stockInfo(r)+details+live+links+references+'</section>';
+  $('return').onclick=()=>$('filters').scrollIntoView({block:'start'});
+}
+let selected=location.hash.slice(1);
+if(!rows.some(r=>r.id===selected))selected=rows[0].id;
+function setLink(id, push=false){
+  // Embedded previews may disallow address changes. Navigation still works.
+  if(location.hash==='#'+id || location.protocol==='about:') return;
+  try { history[push?'pushState':'replaceState'](null,'','#'+id) }
+  catch(e) { if(e.name!=='SecurityError')throw e }
+}
+function draw(scroll=false){
+  const words=normalise($('q').value).trim().split(/\s+/).filter(Boolean);
+  const filtered=rows.filter(r=>(!$('family').value||r.category===$('family').value)&&(!$('state').value||r.state===$('state').value)&&words.every(w=>searchable.get(r.id).includes(w)));
+  $('found').textContent=filtered.length+' / '+rows.length;
+  const active=filtered.find(r=>r.id===selected)||filtered[0];
+  if(!active){
+    $('list').innerHTML='<p id="empty">No matching entries</p>';
+    $('detail').innerHTML='<p>Try a room, material, plant or object name. Clear resets all filters.</p>'; return;
+  }
+  selected=active.id;
+  $('list').innerHTML=all(filtered,r=>'<button class="row" data-link="'+r.id+'" aria-current="'+(r.id===selected)+'"><div class="between"><span class="zh" lang="zh">'+esc(r.zh)+'</span>'+badge(r)+'</div><div class="en">'+esc(r.name)+'</div><div class="tip">'+esc(r.at)+'</div></button>');
+  renderDetail(active);
+  const target=$('list').querySelector('[aria-current="true"]');
+  const wrap=$('list').getBoundingClientRect(), rect=target.getBoundingClientRect();
+  if(rect.bottom>wrap.bottom||rect.top<wrap.top)$('list').scrollTop+=rect.top-wrap.top;
+  setLink(selected);
+  if(scroll&&matchMedia('(max-width: 700px)').matches)$('detail').scrollIntoView({block:'start'});
+}
+function clearAll(){ $('q').value=''; $('family').value=''; $('state').value='' }
+$('q').addEventListener('input',()=>draw());
+for(const id of ['family','state'])$(id).addEventListener('change',()=>draw());
+$('reset').onclick=()=>{clearAll();selected=rows[0].id;draw();$('q').focus()};
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-link]');if(!btn)return;
+  selected=btn.dataset.link;
+  if($('detail').contains(btn))clearAll();
+  setLink(selected,true);
+  draw(true);
+  if(!matchMedia('(max-width: 700px)').matches) {
+    if($('detail').getBoundingClientRect().top<0)$('detail').scrollIntoView({block:'start'});
+    $('list').querySelector('[aria-current=true]').focus({preventScroll:true});
+  }
+});
+window.addEventListener('hashchange',()=>{clearAll();selected=location.hash.slice(1);draw(true)});
+window.addEventListener('keydown',e=>{
+  if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}
+  if(e.key==='Escape'){clearAll();draw();$('q').focus()}
+});
+draw();
+</script>
+</body>
+</html>

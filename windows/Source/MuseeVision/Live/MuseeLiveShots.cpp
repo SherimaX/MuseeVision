@@ -17,6 +17,7 @@
 #include "HAL/IConsoleManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Live/MuseeLiveRegister.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
@@ -327,6 +328,7 @@ void UMuseeLiveShots::RecordPerf(const FString& Name)
 
 void UMuseeLiveShots::Finish()
 {
+	MuseeLive::WriteMaterialRegister(GetWorld(), OutDir);
 	if (ExposureVolume) { ExposureVolume->bEnabled = false; }
 	SetPreview(nullptr);
 	SetPhoto(bWasPhoto);

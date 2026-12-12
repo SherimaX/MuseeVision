@@ -1,0 +1,1633 @@
+{
+  "title": "Chenghuai",
+  "edition": "T2 · J2 · fc4071b",
+  "date": "2026-12-12",
+  "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
+  "status": {
+    "Grown": "Cut from recorded growth volumes in Aevum. Geometry and light still need visual checks.",
+    "Applied": "A named surface or plant is in the scene. Exact composition or species may remain open.",
+    "Proxy": "A substitute represents the intended material, object or plant.",
+    "Selected": "Design choice awaiting installation. Counts and locations identify intended positions.",
+    "Seasonal": "The actor exists. Its visible parts change with the season.",
+    "Hidden": "Interaction or collision only. Excluded from visible counts."
+  },
+  "families": {
+    "Timber": "木作",
+    "Paint": "油饰",
+    "Stone": "石作",
+    "Plants": "花木",
+    "Masonry": "砖瓦",
+    "Garden": "水土",
+    "Fittings": "陈设",
+    "Ceramics": "陶瓷",
+    "Scrolls": "书画",
+    "Technical": "辅助"
+  },
+  "sources": {
+    "dpm_wood": [
+      "The Palace Museum · Structural timber survey",
+      "https://img.dpm.org.cn/Uploads/File/2024/09/09/u66de666dd845a.pdf#page=16"
+    ],
+    "cc": [
+      "Changchun Palace · Identification of column timbers",
+      "https://img.dpm.org.cn/Uploads/File/2020/02/20/u5e4df79ac4361.pdf#page=10"
+    ],
+    "joinery": [
+      "Juanqinzhai · Decorative wood identification",
+      "https://www.dpm.org.cn/Uploads/pdf/5060/T00144_00.pdf#page=1"
+    ],
+    "dpm_paint": [
+      "The Palace Museum · Oil finishes",
+      "https://www.dpm.org.cn/auditions/masterpieces/detail/253769.html"
+    ],
+    "dpm_stone": [
+      "The Palace Museum · Stonework",
+      "https://www.dpm.org.cn/auditions/masterpieces/detail/253753.html"
+    ],
+    "dpm_floor": [
+      "Shoukang Palace · Traditional paving",
+      "https://img.dpm.org.cn/Uploads/File/2020/04/15/u5e96b7b0ea9fe.pdf#page=3"
+    ],
+    "su": [
+      "Suzhou · Joinery and finishes",
+      "https://ylj.suzhou.gov.cn/szsylj/ylys/201903/484421d38f504f5787a8f307925e3ad7.shtml"
+    ],
+    "dpm_garden": [
+      "The Palace Museum · Qianlong Garden",
+      "https://www.dpm.org.cn/explore/building/236440.html"
+    ],
+    "morin": [
+      "Cell Reports · Golden thread in Phoebe zhennan",
+      "https://www.sciencedirect.com/science/article/pii/S2211124726004377"
+    ],
+    "hua": [
+      "The Palace Museum · Huanghuali table",
+      "https://www.dpm.org.cn/collection/gear/229862.html"
+    ],
+    "dye": [
+      "Jingfu Palace · Paint analysis",
+      "https://img.dpm.org.cn/Uploads/File/2020/04/15/u5e96ad95ce720.pdf#page=9"
+    ],
+    "zhen": [
+      "Age and wood colour in Phoebe zhennan",
+      "https://www.sciencedirect.com/science/article/pii/S0926669024013839"
+    ],
+    "bj": [
+      "Beijing · Courtyard conservation guide",
+      "https://zjw.beijing.gov.cn/bjjs/resource/cms/article/300695/53604260/2019110416163591590.pdf#page=14"
+    ],
+    "pine": [
+      "Korean pine · Anatomy and physical properties",
+      "https://www.woodj.org/archive/view_article_pubreader?pid=wood-53-3-301"
+    ],
+    "hewing": [
+      "Beijing · Marking and hewing posts",
+      "https://wwj.beijing.gov.cn/bjww/resource/cms/article/363732/552298/2018011517355194040.pdf#page=29"
+    ],
+    "wood": [
+      "Aevum · Growth model and calibration",
+      "https://github.com/SherimaX/Aevum/blob/a15ff86/stone-fast/quarry/plants/README.md"
+    ],
+    "stone": [
+      "Aevum · Stone and finish trials",
+      "https://github.com/SherimaX/Aevum/blob/a15ff86/UnrealTest/results/GROWN.md"
+    ],
+    "frame": [
+      "Prince Gong’s Mansion · Carved interiors",
+      "https://www.pgm.org.cn/pgm/xsyjou/201507/c4cd52e8cacf4c8ea9fdeb65e1a42d42.shtml"
+    ],
+    "dashiwo": [
+      "Dashiwo · Qingbaishi and Hanbaiyu",
+      "https://www.sciencedirect.com/science/article/abs/pii/S0950061819317684"
+    ],
+    "joint": [
+      "Beijing · Stone joint repairs",
+      "https://www.beijing.gov.cn/zhengce/gfxwj/202405/W020240510514910875219.pdf#page=18"
+    ],
+    "jinshan": [
+      "Suzhou · Jinshan stone carving",
+      "https://szfy.wglj.suzhou.com.cn/fy-project/267"
+    ],
+    "su_bridge": [
+      "Soochow University · Stone bridges",
+      "https://wwh.library.suda.edu.cn/Filedispp.aspx?ID=18400"
+    ],
+    "bjpave": [
+      "Beijing · Historic paving",
+      "https://zjw.beijing.gov.cn/bjjs/xxgk/zcwj2024/gfxwj40/xxyx/436464671/2024060611455397127.pdf#page=15"
+    ],
+    "met_ding": [
+      "The Met · Collection 42461",
+      "https://www.metmuseum.org/art/collection/search/42461"
+    ],
+    "met_jun": [
+      "The Met · Collection 50242",
+      "https://www.metmuseum.org/art/collection/search/50242"
+    ],
+    "met_guan": [
+      "The Met · Collection 52611",
+      "https://www.metmuseum.org/art/collection/search/52611"
+    ],
+    "met_jian": [
+      "The Met · Collection 48117",
+      "https://www.metmuseum.org/art/collection/search/48117"
+    ],
+    "met_longquan": [
+      "The Met · Collection 51050",
+      "https://www.metmuseum.org/art/collection/search/51050"
+    ],
+    "met_xuande": [
+      "The Met · Collection 39666",
+      "https://www.metmuseum.org/art/collection/search/39666"
+    ],
+    "met_wucai": [
+      "The Met · Collection 42549",
+      "https://www.metmuseum.org/art/collection/search/42549"
+    ],
+    "met_falangcai": [
+      "The Met · Collection 42319",
+      "https://www.metmuseum.org/art/collection/search/42319"
+    ],
+    "nanxun": [
+      "The Palace Museum · Nanxun Hall paving survey",
+      "https://img.dpm.org.cn/Uploads/File/2021/04/19/u607d4844b2285.pdf#page=8"
+    ]
+  },
+  "records": [
+    {
+      "id": "pine",
+      "category": "Timber",
+      "zh": "红松",
+      "name": "Korean pine",
+      "state": "Grown",
+      "at": "Main court, side ranges, covered walks and gates",
+      "detail": "Pinus koraiensis. Each turned post comes from its own tree. The felling record links the post to age, trunk position, diameter and pith drift. The six main hall posts are marked for replacement below.",
+      "finish": "Seasoned, blocked out and rounded. Iron-red coating over a prepared ground. See also the separate paint entry.",
+      "sections": [
+        "RedPost"
+      ],
+      "sources": [
+        "pine",
+        "hewing",
+        "wood"
+      ]
+    },
+    {
+      "id": "nan",
+      "category": "Timber",
+      "zh": "金丝楠",
+      "name": "Golden-thread nanmu",
+      "state": "Selected",
+      "at": "Six principal columns of Chenghuai Hall 澄懷堂",
+      "detail": "Phoebe zhennan, selected for the golden figure in its mature heartwood. 金丝 describes the appearance of the wood. The palace surveys establish a precedent for nanmu columns. Choosing this figured grade for Chenghuai is a design decision.",
+      "finish": "Retain red on the two exposed eave columns. For the four sheltered positions, test dressed surfaces with a thin transparent finish and a moving highlight.",
+      "sections": [
+        "RedPost"
+      ],
+      "sources": [
+        "cc",
+        "dpm_wood",
+        "morin",
+        "zhen"
+      ],
+      "groups": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ]
+    },
+    {
+      "id": "hua",
+      "category": "Timber",
+      "zh": "黄花梨",
+      "name": "Huanghuali",
+      "state": "Selected",
+      "at": "Altar table below Fan Kuan’s Travelers in Chenghuai Hall",
+      "detail": "Dalbergia odorifera. Reserve the clearest long board for the altar top. The two-metre top currently shares the dark furniture material.",
+      "finish": "Follow the grain through the top and upturned ends. Planned fine scraping and wax, without pigment.",
+      "sections": [
+        "Nanmu"
+      ],
+      "items": "^Table top$",
+      "sources": [
+        "hua"
+      ],
+      "groups": [
+        221
+      ]
+    },
+    {
+      "id": "zitan",
+      "category": "Timber",
+      "zh": "紫檀",
+      "name": "Zitan screen facing",
+      "state": "Selected",
+      "at": "Fine screen rails, posts and lattice",
+      "detail": "Pterocarpus santalinus. Reserve it for close viewing. A nanmu core with a fitted zitan facing is a design option. No core or facing has been sawn yet.",
+      "finish": "Inspect mitres, grain direction and end faces under a restrained wax sheen.",
+      "sections": [
+        "Nanmu"
+      ],
+      "items": "^(Screen|Lattice)",
+      "sources": [
+        "joinery",
+        "frame"
+      ]
+    },
+    {
+      "id": "casework",
+      "category": "Timber",
+      "zh": "深色木作",
+      "name": "Dark display joinery",
+      "state": "Proxy",
+      "at": "Screens, chairs, tables, display cases, stands and inkstone boxes",
+      "detail": "The slot named Nanmu currently tints a wood image to look like dark zitan. Its internal name is unreliable as evidence of timber species.",
+      "finish": "Dark reddish-purple, wax-like highlights. Individual boards still share a surface source.",
+      "sections": [
+        "Nanmu"
+      ],
+      "actors": "^(Stand |Vessel )",
+      "materials": "^MI_Ch_Nanmu$",
+      "sources": [
+        "joinery"
+      ]
+    },
+    {
+      "id": "gardenwood",
+      "category": "Timber",
+      "zh": "栗色木作",
+      "name": "Chestnut-coloured joinery",
+      "state": "Proxy",
+      "at": "Flower hall, pavilion, covered walk, brush pot, brushes and scroll rods",
+      "detail": "Chestnut describes a colour here. The surface uses a shared oak source. No chestnut species has been identified in the build.",
+      "finish": "Warm translucent brown treatment. Log the framing species separately when the members are cut.",
+      "sections": [
+        "Chestnut"
+      ],
+      "actors": "^(Scroll|Handscroll) ",
+      "materials": "^MI_Ch_Chestnut$",
+      "sources": [
+        "su"
+      ]
+    },
+    {
+      "id": "framewood",
+      "category": "Timber",
+      "zh": "大木与小木",
+      "name": "Structural and fine timber",
+      "state": "Proxy",
+      "at": "Beams, rafters, brackets, doors, eaves, screens and lantern frames",
+      "detail": "These parts carry painted surfaces. Their wood species and individual tree records are still unresolved. The round columns have a separate stock ledger.",
+      "finish": "Mark long members, door stiles and short cross rails along their own grain before coating.",
+      "sections": [
+        "RedLacquer",
+        "RafterRed",
+        "PaintedBeam",
+        "GreenLacquer",
+        "BlackLacquer"
+      ],
+      "sources": [
+        "dpm_wood",
+        "hewing"
+      ]
+    },
+    {
+      "id": "post-red",
+      "category": "Paint",
+      "zh": "铁红油饰",
+      "name": "Iron-red oil over ground",
+      "state": "Applied",
+      "at": "Round pillars at gates, verandas and halls",
+      "detail": "Current model varies film thickness over the turned wood around a nominal 120 µm. The pigmented layer attenuates the underlying colour. The thickness is an assumption of the simulation.",
+      "finish": "A separate clear interface carries reflections. Compare highlights from shade to raking daylight. This build does not yet identify the oil or pigments from spectral measurements.",
+      "sections": [
+        "RedPost"
+      ],
+      "sources": [
+        "dpm_paint",
+        "dye",
+        "wood"
+      ]
+    },
+    {
+      "id": "ground",
+      "category": "Paint",
+      "zh": "地仗",
+      "name": "Preparation beneath the oil",
+      "state": "Selected",
+      "at": "Painted exterior posts and joinery",
+      "detail": "Model a distinct levelling and sealing layer before the colour coats. The present post model only approximates filling. Cloth or hemp reinforcement, ash ground and oil uptake are not resolved separately.",
+      "finish": "Check end grain, joints and the foot of the pillar. Grain should show through slight relief without appearing as dark stripes in paint.",
+      "sections": [
+        "RedPost",
+        "RedLacquer"
+      ],
+      "sources": [
+        "dpm_paint"
+      ]
+    },
+    {
+      "id": "red",
+      "category": "Paint",
+      "zh": "红油饰",
+      "name": "Red door and lattice finish",
+      "state": "Proxy",
+      "at": "Doors, battens, lattice, screens, rails, lintels and secondary framing",
+      "detail": "The timber surface uses the older iron-red wood treatment with shared grain. The door coating and the round post coating are independent.",
+      "finish": "Low satin clear layer with subdued grain. Keep the faces opaque and avoid repeated cracks.",
+      "sections": [
+        "RedLacquer"
+      ],
+      "sources": [
+        "dpm_paint"
+      ]
+    },
+    {
+      "id": "rafters",
+      "category": "Paint",
+      "zh": "暗红油饰",
+      "name": "Deep red soffit finish",
+      "state": "Applied",
+      "at": "Roof boarding, eave and flying rafters, screen cores",
+      "detail": "Dark reddish brown on the inner face of the eaves. The slot includes opaque cores behind the fretwork.",
+      "finish": "Shadowed, low sheen. No specific pigment has been established.",
+      "sections": [
+        "RafterRed"
+      ]
+    },
+    {
+      "id": "green",
+      "category": "Paint",
+      "zh": "青绿油饰",
+      "name": "Blue-green finish",
+      "state": "Applied",
+      "at": "Rafters, bracket arms, beam ends and door pins",
+      "detail": "The green is assigned to selected frame details. It does not describe the panels behind the screens.",
+      "finish": "Dark cool green, slight surface wear and satin reflection. Pigment identity remains open.",
+      "sections": [
+        "GreenLacquer"
+      ],
+      "sources": [
+        "dye"
+      ]
+    },
+    {
+      "id": "black",
+      "category": "Paint",
+      "zh": "黑油饰",
+      "name": "Black finish",
+      "state": "Applied",
+      "at": "Gate leaves, plaque boards, lanterns, case feet, altar rock stand and book box",
+      "detail": "A near-black painted treatment for woodwork and small fittings. A lacquer-named slot alone does not establish the use of raw lacquer.",
+      "finish": "Soft reflection with very low contrast crazing.",
+      "sections": [
+        "BlackLacquer"
+      ],
+      "actors": "^Altar (rock stand|book box)$",
+      "materials": "^MI_Ch_BlackLacquer$",
+      "sources": [
+        "dpm_paint"
+      ]
+    },
+    {
+      "id": "suhua",
+      "category": "Paint",
+      "zh": "苏式彩画",
+      "name": "Suzhou-style painted decoration",
+      "state": "Proxy",
+      "at": "Beams, tie members, purlins, carved brackets and eave boards",
+      "detail": "The pattern is currently a shared decorative image on the members. The pigments and ground have not been separated into physical layers.",
+      "finish": "Keep the field relatively matte. Test the coloured ground and metallic details independently.",
+      "sections": [
+        "PaintedBeam"
+      ],
+      "sources": [
+        "dye"
+      ]
+    },
+    {
+      "id": "gold",
+      "category": "Paint",
+      "zh": "匾额贴金",
+      "name": "Gilt calligraphy",
+      "state": "Applied",
+      "at": "Round and rectangular plaques",
+      "detail": "Gold-coloured metallic strokes in relief over the board. Wang Xizhi calligraphy is the design standard. Attribution of individual glyphs requires a separate audit.",
+      "finish": "Inspect stroke recesses, edge highlights and dark recesses. Pillars remain free of inscriptions.",
+      "sections": [
+        "Plaques"
+      ],
+      "sources": [
+        "dpm_paint"
+      ]
+    },
+    {
+      "id": "wax",
+      "category": "Paint",
+      "zh": "烫蜡效果",
+      "name": "Waxed furniture finish",
+      "state": "Proxy",
+      "at": "Tables, chair frames, screens, case frames and pedestals",
+      "detail": "Wax is represented by the surface response of the current dark timber. No separate wax, wear or absorption measurements exist for the furniture.",
+      "finish": "Keep the grain direction visible through the soft polish.",
+      "sections": [
+        "Nanmu"
+      ],
+      "actors": "^(Stand |Vessel )",
+      "materials": "^MI_Ch_Nanmu$",
+      "sources": [
+        "joinery"
+      ]
+    },
+    {
+      "id": "stain",
+      "category": "Paint",
+      "zh": "棕色罩饰",
+      "name": "Brown timber finish",
+      "state": "Proxy",
+      "at": "Garden buildings, railings and scroll rods",
+      "detail": "Warm clear finish on the garden woodwork. The current brown tint and reflected sheen are shared.",
+      "finish": "Check rain exposure separately from the sheltered ceilings and interior fittings.",
+      "sections": [
+        "Chestnut"
+      ],
+      "actors": "^(Scroll|Handscroll) ",
+      "materials": "^MI_Ch_Chestnut$",
+      "sources": [
+        "su"
+      ]
+    },
+    {
+      "id": "oil-floor",
+      "category": "Paint",
+      "zh": "墁地油饰",
+      "name": "Oiled floor treatment",
+      "state": "Proxy",
+      "at": "The three large-format indoor floor surfaces including the main hall",
+      "detail": "The present floor suggests oil burnishing with colour and reflection parameters. No layer of absorbed tung oil has yet been simulated.",
+      "finish": "Test pore filling, the soft raking reflection and rubbed tight joints on a fired body.",
+      "sections": [
+        "FloorLarge"
+      ],
+      "sources": [
+        "dpm_floor"
+      ]
+    },
+    {
+      "id": "stairs",
+      "category": "Stone",
+      "zh": "房山青白石",
+      "name": "Fangshan marble · stairs",
+      "state": "Grown",
+      "at": "Hall stairs, aprons, cheeks, side slabs, seats and screen plinths",
+      "detail": "The 138 cut stone groups use a fine dolomitic marble model based on Dashiwo qingbaishi. Stair noses are shaped before the stone is sampled.",
+      "finish": "Light dressing and traffic wear. Lime belongs to the joint and has its own record.",
+      "sections": [
+        "StepStone"
+      ],
+      "items": "^(?!Lime pointing)",
+      "sources": [
+        "dashiwo",
+        "dpm_stone",
+        "stone"
+      ]
+    },
+    {
+      "id": "bases",
+      "category": "Stone",
+      "zh": "青白石柱础",
+      "name": "Fangshan marble · bases",
+      "state": "Grown",
+      "at": "Column bases and drums beneath the frame",
+      "detail": "Column seats and drums are cut alongside the remaining platform stock. Their faces meet the shaft at the surveyed elevations.",
+      "finish": "Dressed exterior stone with controlled contact planes. Inspect the transition from the curved drum to the square foot.",
+      "sections": [
+        "StoneKerb"
+      ],
+      "items": "^(Base drum|Column base)$",
+      "sources": [
+        "dashiwo",
+        "dpm_stone"
+      ]
+    },
+    {
+      "id": "kerb",
+      "category": "Stone",
+      "zh": "青白石阶条",
+      "name": "Fangshan marble · platform",
+      "state": "Grown",
+      "at": "Thresholds, gate and gallery, platform edges, steps and drum ornaments",
+      "detail": "The formal court uses the same stone family as the steps. Each kerb, sill or footing samples an assigned cut, including its returns.",
+      "finish": "Inspect the bands through front, top and end. Keep the separate grey pointing flush.",
+      "sections": [
+        "StoneKerb"
+      ],
+      "items": "^(?!Lime pointing|Base drum|Column base)",
+      "sources": [
+        "dashiwo",
+        "dpm_stone",
+        "joint"
+      ]
+    },
+    {
+      "id": "granite",
+      "category": "Stone",
+      "zh": "金山花岗石",
+      "name": "Jinshan granite",
+      "state": "Grown",
+      "at": "Suzhou garden bridge, decks, landings, pier caps and piers",
+      "detail": "The bridge uses 24 pieces from six modelled blocks. Quartz, feldspars and dark inclusions share one continuous growth volume per block.",
+      "finish": "Dressed walking surface, more open texture on the piers. Keep the pairing line between the decks open. Dampness modifies reflectance near the water.",
+      "sections": [
+        "Granite"
+      ],
+      "sources": [
+        "jinshan",
+        "su_bridge",
+        "stone"
+      ]
+    },
+    {
+      "id": "blue",
+      "category": "Stone",
+      "zh": "青石",
+      "name": "Blue-grey stone",
+      "state": "Proxy",
+      "at": "Garden paths, terrace steps, pavilion base, floors, posts and platforms",
+      "detail": "A shared generic stone currently covers several uses. Regional source and lithology have yet to be fixed for each. The paperweights are listed separately.",
+      "finish": "Replace the shared surface with cuts specific to load, drainage and traffic.",
+      "sections": [
+        "BlueStone"
+      ],
+      "items": "^(?!Paperweight)",
+      "sources": [
+        "su"
+      ]
+    },
+    {
+      "id": "paperweights",
+      "category": "Stone",
+      "zh": "镇纸",
+      "name": "Stone paperweights",
+      "state": "Proxy",
+      "at": "Writing surfaces",
+      "detail": "These small objects still share the blue-grey architectural stone. Their stone variety is undecided.",
+      "finish": "Check hand-polished edges, underside and proportion at desk height.",
+      "sections": [
+        "BlueStone"
+      ],
+      "items": "^Paperweight$"
+    },
+    {
+      "id": "taihu",
+      "category": "Stone",
+      "zh": "太湖石",
+      "name": "Taihu limestone",
+      "state": "Proxy",
+      "at": "Rockery, waterside stones, Shixiong 石兄 and the altar specimen",
+      "detail": "The large garden forms carry a photographic relief. Freestanding rocks have their own geometry and materials. The stone still needs a unified dissolution model.",
+      "finish": "Preserve openings, concavity and sediment direction. Check wet darkening and sheltered moss under the ledges.",
+      "sections": [
+        "Rockery"
+      ],
+      "actors": "^(Shixiong|Altar rock)$",
+      "materials": "^MI_Ch_Taihu$",
+      "sources": [
+        "su",
+        "dpm_garden"
+      ]
+    },
+    {
+      "id": "lingbi",
+      "category": "Stone",
+      "zh": "灵璧石",
+      "name": "Lingbi scholar’s rock",
+      "state": "Proxy",
+      "at": "Flower hall display",
+      "detail": "The actor is called Lingbi_rock. It currently uses the Taihu rock material. Its name records the intended specimen only.",
+      "finish": "Separate the collector’s stone from the weathered garden outcrops.",
+      "actors": "^Lingbi_rock$",
+      "materials": "^MI_Rock_Taihu$"
+    },
+    {
+      "id": "shutiao",
+      "category": "Stone",
+      "zh": "书条石",
+      "name": "Inscribed stone panels",
+      "state": "Applied",
+      "at": "Wall and screen inscriptions",
+      "detail": "The panel body and face share a carved stone treatment. Their quarry and mineral composition are open.",
+      "finish": "The cut strokes carry a normal map. Check relief under grazing light and verify each inscription source.",
+      "sections": [
+        "Engraved"
+      ]
+    },
+    {
+      "id": "bed",
+      "category": "Stone",
+      "zh": "池底石",
+      "name": "Submerged stone",
+      "state": "Proxy",
+      "at": "Garden pond bed and banks",
+      "detail": "The current dark stone is a generic material below the water. The water surface has a separate record.",
+      "finish": "Check bank exposure above and below the waterline. Avoid permanent darkening in the dry stone.",
+      "sections": [
+        "PondBed"
+      ],
+      "items": "^Pond"
+    },
+    {
+      "id": "inkstone",
+      "category": "Stone",
+      "zh": "砚石",
+      "name": "Inkstone",
+      "state": "Proxy",
+      "at": "Writing desks",
+      "detail": "The inkstone still uses the pond-bed material. No named inkstone quarry has been assigned.",
+      "finish": "Give the grinding area and ink pool distinct surface responses when the stone is cut.",
+      "sections": [
+        "PondBed"
+      ],
+      "items": "^Inkstone$"
+    },
+    {
+      "id": "pebble",
+      "category": "Stone",
+      "zh": "花街铺地",
+      "name": "Pebble mosaic",
+      "state": "Proxy",
+      "at": "Garden walking path",
+      "detail": "The pattern is a shared relief surface. Individual pebbles have no geometry or material history yet.",
+      "finish": "Compare pebble crowns, joints, drainage and soft traffic polish with garden paving.",
+      "sections": [
+        "GardenPebble"
+      ],
+      "sources": [
+        "su"
+      ]
+    },
+    {
+      "id": "crab",
+      "category": "Plants",
+      "zh": "西府海棠",
+      "name": "Xifu crabapple",
+      "state": "Proxy",
+      "at": "Two trees framing the hall and one by the garden approach",
+      "detail": "The orchard apple model supplies the branches, leaf and blossom. The three canopies are independently placed.",
+      "finish": "Review flower density, twig taper and blossom colour against Xifu crabapple. Keep the paired sightline to the door.",
+      "actors": "^(Crabapple_[WE]|Garden_Crabapple)$",
+      "materials": "^MI_(Bark|Leaf|Blossom)_Apple$"
+    },
+    {
+      "id": "osmanthus",
+      "category": "Plants",
+      "zh": "桂花",
+      "name": "Sweet osmanthus",
+      "state": "Applied",
+      "at": "Pair in the inner court and three garden trees",
+      "detail": "Five tree actors use the osmanthus model. The original planting studies also proposed pine and willow but the live garden has no such actors.",
+      "finish": "Winter and summer density are still procedural approximations. Differentiate new growth from older evergreen foliage.",
+      "actors": "^(Osmanthus_[WE]|Garden_Osmanthus_\\d+)$",
+      "materials": "^MI_(Bark|Leaf)_Osmanthus$"
+    },
+    {
+      "id": "shrubs",
+      "category": "Plants",
+      "zh": "桂花灌丛",
+      "name": "Osmanthus shrubs",
+      "state": "Applied",
+      "at": "Three rockery plantings and two by the garden walls",
+      "detail": "Five separate low shrubs use the osmanthus model. Their shorter crowns are configured independently of the five trees.",
+      "finish": "Look for clipped silhouettes and excess leaf density beside the rocks.",
+      "actors": "^Shrub_(Wall|Rockery)_",
+      "materials": "^MI_(Bark|Leaf)_Osmanthus$"
+    },
+    {
+      "id": "plum",
+      "category": "Plants",
+      "zh": "梅",
+      "name": "Chinese plum",
+      "state": "Applied",
+      "at": "Two garden trees and a cut branch at the altar",
+      "detail": "The living trees and the vase branch share the Chinese plum model. The flowering branch is a display cutting.",
+      "finish": "Inspect buds, flower spacing, small twigs and the junction of bark and stem.",
+      "actors": "^(Garden_Plum_|Altar branch$)",
+      "materials": "^MI_((Bark|Leaf|Blossom)_Plum|Fruit)$"
+    },
+    {
+      "id": "jujube",
+      "category": "Plants",
+      "zh": "枣",
+      "name": "Chinese jujube",
+      "state": "Proxy",
+      "at": "Rear court pair",
+      "detail": "The two Jujube actors currently draw plum bark, foliage and fruit. A species-specific jujube has yet to be grown.",
+      "finish": "Resolve the lateral shoots, leaf form, branching habit and fruit before treating these trees as jujubes.",
+      "actors": "^Jujube_[WE]$",
+      "materials": "^MI_((Bark|Leaf)_Plum|Fruit)$"
+    },
+    {
+      "id": "bamboo",
+      "category": "Plants",
+      "zh": "竹",
+      "name": "Bamboo",
+      "state": "Applied",
+      "at": "One east stand and two stands to the north",
+      "detail": "Three planting groups use the bamboo model. A species or cultivar has not been selected. Groups are not counts of individual culms.",
+      "finish": "Check node spacing and culm taper from the covered walk.",
+      "actors": "^Bamboo_",
+      "materials": "^MI_(Bark|Leaf)_Bamboo$"
+    },
+    {
+      "id": "pom",
+      "category": "Plants",
+      "zh": "盆栽石榴",
+      "name": "Potted pomegranates",
+      "state": "Proxy",
+      "at": "Pair on either side of the main stairs",
+      "detail": "Orchard variant 2 has a dedicated leaf and rind. Both trees still use plum bark. Each has separate soil and a tub.",
+      "finish": "Compare leaf translucency and fruit roughness in daylight. Inspect the base where the stem enters the soil.",
+      "actors": "^Pomegranate_[WE]$",
+      "materials": "^MI_(Bark_Plum|Ch_PomLeaf|Ch_Rind)$"
+    },
+    {
+      "id": "mondo",
+      "category": "Plants",
+      "zh": "沿阶草",
+      "name": "Mondo grass",
+      "state": "Proxy",
+      "at": "Four inner-court planting beds",
+      "detail": "The tufts are small orchid clumps with their container meshes buried. Counts refer to planting actors, not blades or stems.",
+      "finish": "Replace the orchid habit with rooted grass-like clumps. Inspect the edge of the beds for visible pot rims.",
+      "actors": "^Mondo_",
+      "materials": "^MI_Leaf_Orchid$"
+    },
+    {
+      "id": "bank",
+      "category": "Plants",
+      "zh": "水岸草本",
+      "name": "Pond-edge herbs",
+      "state": "Proxy",
+      "at": "Garden pond bank between rocks",
+      "detail": "The design calls for iris and sedge-like foliage. The live bank has orchid clumps and no identified iris or sedge species.",
+      "finish": "Check the relationship between water depth, exposed roots and leaf fan angle.",
+      "actors": "^Bank_",
+      "materials": "^MI_Leaf_Orchid$"
+    },
+    {
+      "id": "lotus",
+      "category": "Plants",
+      "zh": "荷花",
+      "name": "Pond lotus",
+      "state": "Seasonal",
+      "at": "Garden pond",
+      "detail": "The pond lotus actor is present throughout the year. The seasonal generator can produce no visible leaves outside solar terms 6 through 19. Empty slots are reported as observed.",
+      "finish": "Review emerging leaves, blooms and senescence in separate season checks.",
+      "actors": "^Lotus$",
+      "materials": "^MI_(Leaf_Lotus|Petal_Lotus|Stamen|Stem_Green|Receptacle)$"
+    },
+    {
+      "id": "bowl",
+      "category": "Plants",
+      "zh": "缸荷",
+      "name": "Basin lotus",
+      "state": "Applied",
+      "at": "Inner-court glazed fish bowl",
+      "detail": "A separate small lotus planting sits over the basin water. This snapshot includes the basin trial. It is still under review.",
+      "finish": "Check blade curvature, translucent petal edges, reflected stems and clearance to the rim.",
+      "actors": "^Bowl lotus$",
+      "materials": "^MI_(Leaf_Lotus|Petal_Lotus|Stamen|Stem_Green|Receptacle)$"
+    },
+    {
+      "id": "moss",
+      "category": "Plants",
+      "zh": "苔藓",
+      "name": "Moss cover",
+      "state": "Proxy",
+      "at": "Garden ground, rocks and shaded paving",
+      "detail": "Moss is a colour and surface treatment with masks. It has no independent living mesh or growth history in this build.",
+      "finish": "Use wetness, light exposure and shelter to guide future coverage.",
+      "sections": [
+        "GardenGround",
+        "Rockery",
+        "CourtPaving",
+        "CourtPath"
+      ]
+    },
+    {
+      "id": "mainfloor",
+      "category": "Masonry",
+      "zh": "大方砖",
+      "name": "Large square floor bricks",
+      "state": "Proxy",
+      "at": "Main hall interior and ear rooms",
+      "detail": "540 mm grey fired-brick module. Three floor surfaces use an eight-by-eight scan-derived field. Repeated texture and mechanical seams remain visible. The room calls for finer traditional brickwork.",
+      "finish": "Validate against the Shoukang Palace floors. Test tight ground joints and a muted oil sheen at the doorway.",
+      "sections": [
+        "FloorLarge"
+      ],
+      "sources": [
+        "dpm_floor"
+      ]
+    },
+    {
+      "id": "goldbrick",
+      "category": "Masonry",
+      "zh": "苏州金砖",
+      "name": "Suzhou fine floor bricks",
+      "state": "Selected",
+      "at": "Principal hall floor",
+      "detail": "Jinzhuan denotes high-grade fired floor bricks. The palace precedent guides the proposed surface. Neither gold metal nor a polished stone tile belongs here.",
+      "finish": "Model firing colour through the body, abrasion of the faces and rubbed edges, then separate the installation joints from pores and wear.",
+      "sections": [
+        "FloorLarge"
+      ],
+      "items": "^Floor$",
+      "sources": [
+        "dpm_floor"
+      ],
+      "groups": [
+        0
+      ]
+    },
+    {
+      "id": "smallfloor",
+      "category": "Masonry",
+      "zh": "小方砖",
+      "name": "Small square floor bricks",
+      "state": "Proxy",
+      "at": "Galleries, secondary interiors and the hanging-flower gate",
+      "detail": "450 mm grey units on sixteen surfaces. Joint appearance is still derived from a repeating field.",
+      "finish": "Rubbed tight masonry. Check the starting course at the threshold and adjust the border cuts independently of the hall.",
+      "sections": [
+        "FloorSmall"
+      ],
+      "sources": [
+        "bjpave",
+        "dpm_floor"
+      ]
+    },
+    {
+      "id": "court",
+      "category": "Masonry",
+      "zh": "院地青砖",
+      "name": "Court paving",
+      "state": "Proxy",
+      "at": "Outdoor court fields",
+      "detail": "Grey fired brick with soft wear, dirt and some moss. The image currently carries much of the joint detail.",
+      "finish": "Allow drainage fall, lipping and differential wear. Preserve the approach axis.",
+      "sections": [
+        "CourtPaving"
+      ],
+      "sources": [
+        "bj",
+        "bjpave",
+        "nanxun"
+      ]
+    },
+    {
+      "id": "path",
+      "category": "Masonry",
+      "zh": "立砖甬路",
+      "name": "Edge-laid path brick",
+      "state": "Proxy",
+      "at": "Formal courtyard paths",
+      "detail": "Grey brick paths mark the walking line. The north entrance is paved through the Rotunda opening to the 128-sided rim. Individual units do not have separate fired bodies yet.",
+      "finish": "The porch bed sits 3.5 mm below datum. Its displaced face clears the brass strip, set 0.5 mm proud. Inspect the joint under grazing light.",
+      "sections": [
+        "CourtPath"
+      ],
+      "sources": [
+        "bjpave",
+        "nanxun"
+      ]
+    },
+    {
+      "id": "fine",
+      "category": "Masonry",
+      "zh": "干摆砖",
+      "name": "Closely fitted grey brick",
+      "state": "Applied",
+      "at": "Wall plinths, gate, screen wall, moon gate ring, mouldings and stair bedding",
+      "detail": "Finely rubbed brick faces for the most precise exposed masonry. The same slot also covers concealed cores.",
+      "finish": "Very fine exposed joints. Keep shaped arrises distinct from the body of each wall.",
+      "sections": [
+        "BrickFine"
+      ],
+      "sources": [
+        "bj"
+      ]
+    },
+    {
+      "id": "hair",
+      "category": "Masonry",
+      "zh": "丝缝砖",
+      "name": "Hairline-jointed grey brick",
+      "state": "Applied",
+      "at": "Rear walls, gables and over-door panels",
+      "detail": "A fine coursing treatment distinct from the more strongly pointed walling.",
+      "finish": "Inspect mortar shadow, jamb returns and the alignment of courses around openings.",
+      "sections": [
+        "BrickHairline"
+      ],
+      "sources": [
+        "bj"
+      ]
+    },
+    {
+      "id": "pointed",
+      "category": "Masonry",
+      "zh": "淌白砖",
+      "name": "Pointed grey brick",
+      "state": "Applied",
+      "at": "Gables, wall panels and platforms",
+      "detail": "Visible pointing defines the brick courses. This remains a wall treatment with a shared surface.",
+      "finish": "Slightly softer arrises and a broader visible joint than the close-fitted faces.",
+      "sections": [
+        "BrickPointed"
+      ],
+      "sources": [
+        "bj"
+      ]
+    },
+    {
+      "id": "pan",
+      "category": "Masonry",
+      "zh": "灰瓦",
+      "name": "Fired roof tiles",
+      "state": "Applied",
+      "at": "Halls, ranges, galleries, gate, pavilion and garden walls",
+      "detail": "Pan rows, cover rows, drips, scalloped ends and pressed trim. The end profiles and side verges still need a separate review.",
+      "finish": "Dark fired clay with slight change of sheen. Inspect the exposed side course against a roof in profile.",
+      "sections": [
+        "Tiles"
+      ],
+      "sources": [
+        "bj",
+        "su"
+      ]
+    },
+    {
+      "id": "ridge",
+      "category": "Masonry",
+      "zh": "脊瓦与封檐",
+      "name": "Ridges and verge pieces",
+      "state": "Applied",
+      "at": "Hips, ridges, tails, gable edges and finials",
+      "detail": "The shaped ridge and verge assembly is recorded separately from the field of roof tiles.",
+      "finish": "Check the cap return, bedding thickness and silhouette at both low and high angles.",
+      "sections": [
+        "Ridges"
+      ],
+      "sources": [
+        "bj"
+      ]
+    },
+    {
+      "id": "lime",
+      "category": "Masonry",
+      "zh": "灰缝",
+      "name": "Flush grey lime pointing",
+      "state": "Applied",
+      "at": "Stairs, plinths and platform stone joints",
+      "detail": "The stock contains 52 joint groups in the stair set and 418 in the platform set. They carry GreyLime rather than marble. Their trial width is a project choice.",
+      "finish": "Follow the dressed stone nose. Keep the joint face nearly flush and its rough reflection separate from the stone.",
+      "sections": [
+        "StepStone",
+        "StoneKerb"
+      ],
+      "items": "^Lime pointing$",
+      "sources": [
+        "joint"
+      ]
+    },
+    {
+      "id": "mortar",
+      "category": "Masonry",
+      "zh": "瓦底灰",
+      "name": "Roof bedding",
+      "state": "Applied",
+      "at": "Roof beds and wall copings",
+      "detail": "The supporting bedding has a continuous surface beneath the tile courses. Its mix has not been sampled.",
+      "finish": "Check thickness at eaves and ridges without obscuring the drip edges.",
+      "sections": [
+        "RoofMortar"
+      ],
+      "sources": [
+        "bj"
+      ]
+    },
+    {
+      "id": "white",
+      "category": "Masonry",
+      "zh": "粉墙",
+      "name": "White lime render",
+      "state": "Applied",
+      "at": "Outdoor garden walls, courts and gables",
+      "detail": "Cool white wall finish with shared mottle and weathering under the copings.",
+      "finish": "Diffuse lime finish. Check reflectance in sun and near the water.",
+      "sections": [
+        "PlasterWhite"
+      ],
+      "sources": [
+        "su"
+      ]
+    },
+    {
+      "id": "render",
+      "category": "Masonry",
+      "zh": "室内大白",
+      "name": "Warm interior plaster",
+      "state": "Applied",
+      "at": "Inside the halls and back walls",
+      "detail": "A warmer, finely textured wall finish behind the hangings. The plaster recipe has yet to be resolved into layers.",
+      "finish": "Soft low-contrast wall. Check paper edges and shadow colour by the screen.",
+      "sections": [
+        "PlasterRoom"
+      ]
+    },
+    {
+      "id": "pond",
+      "category": "Garden",
+      "zh": "池水",
+      "name": "Pond water",
+      "state": "Applied",
+      "at": "Suzhou garden below the bridge",
+      "detail": "The continuous surface is independent of the dark bed, shoreline stones and plants. The active material belongs to a live part of the structure.",
+      "finish": "Check reflected roofs, depth, contact at the bank and the continuity of ripples beneath the bridge.",
+      "actors": "^Chenghuai \\(native\\)$",
+      "materials": "^MI_Ch_Pond$",
+      "sources": [
+        "su"
+      ]
+    },
+    {
+      "id": "basin",
+      "category": "Garden",
+      "zh": "缸水",
+      "name": "Basin water",
+      "state": "Applied",
+      "at": "Court fish bowl",
+      "detail": "A separate water surface inside the glazed vessel. The lotus and the green glaze are separate records.",
+      "finish": "Check rim clearance, reflected branches and the height of the water against the stem.",
+      "actors": "^Fish bowl water$",
+      "materials": "^MI_Ch_Basin$"
+    },
+    {
+      "id": "earth",
+      "category": "Garden",
+      "zh": "园土",
+      "name": "Garden soil",
+      "state": "Applied",
+      "at": "Tree pits, beds, garden ground and the pomegranate tubs",
+      "detail": "A shared dark soil treatment. The two planters have independent soil surfaces.",
+      "finish": "Soft earth with restrained reflections. Check the junction at each trunk and root collar.",
+      "sections": [
+        "GardenGround"
+      ],
+      "actors": "^Pomegranate_[WE] soil$",
+      "materials": "^MI_Ch_GardenGround$"
+    },
+    {
+      "id": "pot",
+      "category": "Garden",
+      "zh": "埋盆与盆土",
+      "name": "Buried planters and soil",
+      "state": "Proxy",
+      "at": "Court beds and garden banks",
+      "detail": "The clumps still include their orchid-model containers. These sit below the intended planting level. A visible mesh flag alone does not mean they show above the soil.",
+      "finish": "Verify that there are no exposed rims or soil disks at the edges.",
+      "actors": "^(Mondo_|Bank_)",
+      "materials": "^MI_(Pot|Soil)$"
+    },
+    {
+      "id": "paper",
+      "category": "Fittings",
+      "zh": "窗纸与书纸",
+      "name": "Window paper and writing sheets",
+      "state": "Applied",
+      "at": "Lattice openings and desk surfaces",
+      "detail": "The shared paper slot covers both the window infill and loose sheets. The paper in the exhibited scrolls is recorded by work.",
+      "finish": "Check transmitted light at the windows separately from the opacity of the writing paper.",
+      "sections": [
+        "Paper"
+      ]
+    },
+    {
+      "id": "silk",
+      "category": "Fittings",
+      "zh": "绫面",
+      "name": "Display silk",
+      "state": "Applied",
+      "at": "Case backs, beds, pedestals and chair seat panels",
+      "detail": "Warm grey woven surface. The chairs currently share the textile with the display cases.",
+      "finish": "Subdued weave and fabric sheen to keep attention on the exhibits.",
+      "sections": [
+        "CaseSilk"
+      ]
+    },
+    {
+      "id": "mount",
+      "category": "Fittings",
+      "zh": "装裱绫",
+      "name": "Scroll mounting silk",
+      "state": "Applied",
+      "at": "Paintings and handscrolls",
+      "detail": "Pale damask fields and darker blue-grey bands around the work. Each work and its physical support are listed under Scrolls.",
+      "finish": "Check the seam where textile meets paper or silk. Preserve the direction of the weave.",
+      "actors": "^(Scroll|Handscroll) ",
+      "materials": "^MI_Ch_Mount(Silk|Band)$"
+    },
+    {
+      "id": "roller",
+      "category": "Fittings",
+      "zh": "轴头",
+      "name": "Pale roller ends",
+      "state": "Applied",
+      "at": "Ends of mounted scrolls",
+      "detail": "A bone-like appearance is intended for these reproductions. The stone shader used for the finish does not certify the underlying material.",
+      "finish": "Soft polished ends in a warm pale colour.",
+      "actors": "^(Scroll|Handscroll) ",
+      "materials": "^MI_Ch_Knob$"
+    },
+    {
+      "id": "metal",
+      "category": "Fittings",
+      "zh": "铜饰",
+      "name": "Copper-alloy hardware",
+      "state": "Applied",
+      "at": "Pull plates, knockers, hanging rings, lotus buds, lantern rods and lamp rails",
+      "detail": "The Brass slot has a subdued bronze appearance. The alloy and plating have not been determined.",
+      "finish": "Slightly worn dark patina. Inspect edges, high points and recesses in the relief.",
+      "sections": [
+        "Brass"
+      ]
+    },
+    {
+      "id": "glass",
+      "category": "Fittings",
+      "zh": "展柜玻璃",
+      "name": "Display glazing",
+      "state": "Applied",
+      "at": "Upright and low cases, hoods and covers",
+      "detail": "A separate translucent surface protects the exhibits. The intended low-iron appearance has yet to be checked against a measured sample.",
+      "finish": "Check reflection angles, edge tint and the dark side of the glass with ray tracing enabled.",
+      "sections": [
+        "Glass"
+      ]
+    },
+    {
+      "id": "lamp",
+      "category": "Fittings",
+      "zh": "展柜灯",
+      "name": "Case luminaires",
+      "state": "Applied",
+      "at": "Overhead and low lighting strips",
+      "detail": "These emissive strips are light sources. Keep their role separate from the reflected light on stone, glass, ceramics and paint.",
+      "finish": "Check each visible strip against highlights on the glazing.",
+      "sections": [
+        "CaseLamp"
+      ]
+    },
+    {
+      "id": "lantern",
+      "category": "Fittings",
+      "zh": "灯罩",
+      "name": "Lantern shade",
+      "state": "Applied",
+      "at": "Lantern frames around the house",
+      "detail": "A thin translucent shade. The slot calls it silk and the mesh calls it paper. Fibre composition is unresolved.",
+      "finish": "Review the light spread and silhouettes of the rails at dusk.",
+      "sections": [
+        "LanternSilk"
+      ]
+    },
+    {
+      "id": "ding",
+      "category": "Ceramics",
+      "zh": "定窯刻花蓮紋盆",
+      "name": "Ding lotus basin",
+      "state": "Applied",
+      "at": "Tianqing 天青 · west hall",
+      "detail": "Porcelain with carved decoration under ivory glaze, the rim bound in copper. A turned profile with image-based decoration from the object reference. The digital glaze is a clear coat. The exact clay body and glaze chemistry remain unresolved.",
+      "finish": "Glaze controls use roughness 0.30 and coat weight 0.60. These are renderer settings, not measured concentrations.",
+      "actors": "^Vessel ding$",
+      "materials": "^MI_Ch_Vessel_ding$",
+      "sources": [
+        "met_ding"
+      ],
+      "work": "chinese-ding-basin"
+    },
+    {
+      "id": "jun",
+      "category": "Ceramics",
+      "zh": "鈞窯花盆",
+      "name": "Jun flowerpot",
+      "state": "Applied",
+      "at": "Tianqing 天青 · west hall",
+      "detail": "Stoneware with variegated glaze. A turned profile with image-based decoration from the object reference. The digital glaze is a clear coat. The exact clay body and glaze chemistry remain unresolved.",
+      "finish": "Glaze controls use roughness 0.28 and coat weight 0.70. These are renderer settings, not measured concentrations.",
+      "actors": "^Vessel jun$",
+      "materials": "^MI_Ch_Vessel_jun$",
+      "sources": [
+        "met_jun"
+      ],
+      "work": "chinese-jun-flowerpot"
+    },
+    {
+      "id": "guan",
+      "category": "Ceramics",
+      "zh": "官窯瓶",
+      "name": "Guan vase",
+      "state": "Applied",
+      "at": "Tianqing 天青 · west hall",
+      "detail": "Stoneware with crackled celadon glaze. A turned profile with image-based decoration from the object reference. The digital glaze is a clear coat. The exact clay body and glaze chemistry remain unresolved.",
+      "finish": "Glaze controls use roughness 0.42 and coat weight 0.50. These are renderer settings, not measured concentrations.",
+      "actors": "^Vessel guan$",
+      "materials": "^MI_Ch_Vessel_guan$",
+      "sources": [
+        "met_guan"
+      ],
+      "work": "chinese-guan-vase"
+    },
+    {
+      "id": "jian",
+      "category": "Ceramics",
+      "zh": "建窯兔毫盞",
+      "name": "Jian tea bowl",
+      "state": "Applied",
+      "at": "Tianqing 天青 · west hall",
+      "detail": "Stoneware with hare's-fur glaze. A turned profile with image-based decoration from the object reference. The digital glaze is a clear coat. The exact clay body and glaze chemistry remain unresolved.",
+      "finish": "Glaze controls use roughness 0.14 and coat weight 0.90. These are renderer settings, not measured concentrations.",
+      "actors": "^Vessel jian$",
+      "materials": "^MI_Ch_Vessel_jian$",
+      "sources": [
+        "met_jian"
+      ],
+      "work": "chinese-jian-bowl"
+    },
+    {
+      "id": "longquan",
+      "category": "Ceramics",
+      "zh": "龍泉窯青瓷瓶",
+      "name": "Longquan bottle vase",
+      "state": "Applied",
+      "at": "Tianqing 天青 · west hall and the altar in Chenghuai Hall",
+      "detail": "Stoneware with celadon glaze, the rim repaired in lacquer and gold. A turned profile with image-based decoration from the object reference. The digital glaze is a clear coat. The exact clay body and glaze chemistry remain unresolved.",
+      "finish": "Glaze controls use roughness 0.20 and coat weight 0.80. These are renderer settings, not measured concentrations.",
+      "actors": "^Vessel longquan$",
+      "materials": "^MI_Ch_Vessel_longquan$",
+      "sources": [
+        "met_longquan"
+      ],
+      "work": "chinese-longquan-vase"
+    },
+    {
+      "id": "xuande",
+      "category": "Ceramics",
+      "zh": "青花龍紋罐",
+      "name": "Xuande dragon jar",
+      "state": "Applied",
+      "at": "Changnan 昌南 · east hall",
+      "detail": "Porcelain painted with cobalt blue under clear glaze. A turned profile with image-based decoration from the object reference. The digital glaze is a clear coat. The exact clay body and glaze chemistry remain unresolved.",
+      "finish": "Glaze controls use roughness 0.12 and coat weight 0.85. These are renderer settings, not measured concentrations.",
+      "actors": "^Vessel xuande$",
+      "materials": "^MI_Ch_Vessel_xuande$",
+      "sources": [
+        "met_xuande"
+      ],
+      "work": "chinese-xuande-jar"
+    },
+    {
+      "id": "wucai",
+      "category": "Ceramics",
+      "zh": "五彩魚藻紋罐",
+      "name": "Wucai carp jar",
+      "state": "Applied",
+      "at": "Changnan 昌南 · east hall",
+      "detail": "Porcelain painted in underglaze cobalt blue and overglaze enamels. A turned profile with image-based decoration from the object reference. The digital glaze is a clear coat. The exact clay body and glaze chemistry remain unresolved.",
+      "finish": "Glaze controls use roughness 0.14 and coat weight 0.85. These are renderer settings, not measured concentrations.",
+      "actors": "^Vessel wucai$",
+      "materials": "^MI_Ch_Vessel_wucai$",
+      "sources": [
+        "met_wucai"
+      ],
+      "work": "chinese-wucai-jar"
+    },
+    {
+      "id": "falangcai",
+      "category": "Ceramics",
+      "zh": "粉彩花卉碗",
+      "name": "Enamelled floral bowl",
+      "state": "Applied",
+      "at": "Changnan 昌南 · east hall",
+      "detail": "Porcelain painted in overglaze enamels. A turned profile with image-based decoration from the object reference. The catalogue calls the glaze 粉彩. The internal asset name falangcai suggests a different classification. Consult the object record before assigning any pigment chemistry.",
+      "finish": "Glaze controls use roughness 0.10 and coat weight 0.90. These are renderer settings, not measured concentrations.",
+      "actors": "^Vessel falangcai$",
+      "materials": "^MI_Ch_Vessel_falangcai$",
+      "sources": [
+        "met_falangcai"
+      ],
+      "work": "chinese-falangcai-bowl"
+    },
+    {
+      "id": "fishbowl",
+      "category": "Ceramics",
+      "zh": "绿釉鱼缸",
+      "name": "Glazed fish bowl",
+      "state": "Applied",
+      "at": "Inner court centre, below the lotus",
+      "detail": "The vessel has a turned profile and a separate glaze treatment. The water and lotus have their own records.",
+      "finish": "Glaze controls use roughness 0.12 and coat weight 0.85. These are renderer settings, not measured concentrations.",
+      "actors": "^Vessel fishbowl$",
+      "materials": "^MI_Ch_Vessel_fishbowl$"
+    },
+    {
+      "id": "tub",
+      "category": "Ceramics",
+      "zh": "釉陶花盆",
+      "name": "Glazed planting tubs",
+      "state": "Applied",
+      "at": "Pair beneath the pomegranates by the main stairs",
+      "detail": "The vessel has a turned profile and a separate glaze treatment. The pots, soil and trees are independent actors.",
+      "finish": "Glaze controls use roughness 0.30 and coat weight 0.60. These are renderer settings, not measured concentrations.",
+      "actors": "^Vessel tub$",
+      "materials": "^MI_Ch_Vessel_tub$"
+    },
+    {
+      "id": "sancai",
+      "category": "Ceramics",
+      "zh": "三彩馬",
+      "name": "Sancai horse",
+      "state": "Applied",
+      "at": "Tianqing 天青 · west hall",
+      "detail": "Earthenware with three-colour lead glazes. An imported scan with its own material. The body and glaze are not independently simulated.",
+      "finish": "Check the glaze against the case lighting, especially at the rim or raised edges.",
+      "actors": "^(chinese-sancai-horse)$",
+      "materials": "^MI_sancai_amber$",
+      "work": "chinese-sancai-horse"
+    },
+    {
+      "id": "ru",
+      "category": "Ceramics",
+      "zh": "汝窯青瓷無紋水仙盆",
+      "name": "Ru basin",
+      "state": "Applied",
+      "at": "Tianqing 天青 · west hall",
+      "detail": "Ru ware, celadon glaze. An imported scan with its own material. The body and glaze are not independently simulated.",
+      "finish": "Check the glaze against the case lighting, especially at the rim or raised edges.",
+      "actors": "^(chinese-ru-basin)$",
+      "materials": "^MI_celadon_ru$",
+      "work": "chinese-ru-basin"
+    },
+    {
+      "id": "meiping",
+      "category": "Ceramics",
+      "zh": "青花蕭何月下追韓信圖梅瓶",
+      "name": "Meiping vase",
+      "state": "Applied",
+      "at": "Changnan 昌南 · east hall",
+      "detail": "Porcelain, underglaze cobalt blue. An imported scan with its own material. The body and glaze are not independently simulated.",
+      "finish": "Check the glaze against the case lighting, especially at the rim or raised edges.",
+      "actors": "^(chinese-meiping)$",
+      "materials": "^MI_meiping$",
+      "work": "chinese-meiping"
+    },
+    {
+      "id": "chicken",
+      "category": "Ceramics",
+      "zh": "鬥彩雞缸杯",
+      "name": "Chicken cup",
+      "state": "Applied",
+      "at": "Changnan 昌南 · east hall",
+      "detail": "Porcelain, doucai enamels. An imported scan with its own material. The case piece and the handling copy share this material.",
+      "finish": "Check the glaze against the case lighting, especially at the rim or raised edges.",
+      "actors": "^(chinese-chicken-cup|Chicken cup .*)$",
+      "materials": "^MI_chicken_cup$",
+      "work": "chinese-chicken-cup"
+    },
+    {
+      "id": "peach",
+      "category": "Ceramics",
+      "zh": "豇豆紅柳葉瓶",
+      "name": "Peachbloom vase",
+      "state": "Applied",
+      "at": "Changnan 昌南 · east hall",
+      "detail": "Porcelain, copper-red glaze. An imported scan with its own material. The body and glaze are not independently simulated.",
+      "finish": "Check the glaze against the case lighting, especially at the rim or raised edges.",
+      "actors": "^(chinese-peachbloom)$",
+      "materials": "^MI_peachbloom$",
+      "work": "chinese-peachbloom"
+    },
+    {
+      "id": "art-guo-xi-early-spring",
+      "category": "Scrolls",
+      "zh": "早春圖",
+      "name": "Guo Xi · Early Spring",
+      "state": "Applied",
+      "at": "Chenghuai Hall · central bay",
+      "detail": "The hanging scroll is assigned a silk support. Hanging scroll, ink and light colour on silk.",
+      "finish": "The work image is separate from the silk mount. Check the border and reflected case light. National Palace Museum, Taipei.",
+      "actors": "^Scroll guo-xi-early-spring$",
+      "materials": "^MI_chinese_guo_xi_early_spring(?:_\\d+)?$",
+      "work": "chinese-guo-xi-early-spring"
+    },
+    {
+      "id": "art-fan-kuan-travelers",
+      "category": "Scrolls",
+      "zh": "谿山行旅圖",
+      "name": "Fan Kuan · Travelers among Mountains and Streams",
+      "state": "Applied",
+      "at": "Chenghuai Hall · central bay",
+      "detail": "The hanging scroll is assigned a silk support. Hanging scroll, ink and light colour on silk.",
+      "finish": "The work image is separate from the silk mount. Check the border and reflected case light. National Palace Museum, Taipei.",
+      "actors": "^Scroll fan-kuan-travelers$",
+      "materials": "^MI_chinese_fan_kuan_travelers(?:_\\d+)?$",
+      "work": "chinese-fan-kuan-travelers"
+    },
+    {
+      "id": "art-li-tang-wind-in-pines",
+      "category": "Scrolls",
+      "zh": "萬壑松風圖",
+      "name": "Li Tang · Wind in Pines",
+      "state": "Applied",
+      "at": "Chenghuai Hall · central bay",
+      "detail": "The hanging scroll is assigned a silk support. Hanging scroll, ink and colour on silk.",
+      "finish": "The work image is separate from the silk mount. Check the border and reflected case light. National Palace Museum, Taipei.",
+      "actors": "^Scroll li-tang-wind-in-pines$",
+      "materials": "^MI_chinese_li_tang_wind_in_pines(?:_\\d+)?$",
+      "work": "chinese-li-tang-wind-in-pines"
+    },
+    {
+      "id": "art-ni-zan-rongxi",
+      "category": "Scrolls",
+      "zh": "容膝齋圖",
+      "name": "Ni Zan · Rongxi Studio",
+      "state": "Applied",
+      "at": "West ear room",
+      "detail": "The hanging scroll is assigned a paper support. Hanging scroll, ink on paper.",
+      "finish": "The work image is separate from the silk mount. Check the border and reflected case light. National Palace Museum, Taipei.",
+      "actors": "^Scroll ni-zan-rongxi$",
+      "materials": "^MI_chinese_ni_zan_rongxi(?:_\\d+)?$",
+      "work": "chinese-ni-zan-rongxi"
+    },
+    {
+      "id": "art-wang-meng-qingbian",
+      "category": "Scrolls",
+      "zh": "青卞隱居圖",
+      "name": "Wang Meng · Dwelling in the Qingbian Mountains",
+      "state": "Applied",
+      "at": "West ear room",
+      "detail": "The hanging scroll is assigned a paper support. Hanging scroll, ink on paper.",
+      "finish": "The work image is separate from the silk mount. Check the border and reflected case light. Shanghai Museum, Shanghai.",
+      "actors": "^Scroll wang-meng-qingbian$",
+      "materials": "^MI_chinese_wang_meng_qingbian(?:_\\d+)?$",
+      "work": "chinese-wang-meng-qingbian"
+    },
+    {
+      "id": "art-shen-zhou-lushan",
+      "category": "Scrolls",
+      "zh": "廬山高圖",
+      "name": "Shen Zhou · Lofty Mount Lu",
+      "state": "Applied",
+      "at": "East ear room",
+      "detail": "The hanging scroll is assigned a paper support. Hanging scroll, ink and light colour on paper.",
+      "finish": "The work image is separate from the silk mount. Check the border and reflected case light. National Palace Museum, Taipei.",
+      "actors": "^Scroll shen-zhou-lushan$",
+      "materials": "^MI_chinese_shen_zhou_lushan(?:_\\d+)?$",
+      "work": "chinese-shen-zhou-lushan"
+    },
+    {
+      "id": "art-wen-zhengming-living-aloft",
+      "category": "Scrolls",
+      "zh": "樓居圖",
+      "name": "Wen Zhengming · Living Aloft",
+      "state": "Applied",
+      "at": "East ear room",
+      "detail": "The hanging scroll is assigned a paper support. Hanging scroll, ink and colour on paper, 95.3 × 45.7 cm.",
+      "finish": "The work image is separate from the silk mount. Check the border and reflected case light. Metropolitan Museum of Art, New York.",
+      "actors": "^Scroll wen-zhengming-living-aloft$",
+      "materials": "^MI_chinese_wen_zhengming_living_aloft(?:_\\d+)?$",
+      "work": "chinese-wen-zhengming-living-aloft"
+    },
+    {
+      "id": "art-orchid-pavilion",
+      "category": "Scrolls",
+      "zh": "蘭亭集序 · 神龍本",
+      "name": "Orchid Pavilion Preface",
+      "state": "Applied",
+      "at": "Front range · calligraphy",
+      "detail": "The handscroll is assigned a paper support. Ink on paper.",
+      "finish": "The work image is separate from the silk mount. Check the border and reflected case light. Palace Museum, Beijing.",
+      "actors": "^Handscroll orchid-pavilion$",
+      "materials": "^MI_chinese_orchid_pavilion(?:_\\d+)?$",
+      "work": "chinese-orchid-pavilion"
+    },
+    {
+      "id": "art-yan-zhenqing-nephew",
+      "category": "Scrolls",
+      "zh": "祭姪文稿",
+      "name": "Yan Zhenqing · Draft of a Requiem for a Nephew",
+      "state": "Applied",
+      "at": "Front range · calligraphy",
+      "detail": "The handscroll is assigned a paper support. Handscroll, ink on paper, 28.2 × 75.5 cm.",
+      "finish": "The work image is separate from the silk mount. Check the border and reflected case light. National Palace Museum, Taipei.",
+      "actors": "^Handscroll yan-zhenqing-nephew$",
+      "materials": "^MI_chinese_yan_zhenqing_nephew(?:_\\d+)?$",
+      "work": "chinese-yan-zhenqing-nephew"
+    },
+    {
+      "id": "art-huaisu-autobiography",
+      "category": "Scrolls",
+      "zh": "自敘帖",
+      "name": "Huaisu · Autobiography",
+      "state": "Applied",
+      "at": "Front range · calligraphy",
+      "detail": "The handscroll is assigned a paper support. Handscroll, ink on paper, 28.3 × 755 cm.",
+      "finish": "The work image is separate from the silk mount. Check the border and reflected case light. National Palace Museum, Taipei.",
+      "actors": "^Handscroll huaisu-autobiography$",
+      "materials": "^MI_chinese_huaisu_autobiography(?:_\\d+)?$",
+      "work": "chinese-huaisu-autobiography"
+    },
+    {
+      "id": "art-su-shi-cold-food",
+      "category": "Scrolls",
+      "zh": "寒食帖",
+      "name": "Su Shi · Cold Food",
+      "state": "Applied",
+      "at": "Front range · calligraphy",
+      "detail": "The handscroll is assigned a paper support. Handscroll, ink on paper, 34.2 × 199.5 cm.",
+      "finish": "The work image is separate from the silk mount. Check the border and reflected case light. National Palace Museum, Taipei.",
+      "actors": "^Handscroll su-shi-cold-food$",
+      "materials": "^MI_chinese_su_shi_cold_food(?:_\\d+)?$",
+      "work": "chinese-su-shi-cold-food"
+    },
+    {
+      "id": "art-mi-fu-shu-su",
+      "category": "Scrolls",
+      "zh": "蜀素帖",
+      "name": "Mi Fu · On Shu Silk",
+      "state": "Applied",
+      "at": "Front range · calligraphy",
+      "detail": "The handscroll is assigned a silk support. Handscroll, ink on silk, 27.8 × 270.8 cm.",
+      "finish": "The work image is separate from the silk mount. Check the border and reflected case light. National Palace Museum, Taipei.",
+      "actors": "^Handscroll mi-fu-shu-su$",
+      "materials": "^MI_chinese_mi_fu_shu_su(?:_\\d+)?$",
+      "work": "chinese-mi-fu-shu-su"
+    },
+    {
+      "id": "art-thousand-li",
+      "category": "Scrolls",
+      "zh": "千里江山圖",
+      "name": "A Thousand Li of Rivers and Mountains",
+      "state": "Applied",
+      "at": "Rear range · long handscrolls",
+      "detail": "The handscroll is assigned a silk support. Handscroll, mineral blue and green on silk, 51.5 × 1191.5 cm.",
+      "finish": "The work image is separate from the silk mount. Check the border and reflected case light. Palace Museum, Beijing.",
+      "actors": "^Handscroll thousand-li$",
+      "materials": "^MI_chinese_thousand_li(?:_\\d+)?$",
+      "work": "chinese-thousand-li"
+    },
+    {
+      "id": "art-qingming",
+      "category": "Scrolls",
+      "zh": "清明上河圖",
+      "name": "Along the River during the Qingming Festival",
+      "state": "Applied",
+      "at": "Rear range · long handscrolls",
+      "detail": "The handscroll is assigned a silk support. Handscroll, ink and light colour on silk, 24.8 × 528.7 cm.",
+      "finish": "The work image is separate from the silk mount. Check the border and reflected case light. Palace Museum, Beijing.",
+      "actors": "^Handscroll qingming$",
+      "materials": "^MI_chinese_qingming(?:_\\d+)?$",
+      "work": "chinese-qingming"
+    },
+    {
+      "id": "guard",
+      "category": "Technical",
+      "zh": "安全边界",
+      "name": "Invisible boundaries",
+      "state": "Hidden",
+      "at": "Pond, bridge, seats, pedestals and cases",
+      "detail": "Collision-only guard surfaces control where a visitor can stand. These groups have no visible finish.",
+      "finish": "Check visitors can follow the intended route without seeing any guard mesh.",
+      "sections": [
+        "Guard"
+      ]
+    },
+    {
+      "id": "target",
+      "category": "Technical",
+      "zh": "交互范围",
+      "name": "Label targets",
+      "state": "Hidden",
+      "at": "Screen wall, carved panels and tables",
+      "detail": "The inspection boxes have no rendered surface. Their default engine material appears only in the hidden component inventory.",
+      "finish": "Verify the intended target can be picked without showing a placeholder on screen.",
+      "actors": "^Placard ",
+      "materials": "^WorldGridMaterial$"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+"""Tests for the field guide. No private survey, cut stock or Unreal install required."""
+
+import copy
+import json
+from pathlib import Path
+import unittest
+
+import register as survey
+
+
+def actor(label, slots, kind="StaticMeshActor", hidden=False):
+    return {"name": label, "kind": kind, "hidden": hidden, "at": [1, 2, 3],
+            "tags": ["musee.wing:Chenghuai"],
+            "meshes": [{"visible": not hidden, "materials": ["/Game/" + x + "." + x for x in slots]}]}
+
+
+def record(key, **kwargs):
+    return dict(id=key, category="Sample", zh="木", name="Timber", at="Hall",
+                detail="Survey", finish="Oil", **kwargs)
+
+
+class RegisterTests(unittest.TestCase):
+    def setUp(self):
+        self.book = dict(families={"Sample": "示例"},
+                         status={s: s for s in ("Applied", "Hidden", "Seasonal", "Selected", "Grown")},
+                         records=[record("lattice", sections=["Wood"], state="Applied"),
+                                  record("guard", actors="^Handle", materials="^Grid$", state="Hidden"),
+                                  record("lotus", actors="^Lotus$", materials="^Leaf$", state="Seasonal")])
+        self.geom = {("Wood", 1): ("Bar", (0, 1, 30, 40))}
+        self.actors = [actor("Structure", ["MI_Ch_Wood"], "ChenghuaiStructure"),
+                       actor("Handle", ["Grid"], hidden=True),
+                       actor("Handle", ["Grid"], hidden=True), actor("Lotus", [])]
+
+    def compile(self):
+        return survey.compile_register(self.book, self.geom, self.actors, {}, {})
+
+    def test_hidden_duplicates_and_dormancy(self):
+        report = self.compile()
+        self.assertEqual(report["counts"]["visible"], 1)
+        self.assertEqual(report["records"][1]["actors"], 2)
+        self.assertEqual(report["records"][2]["slots"], [])
+        self.assertEqual(report["records"][2]["actors"], 1)
+
+    def test_selection_cannot_cover_existing_stock(self):
+        self.book["records"][0]["state"] = "Selected"
+        with self.assertRaisesRegex(ValueError, "Uncatalogued"):
+            self.compile()
+
+    def test_missing_live_material(self):
+        self.actors[0]["meshes"][0]["materials"] = []
+        with self.assertRaisesRegex(ValueError, "Missing live"):
+            self.compile()
+
+    def test_unclaimed_slot(self):
+        self.actors[1]["meshes"][0]["materials"].append("Unrecorded")
+        with self.assertRaisesRegex(ValueError, "Unrecorded"):
+            self.compile()
+
+    def test_unclaimed_group(self):
+        self.geom[("Wood", 2)] = ("Panel", (0, 0, 4, 4))
+        self.book["records"][0]["items"] = "^Bar$"
+        with self.assertRaisesRegex(ValueError, "Uncatalogued"):
+            self.compile()
+
+    def test_grown_requires_record(self):
+        self.book["records"][0]["state"] = "Grown"
+        with self.assertRaisesRegex(ValueError, "No cut"):
+            self.compile()
+
+    def test_different_wing_rejected(self):
+        self.actors[1]["tags"] = ["musee.wing:Salon"]
+        with self.assertRaisesRegex(ValueError, "Out of scope"):
+            self.compile()
+
+    def test_duplicate_card_key(self):
+        self.book["records"].append(copy.deepcopy(self.book["records"][0]))
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            self.compile()
+
+    def test_safe_embedded_json(self):
+        data = {"label": "</script><script>金丝楠"}
+        text = survey.render(data, "%%REGISTRY%%")
+        self.assertNotIn("<", text)
+        self.assertEqual(json.loads(text), data)
+
+    def test_card_catalogue(self):
+        root = Path(__file__).resolve().parent
+        book = survey.read_json(root / "materials.json")
+        keys = {row["id"] for row in book["records"]}
+        self.assertEqual(len(keys), len(book["records"]))
+        self.assertTrue({"stairs", "nan", "pine", "hua", "zitan", "path", "pond", "post-red"} <= keys)
+        self.assertIn("%%REGISTRY%%", (root / "register.html").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()
