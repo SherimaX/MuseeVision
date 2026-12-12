@@ -302,76 +302,20 @@ def specs():
     out["PondBed"] = MAT.spec("M_Stone", MAT.merged(NJ, UB, StrataAmount=0.0, PoreAmount=0.0, BlockTone=0.0, MacroVariation=0.1, Roughness=0.45,
                                                    ClearCoat=0.0, Specular=0.5),
                               {"BaseColor": lin(0x2A2A22)}, photo=("G5", dict(contrast=0.8, normal=0.7, rough_influence=0.4)))
-    # ---- Timber: iron-oxide red (铁红) on the lime-and-hemp ground, green and black lacquer (all crazed, oiled), waxed nanmu,
-    #      chestnut lacquer.
-    # (Old tung oil is a satin, not a mirror: a coat of 0.6 at 0.10 turned the red pink and milky, plastic in the path tracer.)
-    # (Tuned live 2026-10-25: 0x64251F read orange and saturated, one flat value on every member, the 1.5 m wear drift
-    # as pale blotches and the crazing as a black web; now a deeper, greyer iron red under a little more oil, the drift
-    # damped, the 断纹 smaller (0.18 m a repeat) and faint.)
-    # (Round 3, from the painted references: an aged oxblood, darker and browner (0x582422 -> 0x3F1F1B), a little less
-    # oil, the crazing a touch more visible, each member a breath of its own tone (BoardTone 0.08).)
-    # (Round 6: the references' red is a deep oxblood (hue about 10-15 degrees), ours read orange (about 36) and cloudy at
-    # a distance: bluer and deeper (0x3F1F1B -> 0x441A1C), the 1.5 m drift and its wear nearly gone (it showed as
-    # blotches), the crazing's colour quieter.)
-    # (Round 11, Andy: "the wood pillars pattern looks fake because they are repetitive, and the reflection is too dull".
-    # The crazing photo's colour (a 0.18 m repeat) and the drift read as the same blotches stacked up every column; real
-    # 油饰 on a column is one even, deep colour under a coat of oil whose sheen carries the sky and the court. The
-    # crazing's colour nearly gone (0.18 -> 0.03, its relief a breath), the tung oil a real coat (0.35 at 0.18 -> 0.6 at
-    # 0.09), the paint under it smoother (0.6 -> 0.5); tried live against round 10.)
-    # (Round 11b: the packaged build still showed square blotches in the columns' sheen close up: the crazing photo's
-    # cells were still driving the oil's roughness (rough_influence 0.6, the default) and its normal. On a 0.09 coat every
-    # cell reflects the sky differently, so the pattern came back in the reflection: roughness no longer follows the photo,
-    # its relief barely there.)
-    # (Round 11b, Andy: "the red pillars are single pieces of wood". The per-board tint (tone 0.06) laid M_Ch_Wood's
-    # board grid over every column in boxes, so a column read as patched panels; a column is one trunk under one ground
-    # of lime and hemp and one coat: no board tint, no joints.)
-    out["RedLacquer"] = paint(0x441A1C, 0.5, 0.6, 0.09, wear=0.04, variation=0.008, tone=0.0,
-                              craze=dict(colour_amount=0.02, contrast=0.4, normal=0.06, rough_influence=0.0, scale=0.18))
-    # (Round 11b, Andy: "with actual wood texture. study architectures on how it's done". A garden house's columns are
-    # not a palace's: no thick 一麻五灰 ground, but a few coats of oil-and-iron-red (or 广漆) straight on the timber, so
-    # the trunk's grain telegraphs through the coat: it ripples the gloss (the normal, the coat's roughness) and shades
-    # the red faintly along the grain, the grain running unbroken the column's whole height (one trunk: the photograph
-    # along UV0's U, no block shift, a 2.4 m tile so no repeat reads on a 3.5 m column). The crazing gives way to it.)
-    s = MAT.merged(MAT.OAK_BOARDS, GrainAmount=0.0, FigureAmount=0.0, BoardWidth=1.0, BoardLength=40.0, BoardTone=0.0, BoardHue=0.0,
-                   BoardJoint=0.0, Variation=0.0, Roughness=0.52, ClearCoat=0.15, ClearCoatRoughness=0.34, LacquerWear=0.0,
-                   Anisotropy=0.0, Specular=0.35, FootDirt=0.08, DustUp=0.05, SplashZone=0.15)
-    # (11p: the gallery's panels and the door frames carried ribbed stripes, fanning to the vanishing point: the coat
-    # mirroring the rafters overhead, every rafter a stripe, sharp because the coat (0.24) and the wear's smoother
-    # patches (down to 0.37) were under Lumen's 0.45 trace cutoff. An old oil is a satin: the coat thin and soft (0.15
-    # at 0.34), the paint 0.52, so the sky and the eaves come back as a broad sheen, not a picture.)
-    # (Round 11b, Andy: "everything in this room looks matte". A whole gloss pass: the oil coats full and smooth
-    # (clear coat 1, 0.05), the hall's waxed floor one even mirror-sheen, the worn paving, bluestone and granite under
-    # Lumen's 0.45 trace cutoff or near it, the roof's clay a dull sheen. Brick and plaster stay matt, as they are.)
-    # (The drift and the wear were read in the world box projection, whose axis changes at 45° round a drum: two
-    # different patches met in a hard vertical line on every column. Off: the coat's variety is the grain's, in UV0.)
-    # (Round 11c, Andy on 11k: "they are too glossy now. real wood have the slight textures". Oil on timber is a satin:
-    # the coat half as thick and softer (1.0 at 0.05 -> 0.45 at 0.2), the paint under it 0.4, so the sky no longer
-    # mirrors whole in a column; the grain telegraphs through it again, in the relief (0.08 -> 0.35) and in the sheen,
-    # which dulls a little along the grain's open lines (rough_influence 0.12 -> 0.45). Still under the 0.45 trace cutoff.)
-    # (Round 11c, Andy on 11m: "color on wood still feels fake". Measured in the shots: the red sat at hue 356-358, a
-    # crimson on the magenta side, and where the coat caught the sky it washed to a pink (saturation 0.28). Real iron-
-    # oxide red (铁红) under old tung oil is on the other side of red, toward brown and orange (hue 5-12), and its oil
-    # is too old to mirror the sky: the base turned to 0x4A1E16, the coat thinner and softer (0.45 at 0.2 -> 0.3 at
-    # 0.24), the specular down, the dust and the foot's dirt a little more.)
-    # (11o: no normal from the wear: its relief is a few hundredths of a millimetre, and in an 8-bit normal map that is
-    # 15 levels, which the sun drew as ribs across every member. The wear is in the colour, the sheen and the occlusion.
-    # And the red a little greyer: it measured 0.65 saturated in the sun, a new coat's; an old one's chalks toward 0.55.)
-    # (11s, Andy: "wood pillars still looks faint". Measured in 11r: the red at saturation 0.18-0.38, lightness up to 0.5
-    # in shade: a dusty pink-brown. Photographs of old courtyard columns hold 0.55-0.65 in shade: iron red is a deep,
-    # strong colour even chalked. The base deeper and stronger (0x47221C -> 0x5C1C14), the sheen and the dust less.)
-    out["RedLacquer"] = MAT.spec("M_Ch_Wood", s, {"BaseColor": lin(0x5C1C14)},
-                                 photo=("CH_PAINTWEAR", dict(colour_amount=1.0, contrast=1.0, normal=0.0, rough_influence=0.5, use_uv0=True,
-                                                             swap_uv=False, block_shift=0.0)))
-    # Red shafts have a continuous polar wrap. Turn off the inherited oak board offsets
-    # explicitly since a zero block_shift in pbr.instance_values omits the parameter.
-    post = MAT.merged(s, BoardWidth=8.0, PBRBlockShift=0.0, Roughness=0.48, ClearCoat=0.22,
-                      ClearCoatRoughness=0.32, Specular=0.38)
-    out["RedPost"] = MAT.spec("M_Ch_Wood", post, {"BaseColor": (0.091, 0.0143, 0.0088)},
+    # Iron-red joinery. The door and lattice members use metre UVs, while each round
+    # shaft has a continuous polar wrap (ChenghuaiKit::Lathe). Disable the inherited
+    # oak board offsets explicitly: pbr.instance_values omits a zero block_shift.
+    red = MAT.merged(MAT.OAK_BOARDS, GrainAmount=0.0, FigureAmount=0.0, BoardWidth=1.0, BoardLength=40.0,
+                     BoardTone=0.0, BoardHue=0.0, BoardJoint=0.0, Variation=0.0, PBRBlockShift=0.0,
+                     Roughness=0.48, ClearCoat=0.22, ClearCoatRoughness=0.32, LacquerWear=0.0,
+                     Anisotropy=0.0, Specular=0.35, FootDirt=0.08, DustUp=0.05, SplashZone=0.15)
+    iron_red = {"BaseColor": (0.091, 0.0143, 0.0088)}
+    out["RedLacquer"] = MAT.spec("M_Ch_Wood", red, iron_red,
+                                 photo=("CH_POST", dict(scale=1.16, contrast=0.32, normal=0.12,
+                                                        rough_influence=0.33, use_uv0=True)))
+    post = MAT.merged(red, BoardWidth=8.0, Specular=0.38)
+    out["RedPost"] = MAT.spec("M_Ch_Wood", post, iron_red,
                               photo=("CH_POST", dict(contrast=0.65, normal=0.21, rough_influence=0.47, use_uv0=True)))
-    # (Round 11c, Andy on a red post: "this feels way too uniform". One flat red under a sideways veneer smear. Now the
-    # coat's own wear along each member (chenghuai_pbr.derive_paintwear, 2 m a tile, U up a post since Kit::Box turns
-    # a tall box's grain upright): long faded and re-oiled patches, the grain faintly through, the timber's checks, the
-    # oil's crazing, a few places worn to the ground; the sheen varies with them.)
     # (Round 6: the painted halls' rafters and the brackets (雀替) are this green too: the references' deep blue-green,
     # not a mint that read flat in the sun (0x284A3D -> 0x19292B), matt as distemper, no oil.)
     # (Round 11b, Andy on the festooned gate's screen door: "the green panels look fake": the crazing photo's colour and
