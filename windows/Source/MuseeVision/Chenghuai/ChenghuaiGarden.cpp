@@ -184,17 +184,62 @@ namespace ChenghuaiGardenBuild
 
 	// ------------------------------------------------------------------------------------------------ the bridge
 
+	/** A dressed horizontal stone. Round the *plan* corners of the footprint as well as the
+	 * arrises. For a landing, Exposed selects the outside corner of the turn. All straight
+	 * edges and their junctions with the quarter-rounds share positions and normals. */
+	void BridgeStone(Kit::FPart& Part, const TCHAR* Name, const FVector2D& Centre, const FVector2D& Half,
+					 double Bottom, double Top, double Radius, double Edge, const FVector2D& Exposed = FVector2D::ZeroVector)
+	{
+		if (Half.X <= Edge || Half.Y <= Edge || Top - Bottom <= 2.0 * Edge) { return; }
+		Part.Begin(Name);
+		auto& M = Part.M;
+		constexpr int32 Sides = 6, Rounds = 3, RingSize = 4 * (Sides + 1);
+		const int32 Base = M.Positions.Num();
+		for (int32 Row = 0; Row <= 2 * Rounds + 1; ++Row)
+		{
+			const bool bTop = Row > Rounds;
+			const double Tilt = 0.5 * UE_DOUBLE_PI * (bTop ? Row - Rounds - 1 : Row - Rounds) / Rounds;
+			const double NZ = FMath::Sin(Tilt), XY = FMath::Cos(Tilt);
+			const double Z = (bTop ? Top - Edge : Bottom + Edge) + Edge * NZ;
+			for (int32 Q = 0; Q < 4; ++Q)
+			{
+				const FVector2D Sign((Q == 0 || Q == 3) ? 1 : -1, Q < 2 ? 1 : -1);
+				const bool bOutside = FVector2D::DotProduct(Sign, Exposed) > 1.5;
+				const double R = FMath::Min(bOutside ? 0.092 : Radius, 0.95 * FMath::Min(Half.X, Half.Y));
+				const FVector2D Corner = Centre + Sign * (Half - FVector2D(R, R));
+				for (int32 i = 0; i <= Sides; ++i)
+				{
+					const double Angle = 0.5 * UE_DOUBLE_PI * (Q + double(i) / Sides);
+					const FVector2D D(FMath::Cos(Angle), FMath::Sin(Angle));
+					const FVector2D P = Corner + D * (R - Edge + Edge * XY);
+					const FVector N(XY * D.X, XY * D.Y, NZ);
+					// Unfold the eased edges in the plane of the deck, preserving UVs on vertical faces.
+					M.Vertex(FVector(P, Z), N, Corner + D * (R - Edge + Top - Z));
+				}
+			}
+		}
+		const int32 Last = Base + (2 * Rounds + 1) * RingSize;
+		const int32 Lo = M.Vertex(FVector(Centre, Bottom), -Kit::Zenith, Centre);
+		const int32 Hi = M.Vertex(FVector(Centre, Top), Kit::Zenith, Centre);
+		for (int32 i = 0; i < RingSize; ++i)
+		{
+			const int32 j = (i + 1) % RingSize;
+			M.Tri(Lo, Base + i, Base + j);
+			M.Tri(Hi, Last + i, Last + j);
+			for (int32 Row = Base; Row < Last; Row += RingSize)
+			{
+				M.Quad(Row + i, Row + j, Row + j + RingSize, Row + i + RingSize);
+			}
+		}
+	}
+
 	void ZigzagBridge(FChMeshes& Out)
 	{
-		// A Suzhou garden's zigzag bridge (曲桥), built as they are (round 11b, Andy: "study how steps are designed in real
-		// life"). Not one cast slab cut to the turns, but long granite slabs (金山石 条石), two side by side, 0.45 m wide and
-		// 0.16 thick, laid low over the water; their ends square-cut and butted on a square stone landing at every turn;
-		// each turn a right angle; under each landing and each slab joint a pier of squared stone, a cap stone across its
-		// head, standing on the pond's bed; no rail, the visitor close to the water. The joints are real: a few millimetres
-		// open between the two slabs and end to end, each slab a hair off its neighbour's height, as laid stone is.
+		// Paired dressed granite slabs on capped piers. The projecting corners
+		// of the landings are worn more heavily than their protected joints.
 		Kit::FPart& G = Out[CB::Granite];
 		const double Top = 0.1, Thick = 0.16, Half = 0.45, Gap = 0.006, MaxSlab = 2.4;
-		const int32 NPts = 6;
+		constexpr int32 NPts = UE_ARRAY_COUNT(CH::Bridge);
 		int32 Count = 0;
 		auto Pier = [&](const FVector2D& P, const FVector2D& Along, const FVector2D& Across, double HalfAlong, double HalfAcross)
 		{
@@ -202,7 +247,7 @@ namespace ChenghuaiGardenBuild
 			auto Box = [&](const TCHAR* Name, double HA, double HX, double Z0, double Z1)
 			{
 				const FVector2D E = Along.GetAbs() * HA + Across.GetAbs() * HX;
-				Kit::Box(G, Name, FVector(P.X - E.X, P.Y - E.Y, Z0), FVector(P.X + E.X, P.Y + E.Y, Z1));
+				BridgeStone(G, Name, P, E, Z0, Z1, 0.061, 0.014);
 			};
 			Box(TEXT("Bridge pier cap"), HalfAlong, HalfAcross, Top - Thick - 0.12, Top - Thick);
 			Box(TEXT("Bridge pier"), HalfAlong - 0.05, HalfAcross - 0.06, PondBed - 0.1, Top - Thick - 0.12);
@@ -213,8 +258,10 @@ namespace ChenghuaiGardenBuild
 			const FVector2D D = (B - A).GetSafeNormal(), N(-D.Y, D.X);
 			// The run's slabs from landing to landing (or 0.4 m into the bank at the bridge's two ends).
 			const FVector2D S0 = i == 0 ? A - D * 0.4 : A + D * (Half + Gap), S1 = i + 2 == NPts ? B + D * 0.4 : B - D * (Half + Gap);
-			const double Len = FVector2D::Distance(S0, S1);
-			const int32 Pieces = FMath::Max(1, FMath::CeilToInt32(Len / MaxSlab));
+			// When two landings touch, S1 precedes S0 by the two clearances.
+			// A distance here would create a reversed sliver intersecting the landing.
+			const double Len = FVector2D::DotProduct(S1 - S0, D);
+			const int32 Pieces = Len > 0.05 ? FMath::CeilToInt32(Len / MaxSlab) : 0;
 			for (int32 p = 0; p < Pieces; ++p)
 			{
 				const FVector2D P0 = S0 + D * (Len * p / Pieces + (p > 0 ? 0.5 * Gap : 0.0));
@@ -222,12 +269,9 @@ namespace ChenghuaiGardenBuild
 				for (const double Side : {-1.0, 1.0})
 				{
 					const double Lift = 0.0025 * ((Count++ * 7) % 3) - 0.0025;   // laid stone: never quite one plane
-					// (Round 11b: a dressed slab's arrises are eased (1 cm), never knife-sharp: they catch a line of light,
-					// as worked granite does; a box's razor edges are the first thing that reads as computer-made.)
-					const FVector2D Mid = N * (Side * 0.25 * (Gap + 2.0 * Half));
-					const double ZM = 0.5 * (Top - Thick + Top + Lift);
-					Kit::Member(G, TEXT("Bridge slab"), FVector(P0.X + Mid.X, P0.Y + Mid.Y, ZM), FVector(P1.X + Mid.X, P1.Y + Mid.Y, ZM),
-								FVector(N.X, N.Y, 0.0), Half - 0.5 * Gap, Thick + Lift, 0.012);
+					const FVector2D Mid = 0.5 * (P0 + P1) + N * (Side * 0.25 * (Gap + 2.0 * Half));
+					const FVector2D Extent = 0.5 * (P1 - P0).GetAbs() + N.GetAbs() * (0.5 * Half - 0.25 * Gap);
+					BridgeStone(G, TEXT("Bridge slab"), Mid, Extent, Top - Thick, Top + Lift, 0.026, 0.012);
 				}
 				if (p + 1 < Pieces) { Pier(S0 + D * (Len * (p + 1) / Pieces), D, N, 0.2, Half - 0.02); }
 			}
@@ -242,8 +286,22 @@ namespace ChenghuaiGardenBuild
 		for (int32 k = 1; k + 1 < NPts; ++k)
 		{
 			const FVector2D P(CH::Bridge[k][0], CH::Bridge[k][1]);
-			const double LTop = Top + 0.0015 * (k % 2), LZ = 0.5 * (Top - Thick + LTop);
-			Kit::Member(G, TEXT("Bridge landing"), FVector(P.X - Half, P.Y, LZ), FVector(P.X + Half, P.Y, LZ), FVector(0, 1, 0), 2.0 * Half, LTop - (Top - Thick), 0.012);
+			const FVector2D Before(CH::Bridge[k - 1][0], CH::Bridge[k - 1][1]);
+			const FVector2D After(CH::Bridge[k + 1][0], CH::Bridge[k + 1][1]);
+			const FVector2D Outward = (P - Before).GetSafeNormal() + (P - After).GetSafeNormal();
+			FVector2D Low = P - FVector2D(Half, Half), High = P + FVector2D(Half, Half);
+			for (const FVector2D& Neighbour : {Before, After})
+			{
+				const FVector2D Delta = Neighbour - P;
+				if (Delta.Size() <= 2.0 * Half + Gap)
+				{
+					const FVector2D Trim = Delta.GetSafeNormal() * (Gap * 0.5);
+					Low -= Trim.ComponentMin(FVector2D::ZeroVector);
+					High -= Trim.ComponentMax(FVector2D::ZeroVector);
+				}
+			}
+			BridgeStone(G, TEXT("Bridge landing"), 0.5 * (Low + High), 0.5 * (High - Low),
+						Top - Thick, Top + 0.0015 * (k % 2), 0.029, 0.014, Outward);
 			Pier(P, FVector2D(1, 0), FVector2D(0, 1), Half - 0.02, Half - 0.02);
 		}
 	}
