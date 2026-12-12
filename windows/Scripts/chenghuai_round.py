@@ -56,6 +56,10 @@ def main(argv):
                 import chenghuai_botany
                 chenghuai_botany.make_leaves("masters" in steps)
                 continue
+            if name == "Rind":
+                import chenghuai_botany
+                chenghuai_botany.make_fruit("masters" in steps)
+                continue
             if name == "Pond":
                 if not chenghuai.make_pond():
                     raise RuntimeError("Cannot update the pond")

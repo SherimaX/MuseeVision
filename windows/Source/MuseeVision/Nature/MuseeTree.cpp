@@ -638,14 +638,14 @@ namespace MuseeTreeGen
 		constexpr int32 Rings = UE_ARRAY_COUNT(Profile);
 		FVector X, Y;
 		MN::Basis(Down, X, Y);
-		int32 Previous[Sides];
+		int32 Previous[Sides + 1];
 		const FLinearColor Blush = MN::Srgb(0x942925);
 		const FLinearColor Husk = MN::Srgb(0x733D22);
 		for (int32 R = 0; R < Rings; ++R)
 		{
 			const FVector2D Slope = Profile[FMath::Min(R + 1, Rings - 1)] - Profile[FMath::Max(R - 1, 0)];
-			int32 Current[Sides];
-			for (int32 K = 0; K < Sides; ++K)
+			int32 Current[Sides + 1];
+			for (int32 K = 0; K <= Sides; ++K)
 			{
 				const double A = MN::Tau * K / Sides;
 				const FVector Radial = X * FMath::Cos(A) + Y * FMath::Sin(A);
@@ -664,7 +664,7 @@ namespace MuseeTreeGen
 			}
 			for (int32 K = 0; R > 0 && K < Sides; ++K)
 			{
-				const int32 Next = (K + 1) % Sides;
+				const int32 Next = K + 1;
 				Mesh.Quad(Previous[K], Previous[Next], Current[Next], Current[K]);
 			}
 			FMemory::Memcpy(Previous, Current, sizeof(Current));
@@ -1212,7 +1212,8 @@ void AMuseeTree::BuildPlant()
 	WriteSection(0, Out.Bark, Out.BarkMaterial);
 	WriteSection(1, Out.Leaves, Out.LeafMaterial);
 	WriteSection(2, Out.Flowers, Out.FlowerMaterial);
-	WriteSection(3, Out.Fruit, TEXT("MI_Fruit"));
+	const bool bPomegranate = Species == EMuseeTreeSpecies::OrchardFruit && FruitVariant == 2;
+	WriteSection(3, Out.Fruit, bPomegranate ? TEXT("MI_Ch_Rind") : TEXT("MI_Fruit"));
 
 	// Collision: set in the editor (it is saved with the map); in play it is already in place.
 	UWorld* PlantWorld = GetWorld();

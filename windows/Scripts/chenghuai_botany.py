@@ -69,3 +69,48 @@ def make_leaves(rebuild=False):
     N.instance("MI_Ch_PomLeaf", parent,
                {"Vein": 0.78, "Roughness": 0.56, "Specular": 0.235},
                {"Tint": N.rgb(0.63, 0.69, 0.72), "SubsurfaceTint": N.rgb(0.79, 0.83, 0.68)})
+
+
+# A leathery skin with pale lenticels for the courtyard pomegranates.
+# Sample a cylinder, so the field meets continuously at the UV seam.
+RIND = N.NOISE + r"""
+float3 pigment = pow(max(VC.rgb, 0.0), 2.2);
+float a = UV.x * 6.283185;
+float3 p = float3(cos(a), sin(a), UV.y) + Phase.x * 4.0;
+float clouds = Nz.Noise3(p * 3.8);
+float pore = Nz.Noise3(p * 63.0);
+float dotMask = smoothstep(0.66, 0.89, Nz.Noise3(p * 33.0));
+float skin = (1.0 - smoothstep(1.88, 2.16, UV.y)) * smoothstep(0.02, 0.22, UV.y);
+float3 rind = pigment * (0.76 + 0.38 * clouds + 0.22 * pore);
+rind *= lerp(float3(1.05, 0.70, 0.68), float3(0.94, 1.05, 1.02), clouds);
+return lerp(pigment, lerp(rind, float3(0.42, 0.23, 0.085), dotMask * Spots), skin);
+"""
+
+
+def rind():
+    wind = unreal.load_asset(f"{N.NATURE}/MPC_Wind")
+    m = N.master("M_Ch_Rind")
+    m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_SUBSURFACE)
+    g = N.Graph(m)
+    vc = g.simple(unreal.MaterialExpressionVertexColor)
+    colour = g.custom(RIND, 3, [("VC", vc), ("UV", g.texcoord(0)), ("Phase", g.texcoord(2)),
+                                ("Spots", g.scalar("Spots", 0.74))], "Rind mottling and lenticels")
+    g.out(MP.MP_BASE_COLOR, colour)
+    g.out(MP.MP_SUBSURFACE_COLOR, g.multiply(colour, g.vector("Transmission", N.rgb(0.87, 0.52, 0.31))))
+    g.out(MP.MP_OPACITY, g.scalar("Opacity", 0.85))
+    g.out(MP.MP_ROUGHNESS, g.scalar("Roughness", 0.47))
+    g.out(MP.MP_SPECULAR, g.scalar("Specular", 0.32))
+    g.out(MP.MP_AMBIENT_OCCLUSION, vc, "A")
+    g.out(MP.MP_WORLD_POSITION_OFFSET, g.wind(wind, 0.0))
+    MEL.recompile_material(m)
+    if not EAL.save_loaded_asset(m):
+        raise RuntimeError("Failed to save the Chenghuai rind shader")
+    return m
+
+
+def make_fruit(rebuild=False):
+    path = f"{N.NATURE}/M_Ch_Rind"
+    parent = rind() if rebuild or not EAL.does_asset_exist(path) else unreal.load_asset(path)
+    N.instance("MI_Ch_Rind", parent,
+               {"Spots": 0.38, "Opacity": 0.94, "Specular": 0.33, "Roughness": 0.43},
+               {"Transmission": N.rgb(0.48, 0.38, 0.27)})

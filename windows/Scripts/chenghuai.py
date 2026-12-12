@@ -779,6 +779,7 @@ def make_materials(rebuild_masters=False):
         made.append("MI_Ch_Pond")
     import chenghuai_botany
     chenghuai_botany.make_leaves(rebuild_masters)
+    chenghuai_botany.make_fruit(rebuild_masters)
     # The paper, the glass (the museum's clear low-iron glass), the cases' lamps, the guard (never drawn).
     paper = make_paper()
     for name, parent in (("MI_Ch_Paper", paper), ("MI_Ch_Glass", make_case_glass()),
