@@ -948,8 +948,10 @@ namespace ChenghuaiHall
 				Out[PartId].Begin(TEXT("Eave edge"), false, Slab);
 				Kit::Strip(Out[PartId].M, Upper, Lower, L.V3() * (bBack ? 1.0 : -1.0));
 			};
-			Edge(VF, false, H.TimberPart, G.Under(VF));
-			Edge(VB, true, bOpenBack ? H.TimberPart : CB::BrickFine, G.Under(VB));
+			// The narrow board visible in the shadow below the drips is weathered end grain.
+			// Keep the bright structural lacquer on the columns and door frames.
+			Edge(VF, false, CB::RafterRed, G.Under(VF));
+			Edge(VB, true, bOpenBack ? CB::RafterRed : CB::BrickFine, G.Under(VB));
 			// The ends (the gables' faces show them as the brick band under the edge tiles, 博缝).
 			for (const int32 End : {0, NU})
 			{

@@ -9,6 +9,8 @@ One Chenghuai round in one editor session, touching this wing only (the other ro
     structure  rebuild just the architecture (with optional part=NAME updates)
     meshes     with structure, skip the level save when the same static meshes and material slots are reused.
                For geometry-only edits. Omit this option when changing the actor or its components.
+    only=Roof  with structure meshes, replace just the named mesh packages. May be repeated,
+               e.g. only=Frame only=Structure. This mode never saves the map.
     (default)  the wing's baked actors unbaked, so their C++ geometry rebuilds, and baked again; the map saved once
 
 Faster than apply_all's native + bake, which rebuild and rebake every room.
@@ -38,6 +40,9 @@ def main(argv):
     steps = [a for a in argv if not a.startswith("-")]
     import chenghuai
     parts = [s.split("=", 1)[1] for s in steps if s.startswith("part=")]
+    selected = {s.split("=", 1)[1] for s in steps if s.startswith("only=")}
+    if selected and ("structure" not in steps or "meshes" not in steps or "works" in steps):
+        raise RuntimeError("only= requires the structure meshes commandlet")
     if parts:
         chenghuai.add_stats()
         specs = chenghuai.specs()
@@ -89,6 +94,22 @@ def main(argv):
 
     only_meshes = "meshes" in steps and "structure" in steps and "works" not in steps and len(todo) == 1
     before = bindings(todo[0]) if only_meshes else []
+    if selected:
+        # The editor bake library honours musee.nobake. These tags exist only in this
+        # commandlet process. Never save this temporary actor or any partial level.
+        if not before:
+            raise RuntimeError("First run a complete structure bake")
+        procs = {c.get_name(): c for c in todo[0].get_components_by_class(unreal.ProceduralMeshComponent)}
+        available = {"Frame", "Structure", "Roof", "Glass"} & set(procs)
+        if selected - available:
+            raise RuntimeError(f"Unknown mesh selection {selected - available}, expected {available}")
+        for key in available - selected:
+            comp = procs[key]
+            tags = list(comp.get_editor_property("component_tags"))
+            comp.set_editor_property("component_tags", tags + [unreal.Name("musee.nobake")])
+        before = [item for item in before if item[0].rsplit("/", 1)[1].split(".", 1)[0].split("_", 1)[0] in selected]
+        if len(before) != len(selected):
+            raise RuntimeError("Unexpected static mesh names. Use the full structure bake.")
     made = lib.bake_actors(todo, P.MUSEUM_CONTENT + "/Baked")
     log(f"baked {len(todo)} actors ({made} mesh components) at {time.time() - t0:.0f} s")
     if "structure" in steps and not made:
@@ -97,6 +118,8 @@ def main(argv):
         # BakeActors saved the external mesh packages. The level already points at them.
         log("same mesh and material bindings, skipped level save")
         return
+    if selected:
+        raise RuntimeError("The mesh bindings changed. Run a full structure bake before rendering.")
     if not les.save_current_level():
         raise RuntimeError("Could not save the museum map")
     log(f"done in {time.time() - t0:.0f} s")
