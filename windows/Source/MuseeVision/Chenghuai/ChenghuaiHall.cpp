@@ -256,8 +256,8 @@ namespace ChenghuaiHall
 			{
 				const double T = I * (UE_DOUBLE_PI / 12.0);
 				const double Radius = (0.581 + 0.042 * FMath::Sin(T) + 0.013 * FMath::Cos(T)) * D;
-				const double H = (0.512 - 0.412 * FMath::Cos(T)) * Z00;
-				Drum.Add(Radius, H, true);
+				const double Level = (0.512 - 0.412 * FMath::Cos(T)) * Z00;
+				Drum.Add(Radius, Level, true);
 			}
 			Drum.Add(0.56 * D, 0.958 * Z00, true).Add(0.549 * D, 0.990 * Z00, true).Add(0.538 * D, Z00).Add(0.0, Z00);
 			Kit::Lathe(Out[CB::StoneKerb], TEXT("Base drum"), At, FVector::UpVector, Drum, 72, 0.61 * D);
@@ -265,7 +265,8 @@ namespace ChenghuaiHall
 			const double R0 = 0.5 * D, R1 = 0.5 * D * (1.0 - 0.01 * (Z1 - Z0) / D * 0.1);
 			// Keep a small break at the bottom arris while keeping the
 			// end grain seated across almost the entire diameter.
-			Shaft.Add(0.0, 0.0).Add(R0 - 0.0015, 0.0).Add(R0, 0.0018).Add(R1, Z1 - Z0 - Z00).Add(0.0, Z1 - Z0 - Z00);
+			constexpr double BreakHeight = 0.0018;
+			Shaft.Add(0.0, 0.0).Add(R0 - 0.0015, 0.0).Add(R0, BreakHeight).Add(R1, Z1 - Z0 - Z00).Add(0.0, Z1 - Z0 - Z00);
 			// Save the outside profile once. Doors and screens must share
 			// this exact shoulder and taper with the structural column.
 			auto& Seat = Out.Seats.AddDefaulted_GetRef();
@@ -278,7 +279,12 @@ namespace ChenghuaiHall
 			{
 				if (P.P.X > 0.0)
 				{
-					Seat.Outline.Emplace(P.P.X, Z00 + FMath::Max(P.P.Y, 0.0004));
+					// Sample the timber at the height of the relief cut. Using
+					// the radius at the foot here would miss part of the chamfer.
+					constexpr double Relief = 0.0004;
+					const double Radius = P.P.Y < Relief ?
+						FMath::Lerp(P.P.X, R0, Relief / BreakHeight) : P.P.X;
+					Seat.Outline.Emplace(Radius, Z00 + FMath::Max(P.P.Y, Relief));
 				}
 			}
 			const int32 Finish = H.TimberPart == CB::RedLacquer ? int32(CB::RedPost) : H.TimberPart;
@@ -1444,8 +1450,17 @@ namespace ChenghuaiHall
 				}
 				// The frame (槛框): posts against the columns, the head rail under the lintel.
 				constexpr double Post = 0.1, FrameT = 0.1;
-				Kit::LRoundBox(Out[FramePart], TEXT("Frame post"), L, A, A + Post, V - 0.5 * FrameT, V + 0.5 * FrameT, F, Head, 0.008);
-				Kit::LRoundBox(Out[FramePart], TEXT("Frame post"), L, B - Post, B, V - 0.5 * FrameT, V + 0.5 * FrameT, F, Head, 0.008);
+				// The doorway jambs (抱框) scribe to the column and shoulder
+				// with the window line and the open width held fixed. Wall
+				// ends, which have no exposed post, retain a straight back.
+				if (bFirstInWall || !Scribe(Out, FramePart, TEXT("Frame post"), L, H.ColU[i], V, 1.0, A + Post, 0.5 * FrameT, F, Head))
+				{
+					Kit::LRoundBox(Out[FramePart], TEXT("Frame post"), L, A, A + Post, V - 0.5 * FrameT, V + 0.5 * FrameT, F, Head, 0.008);
+				}
+				if (bLastInWall || !Scribe(Out, FramePart, TEXT("Frame post"), L, H.ColU[i + 1], V, -1.0, B - Post, 0.5 * FrameT, F, Head))
+				{
+					Kit::LRoundBox(Out[FramePart], TEXT("Frame post"), L, B - Post, B, V - 0.5 * FrameT, V + 0.5 * FrameT, F, Head, 0.008);
+				}
 				Kit::LRoundBox(Out[FramePart], TEXT("Head rail"), L, A + Post, B - Post, V - 0.5 * FrameT, V + 0.5 * FrameT, Head - 0.1, Head, 0.008);
 				const double IA = A + Post, IB = B - Post;
 				// A door clears 1.95 m over its sill (the visitor stands 1.8 m): in the low rows (columns of 2.5 m, no

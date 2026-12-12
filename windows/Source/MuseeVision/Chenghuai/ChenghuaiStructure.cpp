@@ -80,11 +80,53 @@ namespace ChenghuaiActor
 
 	// Workshop survey in millimetres. Read the actual solids before baking,
 	// so saw lists stay synchronized with changes to any hall or pier.
+	// Optional as-built index for the illustrated guide. One row per
+	// nonempty run, retaining the same part and group ids as the cut list.
+	// The dimensions are the occupied bounds, not nominal section sizes.
+	static bool RecordSchedule(const CB::FChMeshes& Meshes)
+	{
+		FString Rows(TEXT("part\tgroup\tassembly\titem\tclosed\ttriangles\tx0\ty0\tz0\tx1\ty1\tz1\n"));
+		for (int32 Id = 0; Id < CB::PartCount; ++Id)
+		{
+			const auto& Part = Meshes[Id];
+			const auto& Mesh = Part.M;
+			for (int32 G = 0; G < Part.Groups.Num(); ++G)
+			{
+				const auto& Group = Part.Groups[G];
+				const int32 End = Part.Groups.IsValidIndex(G+1) ? Part.Groups[G+1].FirstIndex : Mesh.Indices.Num();
+				if (End <= Group.FirstIndex) { continue; }
+				FBox Box(ForceInit);
+				for (int32 I = Group.FirstIndex; I < End; ++I)
+				{
+					Box += Mesh.Positions[Mesh.Indices[I]] * 10.;
+				}
+				auto Safe = [](const FString& S)
+				{
+					return S.Replace(TEXT("\t"), TEXT(" ")).Replace(TEXT("\r"), TEXT(" ")).Replace(TEXT("\n"), TEXT(" "));
+				};
+				Rows += FString::Printf(TEXT("%s\t%d\t%s\t%s\t%d\t%d\t%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t%.3f\n"),
+					PartNames[Id], G, *Safe(Group.Assembly), *Safe(Group.Name), Group.bClosed ? 1 : 0, (End-Group.FirstIndex)/3,
+					Box.Min.X, Box.Min.Y, Box.Min.Z, Box.Max.X, Box.Max.Y, Box.Max.Z);
+			}
+		}
+		const FString Path = FPaths::ProjectSavedDir() / TEXT("Chenghuai.schedule.tsv");
+		return FFileHelper::SaveStringToFile(Rows, *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	}
+
 	static bool RecordStock(const CB::FChMeshes& Meshes)
 	{
-		FString Survey(TEXT("# Chenghuai cut survey 1 | millimetres | triangle vertex order\n"));
-		for (int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::RedPost})
+		const bool bGuide = FPlatformMisc::GetEnvironmentVariable(TEXT("CH_BUILD_GUIDE")) == TEXT("1");
+		if (bGuide && !RecordSchedule(Meshes))
 		{
+			return false;
+		}
+		FString Survey(TEXT("# Chenghuai cut survey 1 | millimetres | triangle vertex order\n"));
+		FString Joints;
+		for (int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::RedPost, CB::RedLacquer, CB::Chestnut, CB::Nanmu})
+		{
+			const bool bJoinery = Id == CB::RedLacquer || Id == CB::Chestnut || Id == CB::Nanmu;
+			if (bJoinery && !bGuide) { continue; }
+			FString& Target = bJoinery ? Joints : Survey;
 			const auto& Part = Meshes[Id];
 			const auto& M = Part.M;
 			for (int32 g = 0; g < Part.Groups.Num(); ++g)
@@ -92,15 +134,22 @@ namespace ChenghuaiActor
 				const int32 First = Part.Groups[g].FirstIndex;
 				const int32 End = g + 1 < Part.Groups.Num() ? Part.Groups[g + 1].FirstIndex : M.Indices.Num();
 				if (End == First) { continue; }
-				Survey += FString::Printf(TEXT("piece|%s|%d|%s|%d\n"), PartNames[Id], g, *Part.Groups[g].Name, End - First);
+				const FString& Name = Part.Groups[g].Name;
+				if (bJoinery && !(Name == TEXT("Column") || Name == TEXT("Frame post") ||
+					Name == TEXT("Screen post") || Name.StartsWith(TEXT("Door ")))) { continue; }
+				Target += FString::Printf(TEXT("piece|%s|%d|%s|%d\n"), PartNames[Id], g, *Part.Groups[g].Name, End - First);
 				for (int32 i = First; i < End; ++i)
 				{
 					const int32 V = M.Indices[i];
 					const FVector P = M.Positions[V] * 10.0;
 					const FVector N = M.Normals[V];
-					Survey += FString::Printf(TEXT("%.4f %.4f %.4f %.6f %.6f %.6f\n"), P.X, P.Y, P.Z, N.X, N.Y, N.Z);
+					Target += FString::Printf(TEXT("%.4f %.4f %.4f %.6f %.6f %.6f\n"), P.X, P.Y, P.Z, N.X, N.Y, N.Z);
 				}
 			}
+		}
+		if (bGuide && !FFileHelper::SaveStringToFile(Joints, *(FPaths::ProjectSavedDir() / TEXT("Chenghuai.joints")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+		{
+			return false;
 		}
 		const FString Path = FPaths::ProjectSavedDir() / TEXT("Chenghuai.stock");
 		const bool bDone = FFileHelper::SaveStringToFile(Survey, *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);

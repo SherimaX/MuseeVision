@@ -74,3 +74,18 @@ A sweep of 95 vertical members and the doors found two rear nanmu posts almost c
 The two screens now share the structural grid and follow all four column profiles. Their ends are hollowed across their thickness, follow the belly of the stone at the base and fit the shoulder below the timber. A 0.4 mm fitting clearance is a modelling choice. The top rail ends between these jambs. The camera score for this intersection rose from 3.5 to 7.2/10. The ornament and lighting are still well short of the real room. All 14 visitor targets passed both before and after, including a return through both screens and the entrance. The opening between the innermost stiles is 1539 mm. Seated reference images at both ends of the screen remain essential for later changes to the post taper.
 
 0.05 s edit, 15.79 s compile, 11.87 s survey, 41.38 s bake, 98.99 s game with 13 views and the walking route. Total 168.08 s. Median 45.3 rendered/presented FPS, GPU 11.39 ms.
+
+## J2 · Fitting the outer frames to the timber and stone
+
+The survey found that the lower jambs were intersecting the carved plinths by up to about 40 mm. Recut the back and lower return of each affected jamb to follow both profiles, including the chamfered foot of the timber. The room register is available in a survey with `CH_BUILD_GUIDE=1`. Run `python -B windows/Manual/Chenghuai/inspect_joints.py` after this survey. All figures are sampled radial clearances in mm, using the full enclosing turned profile. This does not test every possible door swing.
+
+| Joint | Pairs | Smallest gap |
+| --- | ---: | ---: |
+| Exterior frame and carved base | 41 | 0.281 |
+| Exterior frame and shaft | 41 | 0.273 |
+| Interior screen and carved base | 4 | 0.343 |
+| Interior screen and shaft | 4 | 0.340 |
+
+J1 left a 0.051 mm interference at the lower break. J2 measures the actual radius at the offset. The assembled joint improves modestly from 6.4 to 7.1/10 against the Beijing and Prince Gong references above. A hard highlight at the shoulder disappeared and the jamb sits consistently behind the timber. The remaining contrast, overly bright post finish and coarse door grain still need work. The 13 locked views include a walk-up to the foot, a look along the opening and a comparison of the upper shoulders.
+
+J2 took 0.05 s to edit, 4.50 s to compile, 12.99 s to survey, 43.38 s for the frame mesh only and 66.49 s to launch, warm up and capture. Total 127.41 s plus the independent fit check. Median 47.5 rendered and presented FPS at the 48 FPS review cap. Median GPU time was 10.11 ms with ray tracing on at 1920 x 1080. This is not the 4K performance test.
