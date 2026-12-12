@@ -262,7 +262,7 @@ namespace ChenghuaiHall
 			Drum.Add(0.56 * D, 0.958 * Z00, true).Add(0.549 * D, 0.990 * Z00, true).Add(0.538 * D, Z00).Add(0.0, Z00);
 			Kit::Lathe(Out[CB::StoneKerb], TEXT("Base drum"), At, FVector::UpVector, Drum, 72, 0.61 * D);
 			FProfile Shaft;
-			const double R0 = 0.5 * D, R1 = 0.5 * D * (1.0 - 0.01 * (Z1 - Z0) / D * 0.1);
+			const double R0 = 0.5 * D, R1 = Kit::PostHeadRadius(R0, Z1 - Z0 - Z00);
 			// Keep a small break at the bottom arris while keeping the
 			// end grain seated across almost the entire diameter.
 			constexpr double BreakHeight = 0.0018;
@@ -845,14 +845,24 @@ namespace ChenghuaiHall
 				}
 				// The corner brackets (雀替) under the lintel's ends, at both columns of the bay (round 5: the references').
 				{
-					const double Span = B - A, R = 0.5 * H.ColD;
+					const double Span = B - A;
+					// End grain of the bracket or hanging rail is let into the column.
+					// The narrow chord at its upper edge must still have a seat once
+					// the shaft is tapered. A closed gable meets the wall directly.
+					const double HalfDepth = H.bBackColumns ? 0.0225 : 0.21 * LintelT;
+					const double HeadR = Kit::PostHeadRadius(0.5 * H.ColD, G.Zc - H.Floor - 0.15 * 1.9 * H.ColD);
+					const double AtLintel = HeadR + 0.005 * LintelH;
+					const double Chord = FMath::Sqrt(AtLintel * AtLintel - HalfDepth * HalfDepth);
+					const double Seat = Chord - 0.002;
+					const double Left = A + (i == 0 && H.bGableWalls && !H.bStartOpen ? 0.0 : Seat);
+					const double Right = B - (i + 2 == H.ColU.Num() && H.bGableWalls && !H.bEndOpen ? 0.0 : Seat);
 					const double Len = FMath::Min(0.22 * Span, 0.85), Hq = FMath::Min(0.55 * Len, 0.36);
 					if (Span > 1.2 && H.bBackColumns)
 					{
 						// A gallery: a hanging fret (挂落) the bay's width under the lintel instead (round 6: the references'
 						// corridors): a top rail, a step-fret of short uprights and a lower rail, open below.
 						const double Z0 = G.Zc - LintelH, Hg = 0.26, T = 0.045, Bar = 0.03;
-						const double U0 = A + R + 0.01, U1 = B - R - 0.01;
+						const double U0 = Left, U1 = Right;
 						Kit::LRoundBox(Out[H.TimberPart], TEXT("Hanging fret rail"), L, U0, U1, -0.5 * T, 0.5 * T, Z0 - Bar, Z0, 0.006);
 						Kit::LRoundBox(Out[H.TimberPart], TEXT("Hanging fret rail"), L, U0, U1, -0.5 * T, 0.5 * T, Z0 - Hg + 0.06, Z0 - Hg + 0.06 + Bar, 0.006);
 						const int32 NB = FMath::Max(4, FMath::RoundToInt32((U1 - U0) / 0.16));
@@ -871,8 +881,8 @@ namespace ChenghuaiHall
 					else if (Span > 1.2)
 					{
 						FPart* Carve = H.bPainted ? &Out[CB::PaintedBeam] : nullptr;
-						Bracket(Out[CB::GreenLacquer], L, A + R, 1.0, G.Zc - LintelH, Len, Hq, 0.42 * LintelT, Carve);
-						Bracket(Out[CB::GreenLacquer], L, B - R, -1.0, G.Zc - LintelH, Len, Hq, 0.42 * LintelT, Carve);
+						Bracket(Out[CB::GreenLacquer], L, Left, 1.0, G.Zc - LintelH, Len, Hq, 0.42 * LintelT, Carve);
+						Bracket(Out[CB::GreenLacquer], L, Right, -1.0, G.Zc - LintelH, Len, Hq, 0.42 * LintelT, Carve);
 					}
 				}
 				// The facade line's lintel (金枋) over the lattice, in a veranda.

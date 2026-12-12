@@ -625,6 +625,20 @@ namespace ChenghuaiKit
 		Lathe(Part, Name, A, B - A, P, Segments, R, true);
 	}
 
+	/** 收分 for the small-scale buildings. A 3 m standing column loses
+	 * 30 mm of diameter, or 15 mm from each edge of the sawn blank.
+	 * This is independent of any inward lean of the centre line. */
+	inline double PostHeadRadius(double FootRadius, double Height)
+	{
+		check(Height > 0.0 && FootRadius > 0.005 * Height);
+		return FootRadius - 0.005 * Height;
+	}
+
+	inline void StandingPost(FPart& Part, const FString& Name, const FVector& A, const FVector& B, double R)
+	{
+		Rod(Part, Name, A, B, R, 96, PostHeadRadius(R, B.Z - A.Z));
+	}
+
 	/** A flat outline (plan, counter-clockwise or not) extruded from Z0 to Z1. */
 	inline void Slab(FPart& Part, const FString& Name, const TArray<FVector2D>& Outline, double Z0, double Z1)
 	{
