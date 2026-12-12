@@ -101,10 +101,12 @@ def import_stock(family, rebuild=False):
     if not mat:
         mat = tools.create_asset(master_name, path, unreal.Material, unreal.MaterialFactoryNew())
         rebuild = True
-    if rebuild or EAL.get_metadata_tag(mat, "AevumGraph") != aevum_physical.VERSION:
+    is_wood = family == "RedPost"
+    version = aevum_physical.WOOD_VERSION if is_wood else aevum_physical.VERSION
+    if rebuild or EAL.get_metadata_tag(mat, "AevumGraph") != version:
         MEL.delete_all_material_expressions(mat)
-        aevum_physical.build(mat, images, displacement=connect_relief)
-        EAL.set_metadata_tag(mat, "AevumGraph", aevum_physical.VERSION)
+        aevum_physical.build(mat, images, displacement=connect_relief, timber=is_wood)
+        EAL.set_metadata_tag(mat, "AevumGraph", version)
         if not EAL.save_loaded_asset(mat, False):
             raise RuntimeError("Could not save graph " + family)
     mi_name = "MI_Ch_" + family

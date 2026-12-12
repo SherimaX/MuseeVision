@@ -267,7 +267,7 @@ namespace ChenghuaiHall
 			// end grain seated across almost the entire diameter.
 			Shaft.Add(0.0, 0.0).Add(R0 - 0.0015, 0.0).Add(R0, 0.0018).Add(R1, Z1 - Z0 - Z00).Add(0.0, Z1 - Z0 - Z00);
 			const int32 Finish = H.TimberPart == CB::RedLacquer ? int32(CB::RedPost) : H.TimberPart;
-			Kit::Lathe(Out[Finish], TEXT("Column"), At + FVector(0, 0, Z00), FVector::UpVector, Shaft, 20, R0, true);
+			Kit::Lathe(Out[Finish], TEXT("Column"), At + FVector(0, 0, Z00), FVector::UpVector, Shaft, Finish == CB::RedPost ? 96 : 20, R0, true);
 		}
 
 		/** A corner bracket (雀替) under a lintel's end at a column: a carved board in the frame's u-z plane, from the
