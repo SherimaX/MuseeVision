@@ -253,7 +253,7 @@ namespace MuseeTreeGen
 		S.LeafLevel = 2; S.LeafStart = 0.22; S.LeafCount = 6700;
 		S.LeafLength = 0.054; S.LeafAspect = 0.345; S.LeafAngle = 46; S.LeafDroop = 0.15;
 		S.LeafFold = 0.22; S.LeafCurl = 0.105; S.LeafRows = 2;
-		S.Bark = TEXT("MI_Bark_Plum"); S.LeafMaterial = TEXT("MI_Leaf_Bamboo");
+		S.Bark = TEXT("MI_Bark_Plum"); S.LeafMaterial = TEXT("MI_Ch_PomLeaf");
 		return S;
 	}
 
@@ -781,6 +781,26 @@ namespace MuseeTreeGen
 					FLinearColor Colour = MN::Vary(Look.LeafColours[Rng.RandRange(0, Look.LeafColours.Num() - 1)], Rng, 5.0, 0.1, 0.14);
 					Colour = FLinearColor(Colour.R * LeafTint.R * TwigShade, Colour.G * LeafTint.G * TwigShade, Colour.B * LeafTint.B * TwigShade, Colour.A);
 					if (!G.Allowed(P + Radial * PR + LeafDir * Len, G.Keep)) { continue; }
+					if (bPomegranate)
+					{
+						// Taper the mesh itself: rays through the crown see the true
+						// outline, including the tips and the space around each stalk.
+						FNatureBlade Blade;
+						Blade.Length = Len;
+						Blade.Width = Wid * 0.94;
+						Blade.Curl = -13.0;
+						Blade.Twist = 18.0 * FMath::Sin(A);
+						Blade.Cup = 0.056;
+						Blade.TipShape = 1.1;
+						Blade.BaseWidth = 0.048;
+						Blade.NY = 5;
+						Blade.BendGain = 0.04;
+						Blade.FlutterGain = 0.8;
+						Blade.Root = Colour;
+						Blade.Tip = Colour * 1.06f;
+						MN::AddBlade(Out.Leaves, P + Radial * PR, LeafDir, Normal, Blade, Base);
+						continue;
+					}
 					MN::AddCard(Out.Leaves, P + Radial * PR, LeafDir, Normal, Len, Wid, Spec.LeafFold, Spec.LeafCurl, Spec.LeafRows, Base, Tip,
 								Colour, CrownOcclusion(P, CrownCentre, CrownRadii, 0.45), Outward * 0.5);
 				}

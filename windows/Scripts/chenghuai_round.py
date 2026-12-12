@@ -52,6 +52,10 @@ def main(argv):
         chenghuai.add_stats()
         specs = chenghuai.specs()
         for name in parts:
+            if name == "Foliage":
+                import chenghuai_botany
+                chenghuai_botany.make_leaves("masters" in steps)
+                continue
             if name == "Pond":
                 if not chenghuai.make_pond():
                     raise RuntimeError("Cannot update the pond")
@@ -112,6 +116,10 @@ def main(argv):
             if mesh:
                 slots = tuple(comp.get_material(i).get_path_name() if comp.get_material(i) else ""
                               for i in range(comp.get_num_materials()))
+                # A plant's material defaults live on the external mesh. Changing one
+                # does not change the level unless there are component overrides.
+                if plants and not comp.get_editor_property("override_materials"):
+                    slots = (None,) * len(slots)
                 items.append((mesh.get_path_name(), slots))
         return sorted(items)
 
