@@ -7,6 +7,8 @@
 #include "Dom/JsonObject.h"
 #include "Live/MuseeLiveVolume.h"
 #include "Engine/World.h"
+#include "Engine/Texture2D.h"
+#include "Materials/MaterialInterface.h"
 #include "GameFramework/HUD.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #if MUSEE_WITH_STREAMLINE
@@ -64,6 +66,32 @@ void UMuseeLiveShots::OnWorldBeginPlay(UWorld& InWorld)
 	bActive = true;
 }
 
+// Observe only the textures already referenced by the game. Neither
+// synchronous loading nor a streaming override belongs to a photograph.
+bool UMuseeLiveShots::MaterialReady()
+{
+	UMaterialInterface* Material = Cast<UMaterialInterface>(WaitMaterial.ResolveObject());
+	if (!Material) { return false; }
+	TArray<UTexture*> Textures;
+	Material->GetUsedTextures(Textures);
+	int32 Count = 0, Missing = 0;
+	for (UTexture* Texture : Textures)
+	{
+		if (UTexture2D* T = Cast<UTexture2D>(Texture))
+		{
+			++Count;
+			if (!T->GetResource() || T->HasPendingInitOrStreaming() || !T->IsFullyStreamedIn()) { ++Missing; }
+		}
+	}
+	if (Missing != LastPending)
+	{
+		UE_LOG(LogMusee, Display, TEXT("live: %s mip requests on %s: %d of %d pending at %.2f s"),
+			*Shots[Index].Name, *Material->GetName(), Missing, Count, FPlatformTime::Seconds() - PosedAt);
+		LastPending = Missing;
+	}
+	return Count > 0 && !Missing;
+}
+
 void UMuseeLiveShots::Tick(float DeltaTime)
 {
 	if (!bActive) { return; }
@@ -81,6 +109,9 @@ void UMuseeLiveShots::Tick(float DeltaTime)
 	if (Stage == 0)
 	{
 		Pose(S);
+		PosedAt = FPlatformTime::Seconds();
+		LastPending = -1;
+		bWaitingForMaps = !WaitMaterial.IsNull();
 		Stage = 1;
 		Timer = 0.f;
 		return;
@@ -89,6 +120,18 @@ void UMuseeLiveShots::Tick(float DeltaTime)
 	{
 		// the settle starts once the shaders are done (the first look at a room, or after a material change)
 		if (GShaderCompilingManager && GShaderCompilingManager->IsCompiling()) { Timer = FMath::Min(Timer, 0.f); return; }   // keeps a warm-up
+		if (bWaitingForMaps)
+		{
+			if (MaterialReady()) { bWaitingForMaps = false; }
+			else if (FPlatformTime::Seconds() - PosedAt < 30.0) { return; }
+			else
+			{
+				UE_LOG(LogMusee, Warning, TEXT("live: missing material detail for %s on %s, skipping remaining shots"),
+					*S.Name, *WaitMaterial.ToString());
+				Finish();
+				return;
+			}
+		}
 		Timer += DeltaTime;
 		// a path-traced shot starts in raster, so what the sky and the room blend in on arrival has settled before the
 		// path tracer starts accumulating
@@ -150,6 +193,9 @@ void UMuseeLiveShots::ReadRequest()
 	RequestKey = K;
 	FString NewId;
 	if (!J->TryGetStringField(TEXT("id"), NewId) || NewId.IsEmpty() || NewId == DoneId) { return; }
+	FString Target;
+	J->TryGetStringField(TEXT("wait_material"), Target);
+	WaitMaterial = Target.IsEmpty() ? FSoftObjectPath() : FSoftObjectPath(Target);
 	const bool bPhoto = Flag(*J, TEXT("photo"), false);
 	const bool bPreview = Flag(*J, TEXT("preview"), false);
 	const int32 Spp = (int32)Field(*J, TEXT("spp"), 64.0);

@@ -8,11 +8,12 @@ import unreal
 
 VERSION = "AevumSlab01"
 WOOD_VERSION = "AevumOil02"
+CERAMIC_VERSION = "AevumJin02"
 MEL = unreal.MaterialEditingLibrary
 S = unreal.MaterialSamplerType
 
 
-def build(mat, defaults, uv=None, normal=None, displacement=None, timber=False):
+def build(mat, defaults, uv=None, normal=None, displacement=None, timber=False, ceramic=False):
     def node(name, x, y, **attrs):
         expr = MEL.create_material_expression(mat, getattr(unreal, "MaterialExpression" + name), x, y)
         if not expr:
@@ -50,7 +51,39 @@ def build(mat, defaults, uv=None, normal=None, displacement=None, timber=False):
     fractions = tex("Phases", S.SAMPLERTYPE_MASKS, 410)
     # R = roughness, G = 8 * Fresnel F0, B = diffuse MFP in cm.
     f0 = scale((optics, "G"), .125, -1360, -40)
-    if timber:
+    if ceramic:
+        # The two interfaces are optically different. The body has
+        # quartz, air voids and oil-filled pores. Its diffuse return
+        # includes trapping at the oil boundary. Only the micrometre
+        # film left after wiping is a separate dielectric.
+        air, oil = (fractions, "G"), (fractions, "B")
+        n = normal(relief, node, wire) if normal else (relief, "RGB")
+        # Sub-texel transport is integrated in the cut. Applying a
+        # second diffusion pass here washed out the shadowed rooms.
+        body = node("SubstrateSlabBSDF", -510, -710,
+                    sub_surface_type=unreal.MaterialSubSurfaceType.MSS_NONE)
+        film = node("SubstrateSlabBSDF", -510, 280,
+                    sub_surface_type=unreal.MaterialSubSurfaceType.MSS_SIMPLE_VOLUME)
+        wire((albedo, "RGB"), body, "Diffuse Albedo")
+        # Partial index matching by absorbed oil reduces the submerged
+        # specular lobe. Air inclusions increase mismatch in a dry face.
+        interior = wire(scale(air, .104, -1310, 366),
+                        node("Add", -976, -430, const_b=.004), "A")
+        wire(interior, body, "F0")
+        wire(node("Constant", -906, -630, r=.54), body, "Roughness")
+        wire(n, body, "Normal")
+        wire(n, film, "Normal")
+        wire(f0, film, "F0")
+        wire((optics, "R"), film, "Roughness")
+        wire(node("Constant3Vector", -940, 336,
+                  constant=unreal.LinearColor(0., 0., 0., 1.)), film, "Diffuse Albedo")
+        wire(node("Constant3Vector", -932, 530,
+                  constant=unreal.LinearColor(.111, .073, .053, 1.)), film, "SSS MFP")
+        mix = node("SubstrateVerticalLayering", -130, -120)
+        wire(body, mix, "Bottom")
+        wire(film, mix, "Top")
+        wire(scale(oil, .0029, -1310, 690), mix, "Top Thickness")
+    elif timber:
         # Tissue and ground behind a separate clear drying-oil interface.
         # The same height field is measured after levelling and polishing.
         n = normal(relief, node, wire) if normal else (relief, "RGB")

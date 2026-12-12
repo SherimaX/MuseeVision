@@ -113,6 +113,31 @@ class RegisterTests(unittest.TestCase):
             timber.check_piece(piece,xy+(20.,),rows)
         self.assertFalse(rows)
 
+    def test_kiln_record_and_filler(self):
+        stone = ("FloorLarge", 2)
+        paste = ("FloorLarge", 3)
+        common = dict(part=stone[0], location_mm=[1., 2., 3.], blank_mm=[565., 350., 80.])
+        brick = dict(common, number=2, name="Jin brick", material="Jinzhuan", source="clay_1",
+                     seed=72, fired_face_mm=565., kiln={"peak_c": 985., "grind": 1.6},
+                     face_state=[.54, .85, .60, .253], core_state=[.52, .78, .42, .254], finish=8)
+        joint = dict(common, number=3, name="Oil putty", material="OilPutty", source="paste_1",
+                     cut="pressed")
+        result = survey.summarise_stock([paste, stone], {stone: brick, paste: joint}, {})
+        self.assertEqual(result["kiln"], [[2, 72, 1., 2., 3., 565., 565., 350., 985., 1.6,
+                                          25.3, 25.4, 85., 78.]])
+        self.assertEqual(result["pieces"][1][-1], "pressed")
+
+    def test_paving_obstructions(self):
+        import paving
+        slab = paving.Box(0, 0, 0, 2, 2, 1)
+        foot = paving.Box(0, 0, 0, 1, 2, 1)
+        brick = paving.Box(1, 0, 0, 2, 2, 1)
+        self.assertEqual(paving.fit(slab, [("support", foot), ("brick", brick)]), 2)
+        with self.assertRaises(ValueError):
+            paving.fit(slab, [("support", foot), ("brick", slab)])
+        with self.assertRaises(ValueError):
+            paving.fit(slab, [("support", foot), ("brick", paving.Box(1.1, 0, 0, 2, 2, 1))])
+
     def test_card_catalogue(self):
         root = Path(__file__).resolve().parent
         book = survey.read_json(root / "materials.json")

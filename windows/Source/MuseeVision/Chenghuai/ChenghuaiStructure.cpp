@@ -122,7 +122,7 @@ namespace ChenghuaiActor
 		}
 		FString Survey(TEXT("# Chenghuai cut survey 1 | millimetres | triangle vertex order\n"));
 		FString Joints;
-		for (int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::RedPost, CB::NanmuPost, CB::RedLacquer, CB::Chestnut, CB::Nanmu})
+		for (int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::FloorLarge, CB::RedPost, CB::NanmuPost, CB::RedLacquer, CB::Chestnut, CB::Nanmu})
 		{
 			const bool bJoinery = Id == CB::RedLacquer || Id == CB::Chestnut || Id == CB::Nanmu;
 			if (bJoinery && !bGuide) { continue; }
@@ -519,6 +519,20 @@ void AChenghuaiStructure::UpdateCourtExposure(float DeltaSeconds)
 		const double X = Plan.X, Y = Plan.Y;
 		auto In = [X, Y](double X0, double X1, double Y0, double Y1) { return X > X0 && X < X1 && Y > Y0 && Y < Y1; };
 		const double M = 2.0 * Chenghuai::Axis;   // the east side's mirror
+		// Reading a large fitted atlas from its smallest mips mixes
+		// unrelated faces. Request this floor as the visitor crosses the
+		// inner court. Release it to normal streaming after the approach.
+		const bool bNearHall = bOnSite && In(Chenghuai::EarX0 - 3., M - Chenghuai::EarX0 + 3.,
+			Chenghuai::HallBack - 3., Chenghuai::HallFace + 11.);
+		if (bNearHall && !bFloorRequested && PartMaterials.IsValidIndex(CB::FloorLarge))
+		{
+			if (UMaterialInterface* Floor = PartMaterials[CB::FloorLarge].Get())
+			{
+				Floor->SetForceMipLevelsToBeResident(false, false, 10.f);
+				bFloorRequested = true;
+			}
+		}
+		if (!bNearHall) { bFloorRequested = false; }
 		const bool bRoom = In(Chenghuai::InW, Chenghuai::FrontRowX1, Chenghuai::FrontRowFace, Chenghuai::InS)
 			|| In(Chenghuai::InW, Chenghuai::SideHallFace, Chenghuai::SideHallN, Chenghuai::SideHallS)
 			|| In(M - Chenghuai::SideHallFace, M - Chenghuai::InW, Chenghuai::SideHallN, Chenghuai::SideHallS)
@@ -604,7 +618,7 @@ void AChenghuaiStructure::BuildProcedural()
 {
 	CB::FChMeshes Meshes = CB::BuildMeshes();
 #if WITH_EDITOR
-	for (const int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::RedPost, CB::NanmuPost})
+	for (const int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::FloorLarge, CB::RedPost, CB::NanmuPost})
 	{
 		if (!CHA::ApplyCuts(Meshes, Id))
 		{

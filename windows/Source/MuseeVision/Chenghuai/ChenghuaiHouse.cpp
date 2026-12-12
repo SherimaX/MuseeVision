@@ -146,6 +146,7 @@ namespace ChenghuaiHouse
 		H.Bays = {EBay::Windows, EBay::DoorsOpen, EBay::Windows};
 		H.bPainted = true; H.PaintRow = 1;
 		H.WallPart = CB::BrickHairline; H.BaseCourse = CB::BrickFine; H.FloorPart = CB::FloorLarge;
+		H.FloorModule = 0.565;   // central bay and covered veranda
 		// The veranda's ends open through the gables (the galleries); a door into each ear room.
 		H.GableOpenings = {{false, 0.08, 1.22, 2.45, true}, {true, 0.08, 1.22, 2.45, true},
 						   {false, 4.4, 5.6, 2.3, true}, {true, 4.4, 5.6, 2.3, true}};
@@ -170,6 +171,7 @@ namespace ChenghuaiHouse
 		H.Bays = {EBay::Doors};
 		H.bPainted = false; H.bRafterEnds = false;
 		H.WallPart = CB::BrickHairline; H.BaseCourse = CB::BrickFine; H.FloorPart = CB::FloorLarge;
+		H.FloorModule = 0.500;   // smaller contract for the flanking rooms
 		H.bEndOpen = true; H.RoofU1 = 3.05;                         // its east side is the main hall's gable
 		return H;
 	}

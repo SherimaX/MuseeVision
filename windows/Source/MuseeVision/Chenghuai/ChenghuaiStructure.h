@@ -170,4 +170,5 @@ private:
 	float OutdoorWeight = 0.f;
 	float RoomWeight = 0.f;
 	bool bWasOutdoor = false;
+	bool bFloorRequested = false;
 };

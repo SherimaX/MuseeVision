@@ -21,7 +21,7 @@ namespace ChenghuaiBuild
 		PlasterWhite,    // 粉墙 white lime render: the court walls' upper parts, the garden's walls
 		PlasterRoom,     // 麻刀灰 · 大白 hemp-fibre lime, whitened: the rooms' walls inside
 		StoneKerb,       // 青白石 Fangshan stone: kerbs, steps, column bases, the gate's drums, the screen wall's heart
-		FloorLarge,      // 尺七方砖 54 cm tiles, tung-oil soaked: the main hall and the ear rooms
+		FloorLarge,      // 细墁金砖 · Suzhou fired floor bricks, main hall and ear rooms
 		FloorSmall,      // 尺四方砖 45 cm tiles, ground joints: side halls, front and rear rows, galleries, the gate hall
 		CourtPaving,     // the courts' square paving bricks
 		CourtPath,       // 城砖 wall bricks on edge: the cross paths of the courts, the porch

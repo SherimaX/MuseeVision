@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T8d · J2 · Tapered columns and oil colour",
+  "edition": "T9 · Suzhou paving, kiln and oil",
   "date": "2026-12-12",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -45,8 +45,8 @@
       "https://www.dpm.org.cn/auditions/masterpieces/detail/253753.html"
     ],
     "dpm_floor": [
-      "Shoukang Palace · Traditional paving",
-      "https://img.dpm.org.cn/Uploads/File/2020/04/15/u5e96b7b0ea9fe.pdf#page=3"
+      "The Palace Museum · Shoukang Palace paving survey, pp. 5–6",
+      "https://img.dpm.org.cn/Uploads/File/2020/04/15/u5e96b7b0ea9fe.pdf#page=5"
     ],
     "su": [
       "Suzhou · Joinery and finishes",
@@ -195,6 +195,26 @@
     "colourSurvey": [
       "Forbidden City · Field survey of architectural colours",
       "https://www.tandfonline.com/doi/full/10.1080/13467581.2026.2725984"
+    ],
+    "kiln": [
+      "Suzhou Local Chronicles · Clay, forming and firing",
+      "https://dfzb.suzhou.gov.cn/dfzb/szdq/201903/8ffdf6f038404307b72e9757c4343757.shtml"
+    ],
+    "clay": [
+      "Yuanhetang kiln · Microstructure of a fired and an unfired specimen",
+      "https://www.nature.com/articles/s40494-025-02072-4"
+    ],
+    "finePave": [
+      "Beijing · Fine paving and soaking with raw tung oil",
+      "https://zjw.beijing.gov.cn/bjjs/resource/cms/article/300695/53604260/2019110416163591590.pdf#page=118"
+    ],
+    "laid": [
+      "Eastern Qing Tombs · Paving at two light levels",
+      "https://xinwen.bjd.com.cn/content/s64d9a2c3e4b04df03a11dd25.html"
+    ],
+    "paverPutty": [
+      "Beijing · Traditional floor putty ingredients",
+      "https://wwj.beijing.gov.cn/bjww/resource/cms/article/bjww_366081/510683/1443072079750.pdf#page=43"
     ]
   },
   "records": [
@@ -561,17 +581,21 @@
     {
       "id": "oil-floor",
       "category": "Paint",
-      "zh": "墁地油饰",
-      "name": "Oiled floor treatment",
-      "state": "Proxy",
-      "at": "The three large-format indoor floor surfaces including the main hall",
-      "detail": "The present floor suggests oil burnishing with colour and reflection parameters. No layer of absorbed tung oil has yet been simulated.",
-      "finish": "Test pore filling, the soft raking reflection and rubbed tight joints on a fired body.",
+      "zh": "金砖钻生",
+      "name": "Raw tung oil on paving",
+      "state": "Applied",
+      "at": "Central hall and its west and east ear rooms",
+      "detail": "The laid faces are rubbed level, dried and soaked. The model follows the oil into open pores. The remaining thin film has its own reflection and responds to the same surface relief as the clay.",
+      "finish": "Inspect the reflection through the doorway and along the back wall. The oil layer is an estimate. The incoming light and surface colour are independent.",
       "sections": [
         "FloorLarge"
       ],
       "sources": [
-        "dpm_floor"
+        "finePave",
+        "laid"
+      ],
+      "stock": [
+        "Jinzhuan"
       ]
     },
     {
@@ -918,37 +942,64 @@
     {
       "id": "mainfloor",
       "category": "Masonry",
-      "zh": "大方砖",
-      "name": "Large square floor bricks",
-      "state": "Proxy",
-      "at": "Main hall interior and ear rooms",
-      "detail": "540 mm grey fired-brick module. Three floor surfaces use an eight-by-eight scan-derived field. Repeated texture and mechanical seams remain visible. The room calls for finer traditional brickwork.",
-      "finish": "Validate against the Shoukang Palace floors. Test tight ground joints and a muted oil sheen at the doorway.",
+      "zh": "细墁灰泥垫层",
+      "name": "Bedding beneath the hall floor",
+      "state": "Applied",
+      "at": "Central hall and its west and east ear rooms",
+      "detail": "A continuous lime bed under each field stops at the six existing stone seats. A further five pieces support the back and sill walls. The bedding depth follows the difference between the survey surfaces and the 80 mm design thickness of the fired units.",
+      "finish": "Check support under each return and the 2 mm rise to the stone border. The buried soil layers are outside this survey.",
       "sections": [
         "FloorLarge"
       ],
       "sources": [
-        "dpm_floor"
+        "finePave",
+        "bjpave"
+      ],
+      "stock": [
+        "GreyLime"
       ]
     },
     {
       "id": "goldbrick",
       "category": "Masonry",
-      "zh": "苏州金砖",
-      "name": "Suzhou fine floor bricks",
-      "state": "Selected",
-      "at": "Principal hall floor",
-      "detail": "Jinzhuan denotes high-grade fired floor bricks. The palace precedent guides the proposed surface. Neither gold metal nor a polished stone tile belongs here.",
-      "finish": "Model firing colour through the body, abrasion of the faces and rubbed edges, then separate the installation joints from pores and wear.",
+      "zh": "苏州御窑金砖",
+      "name": "Suzhou imperial floor bricks",
+      "state": "Grown",
+      "at": "Central hall and its west and east ear rooms",
+      "detail": "The central field has 19 columns and 14 rows cut from 565 mm squares. Each ear room uses five columns and ten rows of 500 mm squares. Shoukang Palace provides precedents for the sizes. Each blank has its own modelled kiln history. Thirty-two include returns around existing masonry.",
+      "finish": "Look for dark clay with a soft reflection. Temperatures, degree of reduction and oil uptake are model settings. The measured porosity comes from one excavated pair, not from these individual rooms.",
       "sections": [
         "FloorLarge"
       ],
-      "items": "^Floor$",
       "sources": [
-        "dpm_floor"
+        "dpm_floor",
+        "kiln",
+        "clay",
+        "laid"
       ],
-      "groups": [
-        0
+      "stock": [
+        "Jinzhuan"
+      ]
+    },
+    {
+      "id": "brick-joint",
+      "category": "Masonry",
+      "zh": "细墁砖缝油灰",
+      "name": "Pressed oil putty",
+      "state": "Applied",
+      "at": "Central hall and its west and east ear rooms",
+      "detail": "A paste of fine lime, flour, grey mineral fines and tung oil fills the dressed joints. The central field allows 10 mm across 14 pitches, about 0.71 mm at each joint. The exposed top sits 0.22 mm below the floor. Both dimensions are design choices.",
+      "finish": "Where a rubbed edge meets putty the paste fills small losses. Check walks and doorways at grazing angles. The seating of a column stays clean.",
+      "sections": [
+        "FloorLarge"
+      ],
+      "stock": [
+        "OilPutty"
+      ],
+      "sources": [
+        "paverPutty",
+        "finePave",
+        "laid"
       ]
     },
     {

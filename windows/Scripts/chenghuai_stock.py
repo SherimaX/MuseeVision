@@ -15,7 +15,7 @@ EAL = unreal.EditorAssetLibrary
 MEL = unreal.MaterialEditingLibrary
 ROOT = P.MATERIALS + "/Chenghuai"
 SOURCE = Path(P.PROJECT_DIR) / "SourceArt" / "Aevum"
-FAMILIES = {"StepStone", "StoneKerb", "BlueStone", "Granite", "RedPost", "NanmuPost"}
+FAMILIES = {"StepStone", "StoneKerb", "BlueStone", "Granite", "FloorLarge", "RedPost", "NanmuPost"}
 
 
 def active(name):
@@ -106,12 +106,15 @@ def import_stock(family, rebuild=False):
         mat = tools.create_asset(master_name, path, unreal.Material, unreal.MaterialFactoryNew())
         rebuild = True
     is_wood = family in ("RedPost", "NanmuPost")
+    is_brick = family == "FloorLarge"
     version = aevum_physical.WOOD_VERSION if is_wood else aevum_physical.VERSION
+    if is_brick:
+        version = aevum_physical.CERAMIC_VERSION
     if "Fibre" in images:
         version += "-" + cut["fibre"]
     if rebuild or EAL.get_metadata_tag(mat, "AevumGraph") != version:
         MEL.delete_all_material_expressions(mat)
-        aevum_physical.build(mat, images, displacement=connect_relief, timber=is_wood)
+        aevum_physical.build(mat, images, displacement=connect_relief, timber=is_wood, ceramic=is_brick)
         EAL.set_metadata_tag(mat, "AevumGraph", version)
         if not EAL.save_loaded_asset(mat, False):
             raise RuntimeError("Could not save graph " + family)

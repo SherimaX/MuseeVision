@@ -58,6 +58,14 @@ private:
 	double NextPoll = 0.0;
 	TArray<FShot> Shots;
 	TArray<FString> Files;
+	// Optional request key wait_material. Start the settle timer only
+	// once the loaded material's 2D textures have their platform mips.
+	FSoftObjectPath WaitMaterial;
+	double PosedAt = 0.;
+	int32 LastPending = -1;
+	bool bWaitingForMaps = false;
+	bool MaterialReady();
+
 	int32 Index = -1;   // the shot being taken, -1 when idle
 	int32 Stage = 0;    // 0: pose it, 1: settling, 2: waiting for the PNG
 	float Timer = 0.f;

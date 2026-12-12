@@ -1,5 +1,6 @@
 #include "Chenghuai/ChenghuaiHall.h"
 #include "Chenghuai/ChenghuaiStone.h"
+#include "Chenghuai/ChenghuaiFloor.h"
 #include "Algo/Reverse.h"
 
 #include "Chenghuai/ChenghuaiPaint.h"
@@ -625,13 +626,17 @@ namespace ChenghuaiHall
 			return FMath::Max(1, FMath::CeilToInt32(Rise / 0.16 - 0.05));
 		}
 
+		// A kerb next to a stair also forms its last riser.
+		double KerbDepth(const FHallSpec& H)
+		{
+			return H.Steps.IsEmpty() ? KerbT : FMath::Max(KerbT, H.Floor / StairRisers(H.Floor));
+		}
+
 		void Platform(FChMeshes& Out, const FHallSpec& H)
 		{
 			const FLocal& L = H.L;
 			const double U0 = H.PlatformU0, U1 = H.PlatformU1, V0 = H.PlatformFront, V1 = H.PlatformBack, F = H.Floor;
-			// At a stair, the last riser belongs to the kerb. Its bed needs
-			// to meet the top tread without an exposed strip of backing brick.
-			const double Depth = H.Steps.IsEmpty() ? KerbT : FMath::Max(KerbT, F / StairRisers(F));
+			const double Depth = KerbDepth(H);
 			// The brick body, the footing course and the kerb.
 			Kit::LBox(Out[H.PlatformPart], TEXT("Platform body"), L, U0 + 0.01, U1 - 0.01, V0 + 0.01, V1 - 0.01, -0.10, F - Depth + 0.002);
 			// A perimeter footing bears the exposed edge. Earth and the
@@ -658,7 +663,8 @@ namespace ChenghuaiHall
 				Kit::LBox(Out[CB::StoneKerb], TEXT("Corner stone"), L, U0 - 0.005, U0 + 0.3, V0 - 0.005, V0 + 0.3, 0.03, F - Depth);
 				Kit::LBox(Out[CB::StoneKerb], TEXT("Corner stone"), L, U1 - 0.3, U1 + 0.005, V0 - 0.005, V0 + 0.3, 0.03, F - Depth);
 			}
-			// The floor of square bricks inside the kerb.
+			// Individually laid courses follow the installation of the bases and wall feet.
+			if (H.FloorModule > 0.) { return; }
 			const int32 FloorPart = H.FloorPart >= 0 ? H.FloorPart : (H.Floor >= 0.5 ? CB::FloorLarge : CB::FloorSmall);
 			Kit::LBox(Out[FloorPart], TEXT("Floor"), L, U0 + KerbW, U1 - KerbW, V0 + KerbW, V1 - KerbW, F - Depth + 0.001, F - 0.002);
 		}
@@ -1558,5 +1564,12 @@ namespace ChenghuaiHall
 		}
 		BackWall(Out, H, G);
 		Front(Out, H, G);
+		if (H.bPlatform && H.FloorModule > 0.)
+		{
+			FBox Bed(ForceInit);
+			Bed += H.L.P(H.PlatformU0 + KerbW, H.PlatformFront + KerbW, H.Floor - KerbDepth(H) + 0.002);
+			Bed += H.L.P(H.PlatformU1 - KerbW, H.PlatformBack - KerbW, H.Floor - 0.002);
+			ChenghuaiFloor::Lay(Out, H.FloorPart, Bed, H.FloorModule);
+		}
 	}
 }
