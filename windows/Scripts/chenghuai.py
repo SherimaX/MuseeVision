@@ -259,13 +259,17 @@ def specs():
                       RainStreaks=0.06, TrafficWear=0.7, MacroVariation=0.08)
     out["StepStone"] = MAT.spec("M_Ch_Stone", step, {"BaseColor": lin(0xA6A7A1), "VeinColor": lin(0x92948F)},
                                 photo=("G1", dict(colour_amount=0.6, block_shift=0.0, contrast=0.9, normal=0.7, rough_influence=0.35)))
-    # (Round 11b: the zigzag bridge's granite (金山石, Suzhou's own): long slabs with no drawn joint grid (the bridge's
-    # joints are geometry now), a pale speckled grey, the honed top worn by feet, algae and dark wet stone low on the piers.)
-    granite = MAT.merged(kerb, MAT.UNBROKEN, WallJoints=0.0, FloorJoints=0.0, BlockTone=0.0, VeinAmount=0.0, PoreAmount=0.12, Roughness=0.4,
-                         RainStreaks=0.05, SplashZone=0.25, MossCover=0.06, MossUp=0.05, MossFoot=0.45, TrafficWear=0.6, FootDirt=0.05,
-                         MacroVariation=0.1)
-    out["Granite"] = MAT.spec("M_Ch_Stone", granite, {"BaseColor": lin(0x6F716D), "VeinColor": lin(0x5E605B)},
-                              photo=("G1", dict(colour_amount=0.6, block_shift=0.0, contrast=1.1, normal=0.7, rough_influence=0.4)))   # (no per-block shift: it drew a grid on the slabs)
+    # Dressed Jinshan granite. The joints come from the stonework. A separate
+    # damp tone on the piers keeps the colour of growth off the worn top faces.
+    granite = MAT.merged(kerb, MAT.UNBROKEN, WallJoints=0.0, FloorJoints=0.0, BlockTone=0.0, VeinAmount=0.0,
+                         PoreAmount=0.13, PoreStretch=1.6, Roughness=0.565, Specular=0.31, ClearCoat=0.0,
+                         RainStreaks=0.11, SplashZone=0.48, MossCover=0.44, MossUp=0.19, MossFoot=0.85,
+                         TrafficWear=0.35, FootDirt=0.22, MacroScale=2.8, MacroVariation=0.25, SlabTilt=0.0,
+                         Waviness=0.028, PBRBlockShift=0.0)
+    out["Granite"] = MAT.spec("M_Ch_Stone", granite, {"BaseColor": (0.044, 0.043, 0.041),
+                                                      "VeinColor": (0.031, 0.031, 0.030),
+                                                      "MossColor": (0.013, 0.015, 0.008)},
+                              photo=("G1", dict(scale=0.62, colour_amount=0.77, contrast=1.33, normal=1.21, rough_influence=0.68)))
     # ---- Floors: 尺七方砖 soaked in tung oil (the hall, the ear rooms); 尺四 ground-jointed (the rest); the courts' paving
     #      (photographed: moss and dirt in its joints); city bricks on edge for the paths.
     # The larger, more often rubbed bricks under the main hall and the smaller ones in the galleries.
