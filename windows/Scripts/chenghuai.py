@@ -180,7 +180,7 @@ def floor_tile(size, colour, rough, coat, joint, coat_rough=0.3, normal=0.7, rou
                    FloorJoints=1.0, JointWidth=joint, JointDarkness=0.72, BlockTone=0.2, BlockHue=0.012, Roughness=rough,
                    RoughnessVariation=0.07, ClearCoat=coat, ClearCoatRoughness=coat_rough, SlabTilt=0.2, TrafficWear=0.9, RoughWear=0.12,
                    Specular=0.5)
-    return MAT.spec("M_Ch_Stone", s, {"BaseColor": lin(colour)},
+    return MAT.spec("M_Ch_Stone", s, {"BaseColor": colour},
                     photo=("K1", dict(block_shift=1.0, contrast=contrast, normal=normal, rough_influence=rough_influence)), switches=MAT.MACRO)
 
 
@@ -266,11 +266,10 @@ def specs():
                               photo=("G1", dict(colour_amount=0.6, block_shift=0.0, contrast=1.1, normal=0.7, rough_influence=0.4)))   # (no per-block shift: it drew a grid on the slabs)
     # ---- Floors: 尺七方砖 soaked in tung oil (the hall, the ear rooms); 尺四 ground-jointed (the rest); the courts' paving
     #      (photographed: moss and dirt in its joints); city bricks on edge for the paths.
-    # (The hall's oiled 金砖 hold dark, near-mirror reflections in life: the Salon's polished floor's coat (0.85 at 0.08), the
-    # bricks' relief halved under it. A coat of 0.6 at 0.12 over the full relief only smeared the reflections.)
-    # (11s: the bricks a warm grey-black, not a blue-grey: by day they read blue with the sky in them.)
-    out["FloorLarge"] = floor_tile(0.54, 0x3F3B37, 0.22, 1.0, 0.0015, coat_rough=0.05, normal=0.25, rough_influence=0.12, contrast=0.45)
-    out["FloorSmall"] = floor_tile(0.45, 0x585B5C, 0.4, 0.3, 0.002, coat_rough=0.15)
+    # Oiled hall bricks retain the silhouette of the posts, with softer reflections at the joints.
+    out["FloorLarge"] = floor_tile(0.54, (0.067, 0.062, 0.056), 0.315, 0.69, 0.0015, coat_rough=0.088,
+                                   normal=0.32, rough_influence=0.32, contrast=0.4)
+    out["FloorSmall"] = floor_tile(0.45, lin(0x585B5C), 0.4, 0.3, 0.002, coat_rough=0.15)
     # (Round 3: the courts' paving worn and patchy as in the references: the drift 0.08 -> 0.2, the traffic's polish and
     # the photograph's contrast up, a little more moss.)
     court = MAT.merged(NJ, UB, StrataAmount=0.0, PoreAmount=0.0, BlockTone=0.0, MacroScale=4.0, MacroVariation=0.2, Roughness=0.42,
@@ -403,6 +402,9 @@ def specs():
     out["Taihu"] = MAT.spec("M_Ch_Stone", MAT.merged(rock, RainStreaks=0.4, MossCover=0.3), {"BaseColor": lin(0x828585)},   # (round 11: grey, as the rockery)
                             photo=("CH_TAIHU", dict(colour_amount=0.15, contrast=1.3, normal=1.3, rough_influence=0.5)))
     museum_finish(out)
+    # Allow a little more variation across individual hand-ground bricks than on the dressed stone.
+    out["FloorLarge"]["scalars"].update(TrafficWear=0.54, RoughWear=0.07, BlockTone=0.075,
+                                         MacroVariation=0.085, SlabTilt=0.125)
     return out
 
 
