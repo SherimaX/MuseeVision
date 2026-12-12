@@ -713,7 +713,7 @@ def make_pond():
     MEL.set_material_instance_scalar_parameter_value(mi, "SurfaceCoverage", 0.03)
     MEL.set_material_instance_vector_parameter_value(mi, "Absorption", unreal.LinearColor(0.085, 0.081, 0.087, 1))
     MEL.set_material_instance_vector_parameter_value(mi, "Scattering", unreal.LinearColor(0.00243, 0.00278, 0.00235, 1))
-    MEL.set_material_instance_scalar_parameter_value(mi, "Ripple", 0.025)
+    MEL.set_material_instance_scalar_parameter_value(mi, "Ripple", 0.0095)
     MEL.set_material_instance_scalar_parameter_value(mi, "Roughness", 0.045)
     MEL.set_material_instance_scalar_parameter_value(mi, "ColorScaleBehindWater", 0.55)
     MEL.update_material_instance(mi)
