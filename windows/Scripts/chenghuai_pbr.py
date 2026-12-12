@@ -7,6 +7,7 @@ credits in SourceArt/PBR/CREDITS_chenghuai.md. Plain Python (PIL, numpy, OpenCV)
     python windows/Scripts/chenghuai_pbr.py [NAME ...] [--derive]
 
 The sets (each checked by eye and by its normal's tilt before use, LESSONS §2):
+- CH_FANG       square indoor floor bricks, from the clean clay of Bricks061, ground and laid with filled joints;
 - CH_BRICK      Bricks061: reduction-fired grey brick in lime-pointed courses (淌白), about 6.9 cm a course;
 - CH_BRICKRUB   derived from it: the same bricks rubbed and laid dry (干摆, 丝缝): the joints filled with the brick's own
                 face (inpainted) and left as a hairline, 0.6 mm deep;
@@ -54,6 +55,7 @@ SETS = {
     "CH_CRAZESRC": ("polyhaven", "mud_cracked_dry_riverbed_002", "2k", 2.0, "crack network (source of CH_CRAZE)"),
 }
 DERIVED = {
+    "CH_FANG": ("CH_BRICK", 3.6, "hand-ground square grey floor bricks from the faces of Bricks061"),
     "CH_POST": ("CH_NANMU", 1.0, "iron-red posts, one wrap of grain over six metres"),
     "CH_BRICKRUB": ("CH_BRICK", 1.10, "rubbed dry-laid grey brick (干摆, 丝缝): Bricks061's joints filled flush, a hairline left"),
     "CH_CRAZE": ("CH_CRAZESRC", 0.30, "fine crazing of old lacquer (断纹), from mud_cracked_dry_riverbed_002's relief"),
@@ -252,6 +254,89 @@ def derive_brickrub():
     save8((h_mm - h_mm.min()) / max(1e-6, h_mm.max() - h_mm.min()), os.path.join(d, "Height.png"))
     write_set("CH_BRICKRUB", "derived", "Bricks061 (ambientCG)", "2K", DERIVED["CH_BRICKRUB"][1], DERIVED["CH_BRICKRUB"][2])
     print(f"CH_BRICKRUB: joints {joint.mean() * 100:.1f} % of the face filled, hairline {line.mean() * 100:.2f} %, specks {specks * 100:.2f} %")
+
+
+def derive_fang():
+    """Hand-ground square grey bricks. One continuous set of maps so the wear crosses the joints
+    and the small edge shadows disappear into the mips, instead of an overlaid screen-space grid."""
+    import cv2
+    rng = np.random.default_rng(734191)
+    src = os.path.join(OUT, "CH_BRICK")
+    d = os.path.join(OUT, "CH_FANG")
+    os.makedirs(d, exist_ok=True)
+    n, unit = 4096, 512
+    mm = 1000.0 * DERIVED["CH_FANG"][1] / n
+    def field(cells):
+        # Bicubic interpolation with a periodic neighbourhood on each side.
+        grid = rng.standard_normal((cells, cells), dtype=np.float32)
+        count = n // cells
+        return cv2.resize(np.pad(grid, 2, mode="wrap"), (n + 4 * count,) * 2,
+                          interpolation=cv2.INTER_CUBIC)[2*count:-2*count, 2*count:-2*count]
+
+    # Keep the firing marks and pores of Bricks061. Sample only the clay of the central
+    # face, excluding the lime, then overlap the samples so no wall courses survive.
+    grey = arr(os.path.join(src, "Color.png"), "L")
+    high = arr(os.path.join(src, "Height.png"), "L")
+    raw = arr(os.path.join(src, "source", "Color.png"), "L")
+    valid = cv2.distanceTransform(((raw < 0.68) & (high > 0.42)).astype(np.uint8), cv2.DIST_L2, 5)
+    # The distance transform treats the image boundary as open.
+    valid[:32, :] = valid[-32:, :] = 0
+    valid[:, :32] = valid[:, -32:] = 0
+    cy, cx = np.nonzero(valid >= 36)
+    if not len(cx):
+        raise ValueError("No intact brick faces in CH_BRICK")
+    kernel = np.outer(np.hanning(64), np.hanning(64)).astype(np.float32)
+    micro = grey - cv2.GaussianBlur(grey, (0, 0), 12)
+    profile = high - cv2.GaussianBlur(high, (0, 0), 8)
+    skin = np.zeros((n + 32, n + 32, 2), np.float32)
+    pieces = np.dstack([micro, profile])
+    for y in range(0, n, 32):
+        for x in range(0, n, 32):
+            k = rng.integers(len(cx))
+            u, v = cx[k], cy[k]
+            piece = pieces[v-32:v+32, u-32:u+32]
+            skin[y:y+64, x:x+64] += np.rot90(piece, rng.integers(4)) * kernel[..., None]
+    skin[:32] += skin[n:]
+    skin[:, :32] += skin[:, n:]
+    grain, relief = (np.clip(a / max(a.std(), 1e-6), -4, 4) for a in np.moveaxis(skin[:n, :n], 2, 0))
+    del skin, pieces
+
+    # An eight-by-eight field, abraded by hand. Each brick has a slight crown and a
+    # different sheen. Local edge losses and polished corners interrupt the hairlines.
+    x = np.arange(n, dtype=np.float32)[None, :] + 0.5
+    y = x.T
+    def edge(v):
+        t = (v + 0.48 * field(32) + 0.11 * field(256)) % unit
+        return np.minimum(t, unit - t) * mm
+    dx, dy = edge(x), edge(y)
+    loss = np.maximum(field(512) - 1.2, 0) * 2.1
+    dist = np.minimum(dx, dy) - np.maximum(3.8 - np.maximum(dx, dy), 0) * 0.57
+    dist -= loss + 0.20 * field(1024)
+    seam = np.clip(1.42 - dist, 0, 1)
+    round_over = np.clip(1 - dist / 4.2, 0, 1)**2
+    rim = np.exp(-np.maximum(dist, 0) / 11)
+    del dist, loss
+    def variation():
+        return np.repeat(np.repeat(np.clip(rng.standard_normal((8, 8), dtype=np.float32), -1.8, 1.8), unit, 0), unit, 1)
+    cloud = 0.53 * field(16) + 0.29 * field(64) + 0.18 * field(256)
+    polish = 0.55 * field(8) + 0.30 * field(32) + 0.15 * field(128)
+    tone = variation()
+    # Cool reduction-fired clay with a little warm dust embedded in the pores.
+    lum = (0.458 + 0.017 * tone + 0.023 * cloud + 0.011 * grain - 0.012 * polish
+           - 0.024 * rim - seam * (0.086 + 0.026 * cloud) - 0.017 * round_over)
+    dust = 0.005 * field(32) + 0.007 * tone + 0.009 * rim
+    save8(np.dstack([lum + dust, lum, lum - 0.007 - dust]), os.path.join(d, "Color.png"))
+    del lum, dust
+    rough = 0.48 + 0.038 * variation() - 0.061 * polish + 0.022 * grain + 0.015 * cloud + 0.15 * rim + 0.13 * seam
+    occlusion = 1.0 - 0.32 * seam - 0.08 * round_over - 0.025 * np.maximum(-relief, 0)
+    save8(np.dstack([occlusion, rough, np.zeros_like(rough)]), os.path.join(d, "ORM.png"))
+    del rough, occlusion, tone, grain, rim
+    height = (0.028 * relief + 0.085 * cloud + 0.16 * variation() - 0.105 * polish
+              + 0.34 * np.sin(np.pi * dx / (unit * mm)) * np.sin(np.pi * dy / (unit * mm))
+              - 0.45 * round_over - 0.39 * seam)
+    save8(0.52 + height / 3.0, os.path.join(d, "Height.png"))
+    save8(0.5 + 0.5 * normal_from_height(height, mm), os.path.join(d, "Normal.png"))
+    write_set("CH_FANG", "derived", "Bricks061 (ambientCG)", "4K", *DERIVED["CH_FANG"][1:])
 
 
 def derive_craze():
@@ -622,5 +707,7 @@ if __name__ == "__main__":
         derive_clayskin()
     if "--derive" in sys.argv or "CH_POST" in args or not os.path.exists(os.path.join(OUT, "CH_POST", "ORM.png")):
         derive_post()
+    if "--derive" in sys.argv or "CH_FANG" in args or not os.path.exists(os.path.join(OUT, "CH_FANG", "ORM.png")):
+        derive_fang()
     credits()
     stats()

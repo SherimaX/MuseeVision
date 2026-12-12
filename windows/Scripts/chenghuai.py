@@ -173,18 +173,17 @@ def brick(key, rough, colour, weather=True):
                     photo=(key, dict(contrast=1.4, normal=1.0, rough_influence=0.35)), switches=MAT.MACRO)
 
 
-def floor_tile(size, colour, rough, coat, joint, coat_rough=0.3, normal=0.7, rough_influence=0.5, contrast=0.9):
-    """Square floor bricks (方砖): ground smooth, laid on the square with fine joints; the hall's soaked in tung oil."""
-    s = MAT.merged(MAT.QUIET_DRAWN, MAT.STONE_FLOOR, StrataAmount=0.0, PoreAmount=0.1, PoreSize=0.004, VeinAmount=0.0,
-                   CourseHeight=size, BlockLength=size, FloorSlab=size, FloorAspect=1.0, FloorStagger=0.0, WallJoints=1.0,
-                   # Ground edges meet closely. Let a subpixel joint recede instead of drawing the
-                   # full-width dark grid used for large museum slabs.
-                   FloorJoints=1.0, JointWidth=joint, JointDarkness=0.89, JointMinVisible=0.37, JointAO=0.63,
-                   JointRough=0.20, JointBevel=0.001, BlockTone=0.2, BlockHue=0.012, Roughness=rough,
-                   RoughnessVariation=0.07, ClearCoat=coat, ClearCoatRoughness=coat_rough, SlabTilt=0.2, TrafficWear=0.9, RoughWear=0.12,
-                   Specular=0.5)
+def floor_tile(size, colour, rough, coat, coat_rough, strength, contrast, texture_roughness):
+    """Fine-laid square grey floor bricks. The continuous eight-by-eight scan-derived field
+    carries the edge relief, rubbing and tile colour. Never put the stone slab grid on top."""
+    s = MAT.merged(MAT.QUIET_DRAWN, MAT.STONE_FLOOR, MAT.NO_JOINTS, MAT.UNBROKEN,
+                   StrataAmount=0.0, PoreAmount=0.0, VeinAmount=0.0, BlockTone=0.0, BlockHue=0.0,
+                   MacroVariation=0.055, Roughness=rough, RoughnessVariation=0.045,
+                   ClearCoat=coat, ClearCoatRoughness=coat_rough, SlabTilt=0.0, Waviness=0.035,
+                   WaveScale=0.65, TrafficWear=0.32, RoughWear=0.065, Specular=0.47)
     return MAT.spec("M_Ch_Stone", s, {"BaseColor": colour},
-                    photo=("K1", dict(block_shift=1.0, contrast=contrast, normal=normal, rough_influence=rough_influence)), switches=MAT.MACRO)
+                    photo=("CH_FANG", dict(scale=8.0 * size, contrast=contrast, normal=strength, ao=0.81,
+                                           rough_influence=texture_roughness)), switches=MAT.MACRO)
 
 
 def paint(colour, rough, coat, coat_rough=0.2, outdoor=True, wear=0.3, variation=0.05, tone=0.03, craze=None):
@@ -269,10 +268,9 @@ def specs():
                               photo=("G1", dict(colour_amount=0.6, block_shift=0.0, contrast=1.1, normal=0.7, rough_influence=0.4)))   # (no per-block shift: it drew a grid on the slabs)
     # ---- Floors: 尺七方砖 soaked in tung oil (the hall, the ear rooms); 尺四 ground-jointed (the rest); the courts' paving
     #      (photographed: moss and dirt in its joints); city bricks on edge for the paths.
-    # Oiled hall bricks retain the silhouette of the posts, with softer reflections at the joints.
-    out["FloorLarge"] = floor_tile(0.54, (0.067, 0.062, 0.056), 0.315, 0.69, 0.0016, coat_rough=0.088,
-                                   normal=0.32, rough_influence=0.32, contrast=0.4)
-    out["FloorSmall"] = floor_tile(0.45, lin(0x585B5C), 0.4, 0.3, 0.0016, coat_rough=0.15)
+    # The larger, more often rubbed bricks under the main hall and the smaller ones in the galleries.
+    out["FloorLarge"] = floor_tile(0.54, (0.129, 0.121, 0.097), 0.378, 0.44, 0.14, 1.24, 0.58, 0.88)
+    out["FloorSmall"] = floor_tile(0.45, (0.142, 0.134, 0.113), 0.415, 0.32, 0.185, 1.08, 0.52, 0.78)
     # (Round 3: the courts' paving worn and patchy as in the references: the drift 0.08 -> 0.2, the traffic's polish and
     # the photograph's contrast up, a little more moss.)
     court = MAT.merged(NJ, UB, StrataAmount=0.0, PoreAmount=0.0, BlockTone=0.0, MacroScale=4.0, MacroVariation=0.2, Roughness=0.42,
@@ -405,9 +403,6 @@ def specs():
     out["Taihu"] = MAT.spec("M_Ch_Stone", MAT.merged(rock, RainStreaks=0.4, MossCover=0.3), {"BaseColor": lin(0x828585)},   # (round 11: grey, as the rockery)
                             photo=("CH_TAIHU", dict(colour_amount=0.15, contrast=1.3, normal=1.3, rough_influence=0.5)))
     museum_finish(out)
-    # Allow a little more variation across individual hand-ground bricks than on the dressed stone.
-    out["FloorLarge"]["scalars"].update(TrafficWear=0.54, RoughWear=0.07, BlockTone=0.075,
-                                         MacroVariation=0.085, SlabTilt=0.125)
     return out
 
 
@@ -422,7 +417,7 @@ def specs():
 # clear coat, and no weather. This wing's had all of those doubled or tripled (contrast to 1.6, block tones to 0.2,
 # joints at 0.6) under moss, rain streaks and dirt: busy and grimy beside them. Every dressed stone and brick here is
 # finished to the museum's standard; the garden's rocks keep their weather.
-DRESSED = ("StoneKerb", "BlueStone", "StepStone", "Granite", "CourtPaving", "CourtPath", "FloorLarge", "FloorSmall",
+DRESSED = ("StoneKerb", "BlueStone", "StepStone", "Granite", "CourtPaving", "CourtPath",
            "BrickFine", "BrickHairline", "BrickPointed")
 FINISH_MAX = {"PBRContrast": 0.85, "MacroVariation": 0.05, "BlockTone": 0.05, "RoughnessVariation": 0.06, "MossCover": 0.02,
               "RainStreaks": 0.03, "FootDirt": 0.04, "SplashZone": 0.05, "DustUp": 0.03, "BlockHue": 0.005}
