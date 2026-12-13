@@ -1,6 +1,6 @@
 """Regression examples for the flower hall stair and pond edge."""
 import unittest
-from water_stair import check_bank
+from water_stair import check_bank, check_stair_stock
 
 
 def row(item, x0, y0, x1, y1, z1):
@@ -41,6 +41,20 @@ class WaterStair(unittest.TestCase):
         for change in [dict(x1=11350), dict(y1=-53000), dict(z1=105), dict(closed=0)]:
             with self.subTest(change=change), self.assertRaisesRegex(ValueError, "setting out"):
                 check_bank([dict(p, **change) if i == 1 else p for i, p in enumerate(self.rows)])
+
+
+    def test_tread_source_and_allowance(self):
+        high = dict(name="Terrace step", material="Jinshan", source="Jinshan_Granite_6", seed=42,
+                    concentration=1.01, blank_mm=[1500., 297., 228.], bed_mm=407.5, kerf_mm=4.5)
+        low = dict(high, bed_mm=640., concentration=.95, blank_mm=[1500., 297., 128.])
+        lime = dict(name="Lime pointing", material="GreyLime", cut="placed")
+        batch = [low, high] + [lime] * 4
+        self.assertEqual(check_stair_stock(batch)["kerf_mm"], 4.5)
+        for setting in [dict(seed=43), dict(bed_mm=635.5), dict(source="Jinshan_Granite_7")]:
+            with self.subTest(setting=setting), self.assertRaises(ValueError):
+                check_stair_stock([dict(low, **setting), *batch[1:]])
+        with self.assertRaisesRegex(ValueError, "placed lime"):
+            check_stair_stock([*batch[:-1], dict(lime, kerf_mm=4.5)])
 
 
 if __name__ == "__main__":

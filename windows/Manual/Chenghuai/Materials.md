@@ -2,7 +2,7 @@
 
 The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.
 
-2026-12-12  ·  T19 · The vermilion oil on the courtyard columns  ·  106 entries
+2026-12-12  ·  T20 · Stone at the flower hall water stair  ·  107 entries
 
 The interactive field guide includes locations, bindings, tree records, stock and references. Generate it from the two surveys using [the build notes](README.md).
 
@@ -59,7 +59,8 @@ The interactive field guide includes locations, bindings, tree records, stock an
 | 青白石柱础 · Fangshan marble · bases | Grown | Column bases and drums beneath the frame |
 | 青白石阶条 · Fangshan marble · platform | Grown | Thresholds, gate and gallery, platform edges, steps and drum ornaments |
 | 金山花岗石 · Jinshan granite | Grown | Suzhou garden bridge, decks, landings, pier caps and piers |
-| 青石 · Blue-grey stone | Proxy | Garden paths, terrace steps, pavilion base, floors, posts and platforms |
+| 花厅水阶 · Jinshan granite · water stair | Grown | Centre of the flower hall terrace, looking south over the pond |
+| 青石 · Blue-grey stone | Proxy | Garden paths, terrace paving, pavilion base, floors and platforms |
 | 镇纸 · Stone paperweights | Proxy | Writing surfaces |
 | 太湖石 · Taihu limestone | Proxy | Rockery, waterside stones, Shixiong 石兄 and the altar specimen |
 | 灵璧石 · Lingbi scholar’s rock | Proxy | Flower hall display |

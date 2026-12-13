@@ -72,6 +72,27 @@ def check_masonry(rows):
     return dict(dressed_blocks=len(stones), filled_joints=len(joints))
 
 
+def check_stair_stock(parts):
+    """Check the two neighbouring cuts and the origin of the mortar."""
+    steps = sorted((p for p in parts if p["name"] == "Terrace step"), key=lambda p: p["bed_mm"])
+    if len(steps) != 2:
+        raise ValueError("Expected two dressed pond treads")
+    upper, lower = steps
+    if (not upper.get("source") or upper["source"] != lower["source"]
+            or upper["seed"] != lower["seed"]
+            or any(p["material"] != "Jinshan" for p in steps)):
+        raise ValueError("The two treads must come from the same Jinshan block")
+    kerf = upper["kerf_mm"]
+    remaining = lower["bed_mm"] - upper["bed_mm"] - upper["blank_mm"][2]
+    if abs(kerf - 4.5) > .01 or abs(remaining-kerf) > .05:
+        raise ValueError("Saw allowance is missing between the two treads")
+    joints = [p for p in parts if p["name"] == "Lime pointing"]
+    if len(joints) < 4 or any(p["material"] != "GreyLime" or p.get("cut") != "placed"
+                              or "kerf_mm" in p for p in joints):
+        raise ValueError("Use placed lime in the stair and landing joints")
+    return dict(tread_block=upper["source"], kerf_mm=kerf, lime=len(joints))
+
+
 def survey(path):
     with path.open(encoding="utf-8-sig", newline="") as source:
         return list(csv.DictReader(source, delimiter="\t"))

@@ -428,7 +428,7 @@ namespace ChenghuaiGardenBuild
 	void Terrace(FChMeshes& Out)
 	{
 		Kit::Box(Out[CB::BlueStone], TEXT("Terrace"), FVector(CH::TerraceX0, CH::TerraceY1 - 1.5, -0.1), FVector(CH::TerraceX1, CH::TerraceY1, 0.3));
-		WaterStair(Out[CB::BlueStone]);
+		WaterStair(Out[CB::Granite]);
 	}
 
 	/**

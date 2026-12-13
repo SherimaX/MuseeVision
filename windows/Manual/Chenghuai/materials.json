@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T19 · The vermilion oil on the courtyard columns",
+  "edition": "T20 · Stone at the flower hall water stair",
   "date": "2026-12-12",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -243,6 +243,22 @@
     "bjSill": [
       "Beijing Old City repair guide · wall under the windows",
       "https://zjw.beijing.gov.cn/bjjs/xxgk/zcwj2024/gfxwj40/xxyx/436464671/2024060611455397127.pdf#page=48"
+    ],
+    "su_pond": [
+      "Suzhou Gardens Bureau · Rock ledges, waterside platforms and built banks",
+      "https://ylj.suzhou.gov.cn/szsylj/ylwh/201903/e4c58ee8bdc846df95bb493cf544727c.shtml"
+    ],
+    "net_stair": [
+      "Suzhou · Jinshan stone on the arched steps of the Master of the Nets Garden",
+      "https://www.yzwb.net/news/yysp/202508/t20250809_247897.html"
+    ],
+    "su_cut": [
+      "Suzhou Library · Jinshan grain and the work of the stone mason",
+      "https://www.szlib.com/DR/SuzhouForums/Content/340"
+    ],
+    "pingjiang": [
+      "Pingjiang Road · steps and bank in Suzhou",
+      "https://k.sina.cn/article_6001412643_165b64a23001009rmx.html"
     ]
   },
   "records": [
@@ -718,6 +734,30 @@
         "jinshan",
         "su_bridge",
         "stone"
+      ],
+      "items": "^Bridge "
+    },
+    {
+      "id": "water-stair",
+      "category": "Stone",
+      "zh": "花厅水阶",
+      "name": "Jinshan granite · water stair",
+      "state": "Grown",
+      "at": "Centre of the flower hall terrace, looking south over the pond",
+      "detail": "From the hall, the terrace sits at 300 mm and the two treads at 200 and 100 mm. Each 1,500 mm stone spans the stair. Its 297 mm depth leaves a 3 mm lime joint against the next rise. A plinth and a lower stone carry the steps down into the pond bed.",
+      "finish": "The stones come from adjacent cuts in the same block, with 4.5 mm between them for the saw. The upper stone has an 8 mm radius on the walking edge and the lower one 11 mm. Both still look newly dressed. This survey records a dry control at the plinth.",
+      "sections": [
+        "Granite"
+      ],
+      "items": "^(Terrace step|Water stair plinth|Water stair footing)$",
+      "stock": [
+        "Jinshan"
+      ],
+      "sources": [
+        "su_pond",
+        "net_stair",
+        "su_cut",
+        "pingjiang"
       ]
     },
     {
@@ -726,7 +766,7 @@
       "zh": "青石",
       "name": "Blue-grey stone",
       "state": "Proxy",
-      "at": "Garden paths, terrace steps, pavilion base, floors, posts and platforms",
+      "at": "Garden paths, terrace paving, pavilion base, floors and platforms",
       "detail": "A shared generic stone currently covers several uses. Regional source and lithology have yet to be fixed for each. The paperweights are listed separately.",
       "finish": "Replace the shared surface with cuts specific to load, drainage and traffic.",
       "sections": [
@@ -1255,11 +1295,12 @@
       "name": "Flush grey lime pointing",
       "state": "Applied",
       "at": "Stairs, plinths and platform stone joints",
-      "detail": "The stock contains 52 joint groups in the stair set and 418 in the platform set. They carry GreyLime rather than marble. Their trial width is a project choice.",
+      "detail": "The house has 52 groups of joints at stairs and 418 on platforms. At the flower hall water stair, four separate lime fills close two horizontal beds and the two upright joints. The widths there are our choice for this design.",
       "finish": "Follow the dressed stone nose. Keep the joint face nearly flush and its rough reflection separate from the stone.",
       "sections": [
         "StepStone",
-        "StoneKerb"
+        "StoneKerb",
+        "Granite"
       ],
       "items": "^Lime pointing$",
       "sources": [

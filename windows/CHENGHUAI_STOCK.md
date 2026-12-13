@@ -17,10 +17,12 @@ Use the UE 5.8 editor binaries built for this checkout, the local Content tree a
 $project = "$PWD\MuseeVision.uproject"
 & $ue $project -run=pythonscript "-script=$PWD\Scripts\chenghuai_stock.py" -unattended -nop4
 if ($LASTEXITCODE) { throw 'Survey failed' }
-python "$quarry\stock.py" Saved/Chenghuai.stock StepStone Granite --out Saved/Cuts --pixels 4096
+python "$quarry\stock.py" Saved/Chenghuai.stock StepStone --out Saved/Cuts --pixels 4096
 if ($LASTEXITCODE) { throw 'Cut failed' }
 python "$quarry\stock.py" Saved/Chenghuai.stock StoneKerb --out Saved/Cuts --pixels 8192
 if ($LASTEXITCODE) { throw 'Coping failed' }
+python "$quarry\stock.py" Saved/Chenghuai.stock Granite --out Saved/Cuts --pixels 8192 --fast-png
+if ($LASTEXITCODE) { throw 'Granite failed' }
 ```
 
 1. Compare the new bill of materials and hashes in Saved/Cuts with the retained family. Preserve earlier stock and baked assets on a separate drive first. Place just the revised family directory in SourceArt/Aevum.
@@ -35,7 +37,7 @@ Each atlas texel is sampled at the corresponding 3D point in the measured solid.
 | --- | --- | ---: | ---: | --- |
 | StepStone | 77bcd15 | 190 | 2.452 | ed1b5598a0ff01ece21e07bd5871462afa31250300440e22e44fa0181ec851e9 |
 | StoneKerb | dd15a76 | 1205 | 2.654 | 80b65d119e75543b59e90d593602b1544bd7b8c841e5767dd7ace81381353e89 |
-| Granite | e382458 | 24 | 1.233 | 6430e103eb60b6c6edf588c6944800107d5aef6c19757415d46478b5cd1bdff2 |
+| Granite | T20c | 32 | 0.671 | 568140fa457dc9a8405192c05b3ec1839376809b0455a7e3f9cdeb98f942a812 |
 
 Round scores and timings are in [the Aevum experiment log](https://github.com/SherimaX/Aevum/blob/codex/aevum-grown-20261212/UnrealTest/results/GROWN.md). The initial independent survey took 11.37 s and produced a byte-identical 17,288,818 byte survey to the in-bake version without loading the museum map or replacing a mesh.
 
@@ -302,3 +304,11 @@ The two stones still rise 100 mm at a time. Each stone spans 1,500 mm. Allow 297
 The upper and lower blocks have separate shoulders. They sit on a 5 mm bed above a 403 mm plinth. A 6 mm joint bears on the lower footing, whose bottom is 40 mm below the nominal deep pond bed. The eight solids all closed, with two triangles to each measured edge and no intersecting positive-volume bounding boxes. Nine surface traces and three capsule sweeps passed after reopening the bake.
 
 Compared with the [Jinshan stone steps in Suzhou](https://www.yzwb.net/news/yysp/202508/t20250809_247897.html), the silhouettes and bearing improve from 4.0 to **5.2/10**. The generic surface still draws lines inside the single stones and a patch of earth shows beside the east end. Seven affected 1080p views at 29.9 FPS with DLSS Quality, hardware ray tracing and a 30 FPS cap took 38.0 s, median GPU 10.40 ms. The 128.96 s round included 10.21 s for edits and compilation, 10.41 s for measurement, 40.88 s to bake and 67.46 s for a cold game including capture. A separate collision check took 13.46 s.
+
+## T20c · One block across each tread
+
+Compare [the waterside stair at Pingjiang Road](https://k.sina.cn/article_6001412643_165b64a23001009rmx.html) with [the three-step bridge in the Master of the Nets Garden](https://dfzb.suzhou.gov.cn/dfzb/szdq/202112/4c93672a41b34ea29ae3bfe68a08ddb8.shtml). Use the first to read the contact between bank, stone and water. The second is a garden example of dressed Jinshan stone. We set out our own stair at the flower hall. The dry control removes the false divisions through the risers. Minerals continue across the returns. The edge treatment looks too regular and the tread is still speckled like new work. **5.9/10**, up from 5.2, for the stair only.
+
+The fitted Granite group has 24 existing bridge members, a footing, a plinth, two treads and four placed fills. The cutting record of every bridge member matched the earlier export. Both treads came from Jinshan_Granite_6. Cut the upper 228 mm stone at 407.5 mm into the block. After 4.5 mm saw loss the lower cut starts at 640 mm. The effective mineral loads differ by depth. The walkable heights from three collision lanes read back at 300, 200 and 100 mm.
+
+11 fixed views including four bridge checks at 1920 × 1080 with hardware RT, DLSS Quality and a 30 FPS cap. Median 15.0 rendered and 30.0 presented FPS, 10.53 ms GPU. The measured stages totalled 208.75 s including 13.77 s compilation, 18.06 s survey, 0.63 s setup, 1.24 s layout, 2.09 s cut and lossless export, 3.05 s verified copying, 85.71 s import and structure bake and 84.20 s in game. Capture time was 46.3 s. The independent reload and collision test took 24.76 s. Other jobs shared the CPU during this bake.
