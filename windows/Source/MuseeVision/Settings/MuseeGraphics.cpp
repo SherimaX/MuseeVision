@@ -19,7 +19,7 @@
 
 namespace
 {
-	const TCHAR* Section = TEXT("MuseeGraphics");
+	const TCHAR* GraphicsIniSection = TEXT("MuseeGraphics");
 
 	/** The screen percentage of each upscaler mode (DLSS picks its mode from it). */
 	float ScreenPercent(const FMuseeGraphicsState& S)
@@ -552,13 +552,13 @@ void UMuseeGraphics::Load()
 {
 	const FString& Ini = GGameUserSettingsIni;
 	int32 Version = 0;
-	if (!GConfig->GetInt(Section, TEXT("Version"), Version, Ini) || Version != 2) { return; }   // first launch: Quality
+	if (!GConfig->GetInt(GraphicsIniSection, TEXT("Version"), Version, Ini) || Version != 2) { return; }   // first launch: Quality
 	auto Int = [&Ini](const TCHAR* Key, int32& Value, int32 Min, int32 Max)
 	{
 		int32 Read = Value;
-		if (GConfig->GetInt(Section, Key, Read, Ini)) { Value = FMath::Clamp(Read, Min, Max); }
+		if (GConfig->GetInt(GraphicsIniSection, Key, Read, Ini)) { Value = FMath::Clamp(Read, Min, Max); }
 	};
-	auto Bool = [&Ini](const TCHAR* Key, bool& Value) { GConfig->GetBool(Section, Key, Value, Ini); };
+	auto Bool = [&Ini](const TCHAR* Key, bool& Value) { GConfig->GetBool(GraphicsIniSection, Key, Value, Ini); };
 	FMuseeGraphicsState& S = Current;
 	Int(TEXT("Upscaler"), S.Upscaler, 0, int32(EMuseeUpscaler::Count) - 1);
 	Int(TEXT("TsrScale"), S.TsrScale, 50, 100);
@@ -586,26 +586,26 @@ void UMuseeGraphics::Save() const
 	if (bScripted || bHeadset) { return; }
 	const FString& Ini = GGameUserSettingsIni;
 	const FMuseeGraphicsState& S = Current;
-	GConfig->SetInt(Section, TEXT("Version"), 2, Ini);
-	GConfig->SetInt(Section, TEXT("Upscaler"), S.Upscaler, Ini);
-	GConfig->SetInt(Section, TEXT("TsrScale"), S.TsrScale, Ini);
-	GConfig->SetInt(Section, TEXT("FrameGen"), S.FrameGen, Ini);
-	GConfig->SetBool(Section, TEXT("RayReconstruction"), S.bRayReconstruction, Ini);
-	GConfig->SetBool(Section, TEXT("HardwareRT"), S.bHardwareRT, Ini);
-	GConfig->SetInt(Section, TEXT("Reflections"), S.Reflections, Ini);
-	GConfig->SetBool(Section, TEXT("RTShadows"), S.bRTShadows, Ini);
-	GConfig->SetInt(Section, TEXT("MegaLights"), S.MegaLights, Ini);
-	GConfig->SetInt(Section, TEXT("GI"), S.GI, Ini);
-	GConfig->SetInt(Section, TEXT("ViewDistance"), S.ViewDistance, Ini);
-	GConfig->SetInt(Section, TEXT("Shadows"), S.Shadows, Ini);
-	GConfig->SetInt(Section, TEXT("ReflectionDetail"), S.ReflectionDetail, Ini);
-	GConfig->SetInt(Section, TEXT("Textures"), S.Textures, Ini);
-	GConfig->SetInt(Section, TEXT("Effects"), S.Effects, Ini);
-	GConfig->SetInt(Section, TEXT("Foliage"), S.Foliage, Ini);
-	GConfig->SetInt(Section, TEXT("PostProcess"), S.PostProcess, Ini);
-	GConfig->SetBool(Section, TEXT("VSync"), S.bVSync, Ini);
-	GConfig->SetInt(Section, TEXT("FrameCap"), S.FrameCap, Ini);
-	GConfig->SetBool(Section, TEXT("Readout"), S.bReadout, Ini);
+	GConfig->SetInt(GraphicsIniSection, TEXT("Version"), 2, Ini);
+	GConfig->SetInt(GraphicsIniSection, TEXT("Upscaler"), S.Upscaler, Ini);
+	GConfig->SetInt(GraphicsIniSection, TEXT("TsrScale"), S.TsrScale, Ini);
+	GConfig->SetInt(GraphicsIniSection, TEXT("FrameGen"), S.FrameGen, Ini);
+	GConfig->SetBool(GraphicsIniSection, TEXT("RayReconstruction"), S.bRayReconstruction, Ini);
+	GConfig->SetBool(GraphicsIniSection, TEXT("HardwareRT"), S.bHardwareRT, Ini);
+	GConfig->SetInt(GraphicsIniSection, TEXT("Reflections"), S.Reflections, Ini);
+	GConfig->SetBool(GraphicsIniSection, TEXT("RTShadows"), S.bRTShadows, Ini);
+	GConfig->SetInt(GraphicsIniSection, TEXT("MegaLights"), S.MegaLights, Ini);
+	GConfig->SetInt(GraphicsIniSection, TEXT("GI"), S.GI, Ini);
+	GConfig->SetInt(GraphicsIniSection, TEXT("ViewDistance"), S.ViewDistance, Ini);
+	GConfig->SetInt(GraphicsIniSection, TEXT("Shadows"), S.Shadows, Ini);
+	GConfig->SetInt(GraphicsIniSection, TEXT("ReflectionDetail"), S.ReflectionDetail, Ini);
+	GConfig->SetInt(GraphicsIniSection, TEXT("Textures"), S.Textures, Ini);
+	GConfig->SetInt(GraphicsIniSection, TEXT("Effects"), S.Effects, Ini);
+	GConfig->SetInt(GraphicsIniSection, TEXT("Foliage"), S.Foliage, Ini);
+	GConfig->SetInt(GraphicsIniSection, TEXT("PostProcess"), S.PostProcess, Ini);
+	GConfig->SetBool(GraphicsIniSection, TEXT("VSync"), S.bVSync, Ini);
+	GConfig->SetInt(GraphicsIniSection, TEXT("FrameCap"), S.FrameCap, Ini);
+	GConfig->SetBool(GraphicsIniSection, TEXT("Readout"), S.bReadout, Ini);
 	if (UGameUserSettings* User = GEngine ? GEngine->GetGameUserSettings() : nullptr) { User->SaveSettings(); }
 	GConfig->Flush(false, Ini);
 }
