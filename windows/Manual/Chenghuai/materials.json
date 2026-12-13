@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T41 · Clear oil on the two entrance posts",
+  "edition": "T42 · Firing the garden tiles",
   "date": "2026-12-13",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -419,6 +419,14 @@
     "flowOil": [
       "Surface levelling · Film depth, wavelength and fluidity",
       "https://www.stevenabbott.co.uk/practical-coatings/levelling.php"
+    ],
+    "heatRange": [
+      "Jiangsu · Sun Jian on the Suzhou kiln and the water treatment near 980 °C",
+      "https://news.jschina.com.cn/scroll/szyw/202303/t20230303_3173643.shtml"
+    ],
+    "brickWalk": [
+      "Suzhou · Paired Garden covered walk and paving, April 2012",
+      "https://4travel.jp/travelogue/10838641"
     ]
   },
   "records": [
@@ -1450,7 +1458,7 @@
       "name": "Ground grey tiles beneath the garden roofs",
       "state": "Grown",
       "at": "Covered garden walk, flower hall and water pavilion",
-      "detail": "The covered walk has 82 courses of two tiles. The flower hall has 19 by 9 tiles, the water pavilion 7 by 10. Each of the 405 units has its own firing history. Eight pieces turn around the seats of columns. A cut through a tile exposes the change in iron reduction and porosity between the face and core.",
+      "detail": "The covered walk has 82 courses of two tiles. The flower hall has 19 by 9 tiles, the water pavilion 7 by 10. The 405 firing records use 980 °C as a centre. The spread from 930 to 1030 °C represents different positions across the kiln. It is an estimate for this order. Eight pieces turn around the seats of columns. A cut through a tile exposes the change in iron reduction and porosity between the face and core.",
       "finish": "Follow the cool, closely fitted tiles under the roofs of the Astor Court. Its open courtyard uses a different pattern. The 410 mm square blanks, 60 mm finished thickness and rubbing treatment are design choices. A thin oil dressing leaves more of the clay visible than in the main hall.",
       "sections": [
         "GardenTile"
@@ -1463,7 +1471,9 @@
         "astorPaving",
         "astorClay",
         "astorCompare",
-        "kiln"
+        "kiln",
+        "heatRange",
+        "brickWalk"
       ]
     },
     {

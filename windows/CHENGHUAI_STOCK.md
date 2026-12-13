@@ -508,3 +508,9 @@ Aevum `b4a0f53` carries the same 20% clear layer in the saw cut and in the Unrea
 All six chart regions of stems 20 and 21 were checked. The colour and phase images stayed identical. Height, normal, optics and roughness changed only within those regions. The other 64 shafts were untouched. Use the RedPost import alone after this cut.
 
 The reflected eave and lower stone are more distinct. The open sun remains pinker than the [palace photographs](https://xinwen.bjd.com.cn/content/s68db5115e4b02424b0c0f1b4.html). Score 7.3 to 7.4/10 over eleven hardware ray-traced views at 1080p, with a median of 29.8 FPS under a 30 FPS cap and 12.56 ms GPU. Setup 5.27 s, selection 2.57 s, cut and encoding 0.83 s, transfer 1.10 s, bake 13.49 s and capture 72.19 s. Total 95.46 active seconds.
+
+### T42 · 13 December 2026 · Heat across the kiln
+
+Aevum `0b93892` gives the garden order a nominal 980 °C peak, informed by [the Jiangsu account](https://news.jschina.com.cn/scroll/szyw/202303/t20230303_3173643.shtml). A range of ±50 °C for ordinary tiles is an assumption. The cooler and hotter settings of the same kiln change sintering, iron, carbon and remaining pore space. The indoor firings are unchanged. The 405 garden bricks keep their clay and their exact fit.
+
+Differences between tiles are clearer under the painting desk. The remaining weakness is the loss of seam detail farther from the viewer. Rating 6.0 to 6.1/10 over ten hardware ray-traced 1080p views. At the 30 FPS cap, 30.0 FPS median and 13.46 ms GPU. Cut 4.224 s, audit 1.157 s, transfer 1.873 s, selective import 16.407 s, capture 79.163 s. Total 102.82 active seconds.

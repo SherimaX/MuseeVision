@@ -2,7 +2,7 @@
 
 The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.
 
-2026-12-13  ·  T41 · Clear oil on the two entrance posts  ·  115 entries
+2026-12-13  ·  T42 · Firing the garden tiles  ·  115 entries
 
 The interactive field guide includes locations, bindings, tree records, stock and references. Generate it from the two surveys using [the build notes](README.md).
 
