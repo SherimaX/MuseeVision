@@ -772,6 +772,21 @@ void AChenghuaiStructure::BuildProcedural()
 	{
 		if (Needed(Component)) { Component->ClearAllMeshSections(); }
 	}
+	// CreateMeshSection cooks every colliding section on every call. On a
+	// commandlet build we can wait for the last nonempty section to cook
+	// them together. Live components, guards and the water are unaffected.
+	TMap<UProceduralMeshComponent*, int32> LastSolid;
+	if (IsRunningCommandlet())
+	{
+		for (int32 p = 0; p < CB::PartCount; ++p)
+		{
+			UProceduralMeshComponent* C = PartComponent(p);
+			if (Needed(C) && (C == Structure || C == Paving || C == Frame) && !Meshes[p].M.Indices.IsEmpty())
+			{
+				LastSolid.Add(C, p);
+			}
+		}
+	}
 	for (int32 p = 0; p < CB::PartCount; ++p)
 	{
 		UProceduralMeshComponent* Component = PartComponent(p);
@@ -779,7 +794,16 @@ void AChenghuaiStructure::BuildProcedural()
 		{
 			const bool bCollision = Component == Structure || Component == Paving || Component == Frame || Component == Guard;
 			if (p == CB::BrickFine) { CHA::BrickArrises(Meshes[p].M, CHA::PartNames[p]); }
-			Meshes[p].M.Write(Component, CHA::SectionOf(p), bCollision);
+			const int32* Last = LastSolid.Find(Component);
+			if (Last && p == *Last)
+			{
+				for (int32 Index = 0; Index < Component->GetNumSections(); ++Index)
+				{
+					FProcMeshSection* S = Component->GetProcMeshSection(Index);
+					if (S && !S->ProcIndexBuffer.IsEmpty()) { S->bEnableCollision = true; }
+				}
+			}
+			Meshes[p].M.Write(Component, CHA::SectionOf(p), bCollision && (!Last || p == *Last));
 		}
 	}
 	if (Water) { ChenghuaiWater::BuildWater().Write(Water, 0, false); }

@@ -64,3 +64,13 @@ Use the five camera poses in `sills.py` at the specified hour and lens. Request 
 The two 300 mm goings at the south front of the flower hall lead down towards the pond. Check the stair from the hall, the two sides and just above the water. Run [the clearance check](water_stair.py) on a fresh survey. It compares the measured extents of every bank stone with the landing and the two steps. It also checks the position and the continuous span in plan of the concealed visitor stop.
 
 The barrier is procedural and stays on the actor. After changing the barrier, run a Chenghuai structure bake with a level save and reload the map. A selective mesh bake leaves the previous barrier on disk. In local millimetres its landward face should now be at y = −52,850 on the stair axis. The 300 mm visitor radius then puts the centre 50 mm behind the last stone edge.
+
+To test the saved map use [the Unreal collision check](../../Scripts/chenghuai_check_stair.py) in a fresh editor commandlet. With the executable in `$editorCmd`, from the Windows project folder run
+
+```powershell
+& $editorCmd "$PWD\MuseeVision.uproject" -run=pythonscript "-script=$PWD\Scripts\chenghuai_check_stair.py" -nullrhi -unattended -nop4 -nosplash -nosound
+```
+
+The check waits for the baked surfaces, checks section collision, traces three lanes on the landing and both treads, then sweeps the visitor capsule into the stop. The horizontal sweep runs above the walking surface to isolate the barrier.
+
+The Chenghuai commandlet now collects collision once per solid component. In a selective structure bake the interval from finishing the brick edges to starting the static mesh fell from 5.63 s to 1.56 and 1.83 s. Whole commandlets took 44.92 s before and 45.97 and 40.93 s after. Nanite and loading time varied. The number of solid sections, vertex counts, stair heights and saved stop all matched. All 8,504,798 bytes after offset 27,130 of the structure package matched. This changes no visitor rendering settings.
