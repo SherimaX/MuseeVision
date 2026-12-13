@@ -143,6 +143,18 @@ class RegisterTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     survey.check_rub(family, bad)
 
+    def test_putty_order(self):
+        from paving import PUTTY
+        mix = PUTTY["FloorSmall"]
+        survey.check_putty("FloorLarge", {})
+        survey.check_putty("FloorSmall", {"putty": mix})
+        with self.assertRaises(ValueError):
+            survey.check_putty("FloorLarge", {"putty": mix})
+        with self.assertRaises(ValueError):
+            survey.check_putty("FloorSmall", {"putty": dict(mix, lampblack=0.)})
+        with self.assertRaises(ValueError):
+            survey.check_putty("FloorSmall", {})
+
     def test_paving_obstructions(self):
         import paving
         slab = paving.Box(0, 0, 0, 2, 2, 1)

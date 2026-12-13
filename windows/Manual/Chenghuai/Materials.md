@@ -2,7 +2,7 @@
 
 The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.
 
-2026-12-12  ·  T13 · Fitted paving from threshold to rear court  ·  104 entries
+2026-12-12  ·  T14 · Lampblack putty on the secondary floors  ·  105 entries
 
 The interactive field guide includes locations, bindings, tree records, stock and references. Generate it from the two surveys using [the build notes](README.md).
 
@@ -91,7 +91,8 @@ The interactive field guide includes locations, bindings, tree records, stock an
 | --- | --- | --- |
 | 细墁灰泥垫层 · Bedding beneath the hall floor | Applied | Central hall and its west and east ear rooms |
 | 苏州御窑金砖 · Suzhou imperial floor bricks | Grown | Central hall and its west and east ear rooms |
-| 细墁砖缝油灰 · Pressed oil putty | Applied | All nineteen paving fields in the house and galleries |
+| 细墁砖缝油灰 · Pressed oil putty | Applied | Central hall and ear rooms |
+| 方砖油灰 · 烟子 · Oil putty with lampblack | Applied | Entrance, front and rear rows, east and west side halls, covered walks and festooned gate |
 | 细墁方砖 · Fine-laid square grey bricks | Grown | Entrance, front and rear rows, east and west side halls, covered walks and festooned gate |
 | 方砖灰泥垫层 · Bedding at the side rooms and walks | Applied | Entrance, front and rear rows, east and west side halls, covered walks and festooned gate |
 | 院地青砖 · Court paving | Proxy | Outdoor court fields |

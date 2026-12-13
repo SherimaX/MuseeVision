@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T13 · Fitted paving from threshold to rear court",
+  "edition": "T14 · Lampblack putty on the secondary floors",
   "date": "2026-12-12",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -231,6 +231,14 @@
     "taimiao": [
       "Beijing · Covered walk at the Imperial Ancestral Temple",
       "https://www.beijing.gov.cn/tsbj/sys/wx/202604/t20260402_4573590.html"
+    ],
+    "sootPaving": [
+      "Beijing · Table D.1, oil putty composition and mixing proportions by weight",
+      "https://wwj.beijing.gov.cn/bjww/resource/cms/article/363732/655814/2018081316261092764.pdf#page=43"
+    ],
+    "pigmentCard": [
+      "CHSOS · Gorgias pigment reflectance archive",
+      "https://chsopensource.org/products/pigments-checker/"
     ]
   },
   "records": [
@@ -1023,12 +1031,11 @@
       "zh": "细墁砖缝油灰",
       "name": "Pressed oil putty",
       "state": "Applied",
-      "at": "All nineteen paving fields in the house and galleries",
+      "at": "Central hall and ear rooms",
       "detail": "Fine lime, flour, grey mineral fines and tung oil make the putty. The main field allows 10 mm across 14 pitches. The joint is about 0.71 mm wide before filling losses along the edges. This width is a design choice.",
       "finish": "The setter packs the joints, strikes off excess paste and rubs the floor level with water. The filler reaches the same datum as the brick. A shallow irregularity remains where paste meets the fired edge. Look along the floor from the open doors.",
       "sections": [
-        "FloorLarge",
-        "FloorSmall"
+        "FloorLarge"
       ],
       "stock": [
         "OilPutty"
@@ -1041,6 +1048,27 @@
       ]
     },
     {
+      "id": "black-joint",
+      "name": "Oil putty with lampblack",
+      "zh": "方砖油灰 · 烟子",
+      "state": "Applied",
+      "at": "Entrance, front and rear rows, east and west side halls, covered walks and festooned gate",
+      "category": "Masonry",
+      "sections": [
+        "FloorSmall"
+      ],
+      "stock": [
+        "OilPutty"
+      ],
+      "sources": [
+        "sootPaving",
+        "jointRub",
+        "pigmentCard"
+      ],
+      "detail": "The Beijing recipe uses 1 part lime, 2 parts flour, 0.7 parts lampblack and 2.5 parts tung oil by weight. Fine pigment lodges along both sides of each compressed seam. Tooling stops at the plinth and wall bases.",
+      "finish": "Daylight absorption comes from measured lampblack and chalk cards. Chalk stands in for the pale carbonated binder. Pigment dispersion and the filled pore fraction remain estimates. The finish belongs to the putty and the worn arris of the adjoining brick."
+    },
+    {
       "id": "smallfloor",
       "category": "Masonry",
       "zh": "细墁方砖",
@@ -1048,7 +1076,7 @@
       "state": "Grown",
       "at": "Entrance, front and rear rows, east and west side halls, covered walks and festooned gate",
       "detail": "The 410 mm face follows the northern and eastern rooms of Shoukang Palace. The 60 mm thickness is a design choice based on a 400 mm square stock size in the conservation tables. Each piece comes from its own tamped, fired blank. The 3D body has a coarser fabric and more open pores than the main hall grade.",
-      "finish": "The 2,253 bricks include 129 returns cut at the 59 supporting footprints. Check the turn beside the steps, the stone drums of the gate and the line of the doorpost. The joints still read too bright against the clay under the eaves.",
+      "finish": "The 2,253 bricks include 129 returns cut at 59 support footprints. Check the turn beside the steps, the stone drums of the gate and the line of the doorpost. Narrow joints fade into the dark body under diffuse light.",
       "sections": [
         "FloorSmall"
       ],

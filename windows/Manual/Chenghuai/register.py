@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 import re
 
-from paving import RUB, check_rub
+from paving import RUB, check_putty, check_rub
 from timber import COATING, coating
 
 HERE = Path(__file__).resolve().parent
@@ -49,6 +49,7 @@ def read_stock(root, geometry):
         hashes[family] = digest(path)
         if family in RUB:
             check_rub(family, stock)
+            check_putty(family, stock)
         for piece in stock["parts"]:
             key = piece["part"], int(piece["number"])
             if key in result or key[0] != family or geometry.get(key, [""])[0] != piece["name"]:

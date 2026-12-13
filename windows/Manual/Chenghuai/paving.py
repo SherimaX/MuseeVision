@@ -29,6 +29,14 @@ def check(truth, reason):
         raise ValueError(reason)
 
 
+PUTTY = {"FloorSmall": {"lime": 1., "flour": 2., "lampblack": .7, "tung": 2.5,
+                        "scatter_ratio": 1.5, "dry_ks": [3.60142, 2.8763184, 2.7452858]}}
+
+
+def check_putty(family, cuts):
+    check(cuts.get("putty") == PUTTY.get(family), f"Check filler recipe for {family}")
+
+
 def check_rub(family, cuts):
     rub = cuts.get("rub")
     check(family in RUB and isinstance(rub, dict) and
@@ -161,6 +169,7 @@ def inspect(saved, source, family="FloorLarge"):
     uv = (source/(family+".chuv")).read_bytes()
     cuts = json.loads((source/(family+".stock.json")).read_text(encoding="utf-8-sig"))
     check_rub(family, cuts)
+    check_putty(family, cuts)
     check(uv[:4] == b"CH01" and hashlib.sha256(uv[4:]).hexdigest() == cuts["sha256"],
           "Mismatched layout")
     order = {row["number"]: row for row in cuts["parts"]}
