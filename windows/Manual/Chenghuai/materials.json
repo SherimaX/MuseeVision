@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T30 · How the entrance steps weather",
+  "edition": "T31 · Four fitted tables",
   "date": "2026-12-13",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -335,6 +335,22 @@
     "furong": [
       "BabelStone · Furong Pavilion seen across the pond in 1984",
       "https://commons.wikimedia.org/wiki/File:Zhuozhengyuan_Furongxie_October_1984.jpg"
+    ],
+    "qiaotou": [
+      "The Palace Museum · 明黄花梨木翘头案",
+      "https://www.dpm.org.cn/collection/gear/231887.html"
+    ],
+    "huazhuo": [
+      "The Palace Museum · 黄花梨木画桌",
+      "https://www.dpm.org.cn/collection/gear/230618.html"
+    ],
+    "chazhuo": [
+      "The Palace Museum · Tea table reference",
+      "https://www.dpm.org.cn/collection/gear/229543.html"
+    ],
+    "mitres": [
+      "Nelson-Atkins Museum of Art · Side Table",
+      "https://art.nelson-atkins.org/objects/2064/side-table"
     ]
   },
   "records": [
@@ -392,18 +408,18 @@
       "zh": "黄花梨",
       "name": "Huanghuali",
       "state": "Selected",
-      "at": "Altar table below Fan Kuan’s Travelers in Chenghuai Hall",
-      "detail": "Dalbergia odorifera. Reserve the clearest long board for the altar top. The two-metre top currently shares the dark furniture material.",
-      "finish": "Follow the grain through the top and upturned ends. Planned fine scraping and wax, without pigment.",
+      "at": "The altar table in Chenghuai, the painting desks in Linchi and Linquan, and the tea table in Changnan",
+      "detail": "Dalbergia odorifera has been selected for 109 members. The frame, floating boards, sliding battens and leg joints are fitted. All four tables still wear the shared dark display finish.",
+      "finish": "Select clear heartwood for the long panel boards. Scrape the fibres and buff a thin coat of wax without pigment.",
       "sections": [
         "Nanmu"
       ],
-      "items": "^Table top$",
+      "items": "^(Table (long rail|end rail|panel board|shoe|end tie|bridle leg|round leg)|Sliding batten|Scroll apron|Pierced end panel|Raised stretcher|Desk shaped apron|Desk corner bracket|Tea table stay)$",
       "sources": [
-        "hua"
-      ],
-      "groups": [
-        221
+        "qiaotou",
+        "huazhuo",
+        "chazhuo",
+        "mitres"
       ]
     },
     {

@@ -421,3 +421,22 @@ At startup the sky actor now registers the sun first. After registration the ast
 The four piers came from separate blocks, numbered 9–12. In the saw file the Jinshan family now has 91 pieces. The survey recovered all 75,438 corners. The largest rounding distance was 0.002 mm. A visitor reached all three positions by the water and all three lines on the stairs on reload. The comparison outside the changed assembly found the same 1,739 actors and 1,466 meshes. The register lists 112 entries. All 46 automated checks passed.
 
 **Pavilion edge 6.0 → 6.6/10.** The central bearing points and the open spans make the platform look better supported from the bridge. The granite still reads as new, particularly at the sharp band of light across the wet face. The standalone trial took about 378 s. The edit to the stone members required 13.5 s to compile. The survey took 20.1 s, the CPU cut 183.6 s, checks and copying 4 s, the bake 54.1 s and the reload 20.5 s. The first 12 views took 82.1 s at the 30 FPS test cap, with 10.89 ms median GPU time. A repeat after the limestone texture requests had settled took 70.3 s at 30 FPS and 11.67 ms. Both tests used 1920 × 1080 with hardware ray tracing. A superseded attempt timed out after about 216 s. These times omit the wait for other work on the graphics card.
+
+## T31 · Making the four tables
+
+| Room | Type | Length × width × top height in mm | Pieces |
+| --- | --- | --- | ---: |
+| Chenghuai | [翘头案 with pierced ends](https://www.dpm.org.cn/collection/gear/231887.html) | 2000 × 420 × 820 | 23 |
+| Linchi | [Round-legged desk](https://www.dpm.org.cn/collection/gear/230618.html) | 1500 × 750 × 820 | 30 |
+| Linquan | Painting desk | 1900 × 800 × 800 | 31 |
+| Changnan | [Open tea table](https://www.dpm.org.cn/collection/gear/229543.html) | 1100 × 600 × 800 | 25 |
+
+Each table occupies its former floor rectangle. The pieces adapt the silhouettes in the Palace Museum photographs to the room and the objects already on display. The [Nelson-Atkins side table](https://art.nelson-atkins.org/objects/2064/side-table) gives a second point of reference for the mitred frame and floating panel. Our moulding profiles, scrolls, internal joints, clearances and dimensions are design choices. The drawings do not document the interiors of the antiques.
+
+The end rails meet the long rails at mitres with hidden tongues. Thirteen individual boards have grooved edges or tongues, an outer shoulder clearance of 0.65 mm and 0.15 mm between adjacent shoulders. The finished surface sits 0.15 mm below the rim. Ten tapered-section battens slide into housings cut across those boards. The long altar apron returns as a scroll at each leg and the two pierced end assemblies stand on shoes. On the other tables the round posts lean outwards. The high stretchers leave room for the sitter. The remaining purple finish in this round is a placeholder.
+
+From the windows directory, use Python 3.13 with NumPy and manifold3d 4.0.0. Run `python -B Scripts/chenghuai_joinery.py Manual/Chenghuai/tables.json --out SourceArt/Chenghuai/Tables` on a fresh checkout. Choose a new output directory for a repeat. Inspect the resulting order, hashes and member bounds before replacing a previous set. The tests in `Manual/Chenghuai/test_tables.py` check solid intersections and float32 export topology. The native importer checks the room dimensions, reflects the winding at Changnan and keeps the simple fallback on source checkouts without the local files. The playable scene uses the baked Frame. A finish revision can reuse the same geometry.
+
+The four assemblies passed 1,453 pair checks, 109 closed-surface checks and an independent repeat export. The new survey differs from the previous one by exactly 40 removed and 109 added members. The other 52,009 survey rows agree after omitting local group numbers. All ten views used the same cameras, daylight, display settings, 1920 × 1080 resolution, hardware Lumen, ray-traced shadows and 30 FPS cap.
+
+**Tables 3.0 → 4.5/10.** The painting desks no longer have squared feet and the altar has a legible pierced silhouette. The dark purple surface still hides the construction. The previous footage averaged 29.95 FPS and 11.23 ms GPU time. The fitted round measured 29.85 FPS and 13.59 ms. Setting out, fitting and copying took 0.65 s, compilation 10.75 s, survey 19.06 s, the frame bake 68.14 s and the game session 71.62 s. The measured steps total 170.22 s excluding design and the separate 61.95 s control.

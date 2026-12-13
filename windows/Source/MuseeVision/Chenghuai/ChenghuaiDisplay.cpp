@@ -2,6 +2,7 @@
 
 #include "Chenghuai/ChenghuaiHall.h"
 #include "Chenghuai/ChenghuaiPlan.h"
+#include "Chenghuai/ChenghuaiTable.h"
 
 /**
  * The display furniture (Hang and Rooms boards): the cases cut to the works, the tables, the main hall's carved screens.
@@ -206,9 +207,11 @@ namespace ChenghuaiDisplayImpl
 	// ------------------------------------------------------------------------------------------------ furniture
 
 	/** A Ming table (画案 / 条案): top, legs set in, aprons with spandrels; optional upturned ends (翘头). */
-	void Table(FChMeshes& Out, const FLocal& L, double U0, double U1, double V0, double V1, double F, double H, bool bUpturned)
+	void Table(FChMeshes& Out, const TCHAR* Room, const FLocal& L, double U0, double U1, double V0, double V1, double F, double H, bool bUpturned)
 	{
 		FPart& W = Out[CB::Nanmu];
+		if (ChenghuaiTable::Install(W, Room, L, U0, U1, V0, V1, F, H)) { return; }
+		// Keep the proxy for source checkouts without the local assemblies.
 		const double T = 0.035, Leg = 0.045, In = 0.06;
 		Kit::LRoundBox(W, TEXT("Table top"), L, U0, U1, V0, V1, F + H - T, F + H, 0.003);
 		if (bUpturned)
@@ -536,7 +539,7 @@ namespace ChenghuaiDisplayImpl
 			if (!Lights)
 			{
 				const FLocal D = Frame(0.0, 0.0, 1, 0, 0, 1);
-				Table(Out, D, -4.25, -2.75, -19.65, -18.9, CH::FrontRowPlinth, 0.82, false);
+				Table(Out, TEXT("Linchi"), D, -4.25, -2.75, -19.65, -18.9, CH::FrontRowPlinth, 0.82, false);
 				Chair(Out, Frame(0.0, 0.0, 1, 0, 0, 1), -3.5, -18.55, CH::FrontRowPlinth);   // south of the desk, facing north
 				DeskThings(Out, D, -3.45, -19.27, CH::FrontRowPlinth + 0.82);
 			}
@@ -558,7 +561,7 @@ namespace ChenghuaiDisplayImpl
 			{
 				const double X = 2.0 * CH::Axis - CX;
 				const FLocal T = Frame(0.0, 0.0, 0, 1, 1, 0);         // u south, v east
-				Table(Out, T, CY - 0.55, CY + 0.55, X - 0.3, X + 0.3, F, 0.8, false);
+				Table(Out, TEXT("Changnan"), T, CY - 0.55, CY + 0.55, X - 0.3, X + 0.3, F, 0.8, false);
 				Chair(Out, Frame(0.0, 0.0, 1, 0, 0, -1), X, -(CY - 0.95), F);    // north of the table, facing south
 				Chair(Out, Frame(0.0, 0.0, -1, 0, 0, 1), -X, CY + 0.95, F);      // south of it, facing north
 			}
@@ -574,7 +577,7 @@ namespace ChenghuaiDisplayImpl
 			}
 			if (!Lights)
 			{
-				Table(Out, Frame(0.0, 0.0, 1, 0, 0, 1), CH::Axis - 1.0, CH::Axis + 1.0, -49.96, -49.54, F, 0.82, true);
+				Table(Out, TEXT("Chenghuai"), Frame(0.0, 0.0, 1, 0, 0, 1), CH::Axis - 1.0, CH::Axis + 1.0, -49.96, -49.54, F, 0.82, true);
 				OpenScreen(Out, CH::HallCols[1], CH::HallFace, CH::HallEave - CH::HallInnerV, F, F + CH::HallCol - 0.02);
 				OpenScreen(Out, CH::HallCols[2], CH::HallFace, CH::HallEave - CH::HallInnerV, F, F + CH::HallCol - 0.02);
 			}
@@ -607,7 +610,7 @@ namespace ChenghuaiDisplayImpl
 		{
 			const double F = 0.45, CX = 0.5 * (CH::FlowerHallX0 + CH::FlowerHallX1), CY = -57.6;
 			const FLocal T = Frame(0.0, 0.0, 1, 0, 0, 1);
-			Table(Out, T, CX - 0.95, CX + 0.95, CY - 0.4, CY + 0.4, F, 0.8, false);
+			Table(Out, TEXT("Linquan"), T, CX - 0.95, CX + 0.95, CY - 0.4, CY + 0.4, F, 0.8, false);
 			Chair(Out, Frame(0.0, 0.0, -1, 0, 0, -1), -(CX - 0.5), -(CY - 0.75), F);   // north of the table, facing south
 			Chair(Out, Frame(0.0, 0.0, -1, 0, 0, -1), -(CX + 0.5), -(CY - 0.75), F);
 			DeskThings(Out, T, CX + 0.2, CY + 0.05, F + 0.8);

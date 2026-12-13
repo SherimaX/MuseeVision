@@ -1,0 +1,54 @@
+[
+  {
+    "room": "Linchi",
+    "style": "desk",
+    "length": 1500,
+    "width": 750,
+    "height": 820,
+    "rail": 65,
+    "thickness": 42,
+    "boards": 4,
+    "inset": 48,
+    "leg": 55,
+    "flare": 18
+  },
+  {
+    "room": "Changnan",
+    "style": "tea",
+    "length": 1100,
+    "width": 600,
+    "height": 800,
+    "rail": 59,
+    "thickness": 38,
+    "boards": 3,
+    "inset": 39,
+    "leg": 47,
+    "flare": 12
+  },
+  {
+    "room": "Chenghuai",
+    "style": "altar",
+    "length": 2000,
+    "width": 420,
+    "height": 820,
+    "rail": 58,
+    "thickness": 43,
+    "boards": 2,
+    "inset": 214,
+    "leg": 55,
+    "flare": 29
+  },
+  {
+    "room": "Linquan",
+    "style": "desk",
+    "length": 1900,
+    "width": 800,
+    "height": 800,
+    "rail": 72,
+    "thickness": 44,
+    "boards": 4,
+    "inset": 55,
+    "leg": 60,
+    "flare": 23
+  }
+]
