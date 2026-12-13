@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T36 · Vermilion over nanmu",
+  "edition": "T38 · Shaping the eave posts",
   "date": "2026-12-13",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -423,7 +423,7 @@
       "state": "Grown",
       "at": "Six principal columns of Chenghuai Hall 澄懷堂",
       "detail": "Phoebe zhennan. Six individual Yibin climate histories give 106–123 years of growth. Each finished shaft fits in heartwood. 金丝 describes the figure sought in selected timber, not a separate species. The model does not certify the grade.",
-      "finish": "The two eave posts use vermilion in oil directly on prepared heartwood. Two facade posts and two rear posts carry transparent oil. The two rows, choice of figure and finishes belong to this design.",
+      "finish": "On the two eave posts the carpenter works from sixteen divisions, turning the tool between them and rubbing the ridges down before applying vermilion oil. Two facade posts and two rear posts carry transparent oil. The two rows, choice of figure and finishes belong to this design.",
       "sections": [
         "RedPost",
         "NanmuPost"
@@ -435,7 +435,8 @@
         "zhen",
         "phShade",
         "phColour",
-        "refNan"
+        "refNan",
+        "hewing"
       ],
       "stock": [
         "NanmuVermilion",
@@ -554,7 +555,7 @@
       "name": "Vermilion oil colour",
       "state": "Applied",
       "at": "The two outer nanmu posts at the entrance to Chenghuai Hall",
-      "detail": "The two eave posts are stem 20 at the west and stem 21 at the east. Each has a 320 mm foot. After rounding and smoothing the heartwood, the finisher applies vermilion oil directly to the wood. Some light passes through the colour and returns from the trunk. Each shaft shows its own grain.",
+      "detail": "The two eave posts are stem 20 at the west and stem 21 at the east. Each has a 320 mm foot. The blades cut successive narrow flats into the same trunk. A raking view shows their softened ridges under the oil. Five finishing strokes per division and a final cut under 0.20 mm deep are design estimates. Some light passes through the colour and returns from the trunk. Each shaft shows its own grain.",
       "finish": "A single coloured film averages about 39 µm at the west post and 37 µm at the east. These are simulated thicknesses. The guide to the colour is Munsell 7.5R 3/8, chosen from a survey of Palace Museum exteriors. Compare the shaded side with the reflection of the open court.",
       "sections": [
         "RedPost"

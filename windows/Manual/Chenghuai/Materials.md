@@ -2,7 +2,7 @@
 
 The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.
 
-2026-12-13  ·  T36 · Vermilion over nanmu  ·  112 entries
+2026-12-13  ·  T38 · Shaping the eave posts  ·  112 entries
 
 The interactive field guide includes locations, bindings, tree records, stock and references. Generate it from the two surveys using [the build notes](README.md).
 
