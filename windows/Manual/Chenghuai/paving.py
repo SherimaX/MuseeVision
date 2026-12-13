@@ -20,7 +20,7 @@ JOINT_MM = 10./14.
 # Retain the surface schedule independently from the generated cutting lists.
 RUB = {"FloorLarge": {"ink": 0, "oil": 1, "polishing": 1.72, "arris": 1,
                       "traffic": 0, "abrasion": 0, "specks": 0, "oil_aging": 0.81},
-       "FloorSmall": {"ink": 0, "oil": 0.85, "polishing": 1.02, "arris": 1,
+       "FloorSmall": {"ink": 0, "oil": 0.85, "polishing": 1.02, "arris": 1.89,
                       "traffic": 0, "abrasion": 0, "specks": 0, "oil_aging": 0.64}}
 
 
