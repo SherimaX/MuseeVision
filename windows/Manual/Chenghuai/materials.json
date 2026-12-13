@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T14 · Lampblack putty on the secondary floors",
+  "edition": "T14b · Lampblack putty on the secondary floors",
   "date": "2026-12-12",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -1066,7 +1066,7 @@
         "pigmentCard"
       ],
       "detail": "The Beijing recipe uses 1 part lime, 2 parts flour, 0.7 parts lampblack and 2.5 parts tung oil by weight. Fine pigment lodges along both sides of each compressed seam. Tooling stops at the plinth and wall bases.",
-      "finish": "Daylight absorption comes from measured lampblack and chalk cards. Chalk stands in for the pale carbonated binder. Pigment dispersion and the filled pore fraction remain estimates. The finish belongs to the putty and the worn arris of the adjoining brick."
+      "finish": "Daylight absorption comes from measured lampblack and chalk cards. Chalk stands in for the pale carbonated binder. The optical fit assumes a relative scattering strength of three for the black pigment. That ratio and the filled pore fraction remain estimates. The finish belongs to the putty and the worn arris of the adjoining brick."
     },
     {
       "id": "smallfloor",

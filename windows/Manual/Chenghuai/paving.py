@@ -30,7 +30,7 @@ def check(truth, reason):
 
 
 PUTTY = {"FloorSmall": {"lime": 1., "flour": 2., "lampblack": .7, "tung": 2.5,
-                        "scatter_ratio": 1.5, "dry_ks": [3.60142, 2.8763184, 2.7452858]}}
+                        "scatter_ratio": 3, "dry_ks": [5.7588423, 4.5340508, 4.2056123]}}
 
 
 def check_putty(family, cuts):
