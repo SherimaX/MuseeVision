@@ -71,17 +71,23 @@ def verify(wing):
             raise RuntimeError(f"Unexpected pond stop at {x}, {stop}")
         unreal.log(f"[WaterStair] lane {x:g} cm, levels {heights} cm, capsule stopped at {stop:.2f} cm")
 
-    # Measure the rail at waist level with the visitor radius. Floor
-    # irregularities and eave beams should not influence this test.
+    # Span the nose, the former high rock and both sides of the water pavilion.
+    # Start just above the 35 cm kerb so the sweep tests vertical obstructions.
     for y in (-4700., -4835., -4970.):
-        start = at(1560., y, 106.)
-        hit = library.sphere_trace_single(wing, start, at(1210., y, 106.), 30.,
-                                          queries.ECC_CAMERA, True, [], silent, False)
+        for x in (1540., 1490., 1440., 1390., 1340., 1315.):
+            hit = library.line_trace_single(wing, at(x, y, 110.), at(x, y, -5.),
+                                            queries.ECC_VISIBILITY, True, [], silent, False)
+            height = trace_position(hit).z - at(x, y, 0.).z
+            if not 34.5 <= height <= 35.3:
+                raise RuntimeError(f"Pavilion floor at {x}, {y} is {height:.1f} cm high")
+        start = at(1560., y, 128.)
+        hit = library.capsule_trace_single(wing, start, at(1210., y, 128.), 30., 90.,
+                                           queries.ECC_CAMERA, True, [], silent, False)
         p = trace_position(hit)
         stop = 1560. - math.hypot(p.x-start.x, p.y-start.y)
         if abs(stop-1305.) > .3:
             raise RuntimeError(f"Unexpected pavilion stop at {stop:.1f}, {y}")
-        unreal.log(f"[WaterStair] pavilion lane {y:g} cm, guard at x {stop:.2f} cm")
+        unreal.log(f"[WaterStair] pavilion lane {y:g} cm, capsule stopped at x {stop:.2f} cm")
 
 
 def main():

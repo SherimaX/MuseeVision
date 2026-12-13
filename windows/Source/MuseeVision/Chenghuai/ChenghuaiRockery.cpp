@@ -7,6 +7,9 @@
 #include "Chenghuai/ChenghuaiPlan.h"
 #include "Chenghuai/ChenghuaiRoof.h"
 #include "Nature/NatureMesh.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "MuseeVision.h"
 
 namespace ChenghuaiRockery
 {
@@ -262,8 +265,6 @@ namespace ChenghuaiRockery
 			}
 			UV = FVector2D(U * Circ, V * 3.1415927 * RZ);
 		});
-		// Each stone its own tone, and wet-dark from a hand above the water down (M_Ch_StoneRelief's VertexTone).
-		const double Tone = 0.72 + 0.28 * Kit::Hash01(Seed, 57);
 		FMeshData& M = Part.M;
 		const int32 First = M.Positions.Num() - (NU + 1) * (NV + 1);
 		if (bAtStair)
@@ -280,20 +281,82 @@ namespace ChenghuaiRockery
 			const FVector Shift = FVector(DX, DY, 0.0) * SalonKit::MetresToCm;
 			for (int32 i = First; i < M.Positions.Num(); ++i) { M.Positions[i] += Shift; }
 		}
-		while (M.Colors.Num() < M.Positions.Num()) { M.Colors.Add(FColor::White); }
-		for (int32 i = First; i < M.Positions.Num(); ++i)
+		// The measured rock volume supplies mineral colour and pore water.
+		// All corners retain their original shading normals and positions.
+	}
+
+	/** Fit intact limestone collected in Aevum. The order and winding of the
+	 * four corners match bank.py. ApplyCuts independently checks the XYZ of
+	 * every triangle before assigning its UVs. No two-dimensional projection
+	 * is involved in finding the bank outline. */
+	static bool LoadBank(FPart& Part, const FString& File)
+	{
+		TArray<uint8> Bytes;
+		if (!FFileHelper::LoadFileToArray(Bytes, *File) || Bytes.Num() < 16 ||
+			FMemory::Memcmp(Bytes.GetData(), "BK02", 4) != 0) { return false; }
+		uint32 Size[3];
+		FMemory::Memcpy(Size, Bytes.GetData() + 4, sizeof(Size));
+		if (Size[0] < 1 || Size[0] > 1024 || Size[1] < 16 || Size[1] > 256 ||
+			Size[2] < 8 || Size[2] > 128 || Size[2] % 2 || Size[0]*Size[1]*Size[2] > 2200000) { return false; }
+		const int32 Count = int32(Size[0]), NU = int32(Size[1]), NV = int32(Size[2]), Row = NV + 1;
+		// The 60-byte record header carries a survey ID, the geological
+		// origin and the rigid setting. Remaining rows hold the installed
+		// position (mm) and outward normal, already in the garden frame.
+		const int32 HeaderSize = 60, Stride = 24, Record = HeaderSize + NU * Row * Stride;
+		if (Bytes.Num() != 16 + Count * Record) { return false; }
+		for (int32 K = 0; K < Count; ++K)
 		{
-			// The generated mesh stores centimetres. Site geometry and water level are in metres.
-			const FVector P = M.Positions[i] / SalonKit::MetresToCm;
-			const double Line = Water + 0.132 + 0.021 * FMath::Sin(13.0 * P.X + 7.0 * P.Y);
-			const double Wet = FMath::SmoothStep(0.0, 0.095, Line - P.Z);
-			const uint8 V = static_cast<uint8>(255.0 * Tone * (1.0 - 0.56 * Wet));
-			M.Colors[i] = FColor(V, V, V, 255);
+			const uint8* Points = Bytes.GetData() + 16 + K * Record + HeaderSize;
+			for (int32 V = 0; V < NU * Row; ++V)
+			{
+				float P[6];
+				FMemory::Memcpy(P, Points + V * Stride, Stride);
+				for (float X : P) { if (!FMath::IsFinite(X) || FMath::Abs(X) > 1000000.f) { return false; } }
+				if (!FMath::IsNearlyEqual(FVector(P[3], P[4], P[5]).SizeSquared(), 1., .001)) { return false; }
+				const int32 J = V % Row;
+				if ((J == 0 || J == NV) && FMemory::Memcmp(Points + V * Stride, Points + J * Stride, Stride)) { return false; }
+			}
 		}
+		FMeshData& M = Part.M;
+		M.Indices.Reserve(M.Indices.Num() + Count * NU * (NV - 1) * 6);
+		for (int32 K = 0; K < Count; ++K)
+		{
+			Part.Begin(TEXT("Edge rock"));
+			const uint8* Points = Bytes.GetData() + 16 + K * Record + HeaderSize;
+			const int32 Base = M.Positions.Num();
+			for (int32 I = 0; I < NU; ++I)
+			{
+				for (int32 J = 0; J <= NV; ++J)
+				{
+					float P[6];
+					FMemory::Memcpy(P, Points + (I * Row + J) * Stride, Stride);
+					M.Vertex(FVector(P[0], P[1], P[2]) * .001, FVector(P[3], P[4], P[5]),
+						FVector2D(double(I) / NU, double(J) / NV));
+				}
+			}
+			// Clockwise exterior. Skip the zero-area half of each polar quad.
+			for (int32 I = 0; I < NU; ++I)
+			{
+				for (int32 J = 0; J < NV; ++J)
+				{
+					const int32 A = Base + I * Row + J, B = Base + ((I + 1) % NU) * Row + J;
+					if (J > 0) { M.Indices.Append({A, B + 1, B}); }
+					if (J + 1 < NV) { M.Indices.Append({A, A + 1, B + 1}); }
+				}
+			}
+		}
+		return true;
 	}
 
 	void EdgeRocks(FPart& Part, const TArray<FVector2D>& Edge, double Ground, double Water)
 	{
+		const FString File = FPaths::ProjectDir() / TEXT("SourceArt/Aevum/BankStone/BankStone.chbk");
+		if (FPaths::FileExists(File))
+		{
+			if (!LoadBank(Part, File)) { UE_LOG(LogMusee, Error, TEXT("Invalid Aevum bank %s"), *File); }
+			return;
+		}
+		// First survey of a new shoreline, before the mason orders stock.
 		const int32 N = Edge.Num();
 		double Carry = 0.0;
 		int32 Id = 0;

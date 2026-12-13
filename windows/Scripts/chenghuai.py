@@ -332,6 +332,9 @@ def specs():
                                                          "MossColor": (0.018, 0.026, 0.011)},
                               photo=("CH_TAIHU", dict(scale=1.04, colour_amount=0.47, contrast=1.56,
                                                       normal=1.63, rough_influence=0.58, relief_cm=3.0)))
+    # A plain fallback for a fresh checkout before fitting the bank stones.
+    out["BankStone"] = MAT.spec("M_Stone", MAT.merged(NJ, UB, Roughness=.62, BlockTone=0.),
+                                {"BaseColor": lin(0x787774)})
     out["PondBed"] = MAT.spec("M_Stone", MAT.merged(NJ, UB, StrataAmount=0.0, PoreAmount=0.0, BlockTone=0.0, MacroVariation=0.1, Roughness=0.45,
                                                    ClearCoat=0.0, Specular=0.5),
                               {"BaseColor": lin(0x2A2A22)}, photo=("G5", dict(contrast=0.8, normal=0.7, rough_influence=0.4)))

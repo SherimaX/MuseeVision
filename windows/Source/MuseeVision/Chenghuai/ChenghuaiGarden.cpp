@@ -125,7 +125,7 @@ namespace ChenghuaiGardenBuild
 			for (int32 t = 0; t + 2 < Tris.Num(); t += 3) { M.Tri(Base + Tris[t], Base + Tris[t + 1], Base + Tris[t + 2]); }
 		}
 		// Rocks along the edge (湖石驳岸): irregular blocks sitting on the bank, reaching a little over the water.
-		ChenghuaiRockery::EdgeRocks(Out[CB::Rockery], Edge, Ground, CH::WaterLevel);
+		ChenghuaiRockery::EdgeRocks(Out[CB::BankStone], Edge, Ground, CH::WaterLevel);
 		// The visitor's guard: a low fence 0.25 m in over the water all round (not drawn), open where the zigzag bridge
 		// leaves the bank (a guard across its ends kept the visitor off it).
 		auto NearBridge = [](const FVector2D& P)

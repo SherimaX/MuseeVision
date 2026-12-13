@@ -27,7 +27,7 @@ namespace ChenghuaiBuild
 		CourtPath,       // 城砖 wall bricks on edge: the cross paths of the courts, the porch
 		GardenPebble,    // 花街铺地 pebble mosaic: the garden's paths
 		GardenGround,    // the garden's earth under its planting (moss and soil)
-		Rockery,         // 青石 / 太湖石: the rockery, the pond's edging stones
+		Rockery,         // 太湖石: the rockery
 		PondBed,         // the pond's dark stone bed
 		BlueStone,       // 青石 paths, platforms, writing stones and the water pavilion's base
 		Granite,         // 金山石 the zigzag bridge, flower hall terrace and water stair with individually cut returns
@@ -57,6 +57,7 @@ namespace ChenghuaiBuild
 		Guard,
 		RedPost,         // Round iron-red shafts. Appended to preserve saved part indices.
 		NanmuPost,       // Oiled main hall columns. Separate optical atlas at close viewing distances.
+		BankStone,       // 太湖石 collected along the pool. Keep the old material indices unchanged.
 		PartCount
 	};
 

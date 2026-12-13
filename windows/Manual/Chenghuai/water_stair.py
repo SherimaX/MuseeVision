@@ -174,6 +174,92 @@ def check_terrace(rows):
     return dict(stones=len(pieces)-2, lime=len(joints), area_m2=7.65)
 
 
+def check_bank_order(pieces, seats):
+    """Check the identity and rigid placement of the surveyed foot and cap stones."""
+    import math
+    identity = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]
+    if (len(pieces) != len(seats) or
+            {p["number"] for p in pieces} != set(range(len(seats)))):
+        raise ValueError("Bank order and stock count disagree")
+    for p in pieces:
+        seat = seats[p["number"]]
+        if "Taihu_"+"_".join(map(str, seat["station"])) != p["source"]:
+            raise ValueError("Stone belongs to a different collection station")
+        if seat["course"] != ("foot" if "exposure" in p or "pond_contact_mm" in p else "cap"):
+            raise ValueError("Incorrect footing at the waterline")
+        axes = seat.get("axes", identity)
+        if (len(axes) != 3 or len(p["axes"]) != 3 or
+                any(len(row) != 3 for row in [*axes, *p["axes"]]) or
+                any(not math.isclose(a, b, abs_tol=1.e-6)
+                    for u, v in zip(axes, p["axes"]) for a, b in zip(u, v))):
+            raise ValueError("Stone orientation differs from order")
+        origin = p["rock_origin_mm"]
+        shift = [origin[i]-seat["origin_mm"][i] for i in range(3)]
+        for i, axis in enumerate(axes):
+            coordinate = seat["at_mm"][i]+sum(a*b for a, b in zip(axis, shift))
+            if not math.isclose(coordinate, p["location_mm"][i], abs_tol=.01):
+                raise ValueError("The site position and mineral datum no longer agree")
+
+
+def check_bank_stock(pieces, order, geometry):
+    """A natural stone carries its own bedding and can only draw from direct water contact."""
+    import math
+    import re
+    water = order["water"]
+    z = water["level_mm"]
+    r = water["channel_radius_mm"]
+    angle = water["contact_angle_deg"]
+    if r <= 0 or not math.isfinite(r) or not math.isfinite(z) or not 0. <= angle < 90.:
+        raise ValueError("Invalid bank water order")
+    head = 2.*.0728*math.cos(math.radians(angle))*1e6 / (998.2*9.80665*r)
+    wet = 0
+    for field in ("source", "seed", "column_sha256"):
+        if len({s[field] for s in pieces}) != len(pieces):
+            raise ValueError(f"Repeated bank {field}")
+    for s in pieces:
+        if (s["part"] != "BankStone" or s["name"] != "Edge rock" or s["material"] != "Taihu" or
+                s["cut"] != "natural" or "kerf_mm" in s or
+                not re.fullmatch("[0-9a-f]{64}", s["column_sha256"])):
+            raise ValueError("The bank needs intact natural limestone blocks")
+        x, y, low = s["location_mm"]
+        dx, dy, dz = s["blank_mm"]
+        if any(not math.isfinite(t) for t in (x, y, low, dx, dy, dz)) or min(dx, dy, dz) <= 0:
+            raise ValueError("Invalid bank envelope")
+        entry = geometry.get(("BankStone", s["number"]))
+        if (not entry or entry[0] != "Edge rock" or
+                any(abs(a-b) > .01 for a, b in zip((x, y, x+dx, y+dy), entry[1]))):
+            raise ValueError("Bank stone footprint differs from survey")
+        exposed = s.get("exposure")
+        supplied = z > low
+        if "shoreline_mm" in order:
+            if ("pond_contact_mm" in s) != supplied:
+                raise ValueError("Water contact needs a new site survey")
+            hit = s.get("pond_contact_mm")
+            supplied = hit is not None
+            if supplied:
+                a, b, h = hit
+                if not (x-.01 <= a <= x+dx+.01 and y-.01 <= b <= y+dy+.01 and
+                        low-.01 <= h <= min(z, low+dz)+.01):
+                    raise ValueError("Water contact outside the stone")
+                ring = order["shoreline_mm"]
+                inside = False
+                for i, (u, v) in enumerate(ring):
+                    m, n = ring[i-1]
+                    if (v > b) != (n > b) and a < u+(m-u)*(b-v)/(n-v):
+                        inside = not inside
+                if not inside:
+                    raise ValueError("Supplied contact outside pond")
+        if supplied:
+            if (not exposed or any(exposed.get(k) != v for k, v in water.items()) or
+                    not math.isclose(exposed["bed_level_mm"], z-low, abs_tol=.002) or
+                    not math.isclose(exposed["rise_mm"], head, abs_tol=.001)):
+                raise ValueError("Incorrect water contact at the bank")
+            wet += 1
+        elif exposed is not None:
+            raise ValueError("Dry rock carries pond water")
+    return dict(stones=len(pieces), wet=wet, rise_mm=round(head, 3))
+
+
 def survey(path):
     with path.open(encoding="utf-8-sig", newline="") as source:
         return list(csv.DictReader(source, delimiter="\t"))
@@ -183,5 +269,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("schedule", type=Path, nargs="?",
                     default=Path(__file__).resolve().parents[2]/"Saved/Chenghuai.schedule.tsv")
-    measured = survey(ap.parse_args().schedule)
+    from bank_clearance import check_survey
+    schedule = ap.parse_args().schedule
+    measured = survey(schedule)
+    print(check_survey(measured, schedule.with_name("Chenghuai.stock")))
     print(check_bank(measured), check_masonry(measured), check_terrace(measured), check_return(measured))

@@ -15,7 +15,7 @@ import re
 
 from paving import RUB, check_putty, check_rub
 from timber import COATING, coating
-from water_stair import check_pond_order, check_stair_stock
+from water_stair import check_bank_order, check_bank_stock, check_pond_order, check_stair_stock
 
 HERE = Path(__file__).resolve().parent
 WINDOWS = HERE.parents[1]
@@ -44,13 +44,18 @@ def read_schedule(path):
 
 def read_stock(root, geometry):
     result, hashes = {}, {}
-    for family in ("Granite", "StepStone", "StoneKerb", "RedPost", "NanmuPost", "FloorLarge", "FloorSmall"):
+    for family in ("Granite", "BankStone", "StepStone", "StoneKerb", "RedPost", "NanmuPost", "FloorLarge", "FloorSmall"):
         path = root / family / f"{family}.stock.json"
         stock = read_json(path)
         hashes[family] = digest(path)
         if family == "Granite":
             check_stair_stock(stock["parts"])
             check_pond_order(stock["parts"], read_json(HERE / "pond.json")[family])
+        if family == "BankStone":
+            if digest(path.with_name("BankStone.chbk")) != stock.get("geometry_sha256"):
+                raise ValueError("Stale bank geometry")
+            check_bank_order(stock["parts"], read_json(HERE / "bank.json"))
+            check_bank_stock(stock["parts"], read_json(HERE / "pond.json")[family], geometry)
         if family in RUB:
             check_rub(family, stock)
             check_putty(family, stock)

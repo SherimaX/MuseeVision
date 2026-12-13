@@ -1,7 +1,7 @@
 {
   "title": "Chenghuai",
-  "edition": "T20 · The terrace and water stair",
-  "date": "2026-12-12",
+  "edition": "T25 · Taihu limestone at the water pavilion",
+  "date": "2026-12-13",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
     "Grown": "Cut from recorded growth volumes in Aevum. Geometry and light still need visual checks.",
@@ -287,6 +287,30 @@
     "jinshan_du": [
       "Du and Zhao · distinguishing the Jinshan and Jiaoshan stones of Suzhou",
       "https://www.asmosia14.si/files/2025/08/ASMOSIA-XIV-ABSTRACTS.pdf#page=42"
+    ],
+    "taihu_form": [
+      "He Xiaoxue · bedding, joints and the origins of Taihu stone",
+      "https://zrzykpywh.magtechjournal.com/article/2026/2096-9791/2096-9791-49-4-116.shtml"
+    ],
+    "taihu_mineral": [
+      "Nanjing University · carbonate rock and Taihu stone",
+      "https://xiaobao.nju.edu.cn/d3/02/c18184a316162/page.htm"
+    ],
+    "bank_edge": [
+      "Suzhou Gardens Bureau · formal and natural banks",
+      "https://ylj.suzhou.gov.cn/szsylj/ylwh/201903/e4c58ee8bdc846df95bb493cf544727c.shtml"
+    ],
+    "bank_flow": [
+      "OpenStax · capillary rise at a wettable surface",
+      "https://openstax.org/books/college-physics/pages/11-8-cohesion-and-adhesion-in-liquids-surface-tension-and-capillary-action"
+    ],
+    "bank_bedding": [
+      "Suzhou Gardens Bureau · stacking stones along a shore",
+      "https://ylj.suzhou.gov.cn/szsylj/ylys/201903/0306817832f64a68bfd66c830d1ff994.shtml"
+    ],
+    "bank_setting": [
+      "Shanghai Landscaping and City Appearance Bureau · traditional stone setting",
+      "https://lhsr.sh.gov.cn/jnylwh/20210430/30fff9dfa77d4174a750e7e3214b0fc4.html"
     ]
   },
   "records": [
@@ -875,13 +899,38 @@
       "items": "^Paperweight$"
     },
     {
+      "id": "bank-stone",
+      "category": "Stone",
+      "zh": "太湖石驳岸",
+      "name": "Taihu limestone · pond edge",
+      "state": "Grown",
+      "at": "The garden pond, from the water stair to the two bridge abutments and the water pavilion",
+      "detail": "Fifty foundation stones carry 41 upper stones. The pairs nearest the water stair step out into the pond. Two deeper stones reach the bed beside the stair. Five lower stones tuck under the water pavilion. Each block has a distinct sequence of carbonate grains, lime mud and fine sediment. Dissolution follows the bedding and open joints.",
+      "finish": "Natural fractures and water-worn surfaces. Each block turns as a whole, with its beds and veins intact. Only 42 of the 50 lower stones touch the open pond. Eight sit in soil behind the waterline. The model estimates the rise from a single equivalent pore radius.",
+      "sections": [
+        "BankStone"
+      ],
+      "items": "^Edge rock$",
+      "stock": [
+        "Taihu"
+      ],
+      "sources": [
+        "bank_edge",
+        "taihu_form",
+        "taihu_mineral",
+        "bank_flow",
+        "bank_bedding",
+        "bank_setting"
+      ]
+    },
+    {
       "id": "taihu",
       "category": "Stone",
       "zh": "太湖石",
-      "name": "Taihu limestone",
+      "name": "Taihu limestone · hill and display specimens",
       "state": "Proxy",
-      "at": "Rockery, waterside stones, Shixiong 石兄 and the altar specimen",
-      "detail": "The large garden forms carry a photographic relief. Freestanding rocks have their own geometry and materials. The stone still needs a unified dissolution model.",
+      "at": "The garden hill, Shixiong 石兄 and the altar specimen",
+      "detail": "The hill still uses a photographic relief. The two freestanding stones have separate surface materials. The pond bank has its own growth records.",
       "finish": "Preserve openings, concavity and sediment direction. Check wet darkening and sheltered moss under the ledges.",
       "sections": [
         "Rockery"
@@ -890,7 +939,8 @@
       "materials": "^MI_Ch_Taihu$",
       "sources": [
         "su",
-        "dpm_garden"
+        "dpm_garden",
+        "taihu_form"
       ]
     },
     {

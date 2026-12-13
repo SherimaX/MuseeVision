@@ -11,7 +11,7 @@ The formal house and its garden have different construction traditions. A [Beiji
 
 ## Reproducing the cut
 
-Use the UE 5.8 editor binaries built for this checkout, the local Content tree and the [Aevum quarry code](https://github.com/SherimaX/Aevum/tree/7dcbfec/stone-fast/quarry). The geometry and the material script are versioned here. SourceArt, the PNGs and baked packages stay local. The following PowerShell example starts in the windows directory with a compiled editor. Set `$ue` to UnrealEditor-Cmd.exe and `$quarry` to the Aevum stone-fast/quarry directory. Use Aevum's CUDA Python environment.
+Use the UE 5.8 editor binaries built for this checkout, the local Content tree and the [Aevum quarry code](https://github.com/SherimaX/Aevum/tree/4eaf867/stone-fast/quarry). The geometry and the material script are versioned here. SourceArt, the PNGs and baked packages stay local. The following PowerShell example starts in the windows directory with a compiled editor. Set `$ue` to UnrealEditor-Cmd.exe and `$quarry` to the Aevum stone-fast/quarry directory. Use Aevum's CUDA Python environment.
 
 ```powershell
 $project = "$PWD\MuseeVision.uproject"
@@ -38,6 +38,7 @@ Each atlas texel is sampled at the corresponding 3D point in the measured solid.
 | StepStone | 77bcd15 | 190 | 2.452 | ed1b5598a0ff01ece21e07bd5871462afa31250300440e22e44fa0181ec851e9 |
 | StoneKerb | dd15a76 | 1205 | 2.654 | 80b65d119e75543b59e90d593602b1544bd7b8c841e5767dd7ace81381353e89 |
 | Granite | e7e9863 | 83 | 0.895 | 1ae74342bbe3d50d4a527f059f8b2281b1ceb826d705dd2ab0dc3560f90e315f |
+| BankStone | 4eaf867 | 91 | 1.426 | aab39bf067ed0dd892262d8513e23fa05d96b08d0f4448560f8439ababe2b4a7 |
 
 Round scores and timings are in [the Aevum experiment log](https://github.com/SherimaX/Aevum/blob/codex/aevum-grown-20261212/UnrealTest/results/GROWN.md). The initial independent survey took 11.37 s and produced a byte-identical 17,288,818 byte survey to the in-bake version without loading the museum map or replacing a mesh.
 
@@ -356,3 +357,43 @@ Seven fixed 4K hardware RT views at a 24 FPS cap and DLSS Quality. Median 13.4 F
 The 83 existing bindings and their UVs are unchanged. Aevum revision e7e9863 reduces mica nucleation in Jinshan granite. The cut model contains about 3.6% dark flakes, an estimate across three simulated blocks. The [study of Suzhou quarry sources](https://www.asmosia14.si/files/2025/08/ASMOSIA-XIV-ABSTRACTS.pdf#page=42) informed the direction of the change.
 
 The water stair rose from 6.0 to 6.1/10 and the terrace from 5.8 to 6.0/10. The exposed edges still look newly cut. The seven 4K ray-traced views took 38.9 s at a median 21.9 FPS under a 24 FPS test cap. Active time was 127.2 s including export, staging, import and a fresh game. See [the grower record](https://github.com/SherimaX/Aevum/commit/e7e9863) for the measurements and rejected tooling trial.
+
+## T25 · 岸石 · Setting the pond edge
+
+The axial water stair and the two ends of the bridge stay in dressed Jinshan granite. The adjoining shore uses [Taihu limestone](https://xiaobao.nju.edu.cn/d3/02/c18184a316162/page.htm). Follow [Suzhou's account of informal banks](https://ylj.suzhou.gov.cn/szsylj/ylwh/201903/e4c58ee8bdc846df95bb493cf544727c.shtml) for the changes in projection, height and the small recesses between stones. [Traditional setting methods](https://lhsr.sh.gov.cn/jnylwh/20210430/30fff9dfa77d4174a750e7e3214b0fc4.html) include spanning several lower stones with a single upper block.
+
+### Where to look
+
+At the stair, look along the low return on the right, then back at both sides from the bridge. Two stones just outside the stair reach down to the pond bed. The edge line bends under the water pavilion. The upright scholar stones and the taller mound are separate entries in the register. They still use substitute materials.
+
+### Stone order
+
+The [setting list](Manual/Chenghuai/bank.json) records 50 foot stones and 41 caps. Each station is a persistent ID taken from the first survey in tenths of a millimetre. Each radius sets the spacing of fractures in the parent rock. The order gives the geological origin and the rigid placement in the garden in millimetres. The axes rotate local rock into garden coordinates and default to the identity matrix. The orientation of a vein follows its block while the free water surface remains horizontal.
+
+The two courses were laid out independently in plan. An upper stone can rest across more than one lower stone. The fit check uses the projected faces to find the closest vertical approach. For each overlap polygon the difference in heights is linear, so the extreme occurs at a vertex. Within 1 mm of first contact, the projected center of volume must fall inside the convex hull of the support points. The narrowest clearance between conservative plan outlines in one course is 7.80 mm. The vertical allowance between courses is about 0.21 mm. Checks apply to the full resolution geometry before shading and Nanite simplification. They omit friction, force transfer, fill, foundation piles and soil settlement.
+
+### Reproducing the bank
+
+From the same Windows project folder and Aevum environment as above, choose a fresh output folder on D. Preserve the last set before promoting a trial. Compile the optional CPU library in the [quarry guide](https://github.com/SherimaX/Aevum/blob/4eaf867/stone-fast/quarry/README.md#cpu-use-while-the-gpu-is-occupied) to reproduce these bytes. Omit `--cpu` from both steps for a CUDA build. Each stone keeps its natural surface without sawing or polishing. Five images feed the Substrate material. A sixth, the isolated roughness image, is useful for inspection.
+
+```powershell
+$batch = Join-Path 'D:\Aevum-Backup' ('bank-' + (Get-Date -Format yyyyMMdd-HHmmss))
+if (Test-Path -LiteralPath $batch) { throw 'Choose a fresh output folder' }
+$bank = Join-Path $batch 'BankStone'
+New-Item -ItemType Directory -Path $bank | Out-Null
+$surface = Join-Path $bank 'BankStone.chbk'
+python -B "$quarry\bank.py" Manual/Chenghuai/bank.json $surface --cpu
+if ($LASTEXITCODE) { throw 'Bank formation or fit failed' }
+python -B "$quarry\stock.py" $surface BankStone --orders Manual/Chenghuai/pond.json --out $batch --pixels 8192 --fast-png --cpu
+if ($LASTEXITCODE) { throw 'Bank material failed' }
+```
+
+Install the ten matching files from that BankStone folder in `SourceArt/Aevum/BankStone` in the isolated project. The import verifies both the BK02 geometry fingerprint and the CH01 UV body. The editor checks all 1,375,920 corners against the material registration. Generate the survey with `chenghuai_stock.py` after replacing the geometry. On the first installation with five existing GardenStone slots, use `part=BankStone structure` to save the sixth binding. From then on, `part=BankStone structure meshes only=GardenStone` updates one package. A material-only change with identical geometry and UVs uses `part=BankStone`. If the pavilion boundary has changed, run `Scripts/chenghuai_check_stair.py guards` in a separate editor commandlet. It checks the three lanes of both walks before saving the level. Run it again without `guards` in a fresh session, then run `Manual/Chenghuai/water_stair.py` against the matching schedule and stock survey. Regenerate the material register with the latest bindings.
+
+The retained BK02 file has SHA-256 `7ca7359bfb12e28f09f9a56ded1fd243cb5f5caa4611c0fcaf21c1b750c78c43`. The 91 enclosed surfaces total 139.94 m². The 8K atlas uses 273 separate charts. The [pond order](Manual/Chenghuai/pond.json) supplies the water level at −280 mm. The 0.143 mm effective pore radius and 38° contact angle give an estimated capillary rise of 82 mm. These values are model assumptions. There is no applied moss tint. The formation model follows joint sets and dissolves carbonate preferentially along bedding. This version still has a continuous outer skin without through-holes.
+
+The local ledger measures physical clearances from the installed triangle envelopes. The lower bound is 22.96 mm at the stair, 18.01 mm along the paths, 30.68 mm at the bridge and 19.5 mm below the pavilion. The contact calculation places 42 feet in open water. Eight remain inside the bank. Of the 91 stones, 41 sit in a second course. The 4,095 pairs passed the separation check. The smallest horizontal clearance of intersecting height ranges was 7.80 mm. The vertical clearance between courses is about 0.21 mm. None of these measurements is a structural rating.
+
+At the pavilion, rock once rose 382 mm through the walking surface. The refit lets a visitor reach all three positions at the front, each with the centre of the capsule 50 mm behind the edge. A 300 mm radius and 900 mm half-height match the visitor. The three lines on the stair still reach 300, 200 and 100 mm in turn. The remaining 1,739 actors matched on transform, static mesh and material bindings.
+
+Compare the stones and the space beneath the deck with [Furong Pavilion seen across the water](https://commons.wikimedia.org/wiki/File:Zhuozhengyuan_Furongxie_October_1984.jpg). **Pavilion edge 3 → 6/10.** The edge is clear and the diagonal view no longer shows a stone through the floor. Several stacks still look rounded and the building needs bearings over the water. The 15 fixed 1920 × 1080 views ran at a median 30 FPS with hardware ray tracing and a 30 FPS limit. GPU time was 11.27 ms. Active time was about 216 s for the trial, including a cold import, a 24 s collision check and an 87 s game run. A five-view control with the original moon visibility restored took 59.2 s at 30 FPS and 11.33 ms on the GPU. Saving the level when the moon was up changed the directional light used by the water at startup. No art or colour parameters were changed for this control.

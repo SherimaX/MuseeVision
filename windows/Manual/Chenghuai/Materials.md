@@ -2,7 +2,7 @@
 
 The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.
 
-2026-12-12  ·  T20 · The terrace and water stair  ·  110 entries
+2026-12-13  ·  T25 · Taihu limestone at the water pavilion  ·  111 entries
 
 The interactive field guide includes locations, bindings, tree records, stock and references. Generate it from the two surveys using [the build notes](README.md).
 
@@ -64,7 +64,8 @@ The interactive field guide includes locations, bindings, tree records, stock an
 | 水阶东侧收口石 · Jinshan granite · stair return | Grown | East of the two water steps, where the level terrace meets the bank |
 | 青石 · Blue-grey stone | Proxy | Garden paths, pavilion base, floors and platforms |
 | 镇纸 · Stone paperweights | Proxy | Writing surfaces |
-| 太湖石 · Taihu limestone | Proxy | Rockery, waterside stones, Shixiong 石兄 and the altar specimen |
+| 太湖石驳岸 · Taihu limestone · pond edge | Grown | The garden pond, from the water stair to the two bridge abutments and the water pavilion |
+| 太湖石 · Taihu limestone · hill and display specimens | Proxy | The garden hill, Shixiong 石兄 and the altar specimen |
 | 灵璧石 · Lingbi scholar’s rock | Proxy | Flower hall display |
 | 书条石 · Inscribed stone panels | Applied | Wall and screen inscriptions |
 | 池底石 · Submerged stone | Proxy | Garden pond bed and banks |

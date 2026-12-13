@@ -9,11 +9,12 @@ import unreal
 VERSION = "AevumSlab01"
 WOOD_VERSION = "AevumOil02"
 CERAMIC_VERSION = "AevumJin02"
+KARST_VERSION = "AevumTaihu01"
 MEL = unreal.MaterialEditingLibrary
 S = unreal.MaterialSamplerType
 
 
-def build(mat, defaults, uv=None, normal=None, displacement=None, timber=False, ceramic=False):
+def build(mat, defaults, uv=None, normal=None, displacement=None, timber=False, ceramic=False, karst=False):
     def node(name, x, y, **attrs):
         expr = MEL.create_material_expression(mat, getattr(unreal, "MaterialExpression" + name), x, y)
         if not expr:
@@ -150,6 +151,35 @@ def build(mat, defaults, uv=None, normal=None, displacement=None, timber=False, 
         # The clear, upper portion of the film is about one fifth of the
         # total load. Thickness is in cm, not mm.
         wire(scale((fractions, "B"), .0048, -1320, 675), mix, "Top Thickness")
+    elif karst:
+        # Pore filling and iron absorption have already changed the diffuse
+        # spectrum. Only the translucent carbonate has a long internal path.
+        silica, clay, spar = ((fractions, c) for c in ("R", "G", "B"))
+        n = normal(relief, node, wire) if normal else (relief, "RGB")
+        host = node("SubstrateSlabBSDF", -490, -700,
+                    sub_surface_type=unreal.MaterialSubSurfaceType.MSS_DIFFUSION)
+        seam = node("SubstrateSlabBSDF", -490, 280,
+                    sub_surface_type=unreal.MaterialSubSurfaceType.MSS_NONE)
+        for slab in (host, seam):
+            wire((albedo, "RGB"), slab, "Diffuse Albedo")
+            wire(f0, slab, "F0")
+            wire(n, slab, "Normal")
+        wire((optics, "R"), host, "Roughness")
+        path = wire(scale((optics, "B"), (1.12, 1., .89), -1410, 125),
+                    node("LinearInterpolate", -1010, 130), "A")
+        wire(scale((optics, "B"), (1., 1., .995), -1410, 305), path, "B")
+        wire(spar, path, "Alpha")
+        wire(path, host, "SSS MFP")
+        # Siliceous inclusions and clay-rich partings return less light
+        # through the interior. Only clay contributes to bedding anisotropy.
+        trace = wire(silica, node("Add", -1150, 590), "A")
+        wire(clay, trace, "B")
+        wire(scale(clay, .33, -980, 858), seam, "Anisotropy")
+        wire(node("Constant", -951, 802, r=.73), seam, "Roughness")
+        mix = node("SubstrateHorizontalMixing", -140, -110)
+        wire(host, mix, "Background")
+        wire(seam, mix, "Foreground")
+        wire(trace, mix, "Mix")
     else:
         quartz, flake, potash = ((fractions, ch) for ch in ("R", "G", "B"))
         # Shorter transport at blue wavelengths. Quartz is less selective.

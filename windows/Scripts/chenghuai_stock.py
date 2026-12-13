@@ -15,7 +15,7 @@ EAL = unreal.EditorAssetLibrary
 MEL = unreal.MaterialEditingLibrary
 ROOT = P.MATERIALS + "/Chenghuai"
 SOURCE = Path(P.PROJECT_DIR) / "SourceArt" / "Aevum"
-FAMILIES = {"StepStone", "StoneKerb", "BlueStone", "Granite", "FloorLarge", "FloorSmall", "RedPost", "NanmuPost"}
+FAMILIES = {"StepStone", "StoneKerb", "BlueStone", "Granite", "BankStone", "FloorLarge", "FloorSmall", "RedPost", "NanmuPost"}
 
 
 def active(name):
@@ -86,6 +86,10 @@ def import_stock(family, rebuild=False):
     uv = (folder / cut["uv"]).read_bytes()
     if uv[:4] != b"CH01" or hashlib.sha256(uv[4:]).hexdigest() != survey["sha256"]:
         raise ValueError("UV and saw list do not agree")
+    if family == "BankStone":
+        shape = folder / "BankStone.chbk"
+        if not shape.is_file() or hashlib.sha256(shape.read_bytes()).hexdigest() != survey.get("geometry_sha256"):
+            raise ValueError("The limestone maps belong to a different bank")
     if cut["channels"] != "Aevum1":
         raise ValueError("Unsupported channel layout")
     path = ROOT + "/Aevum/" + family
@@ -110,12 +114,25 @@ def import_stock(family, rebuild=False):
     version = aevum_physical.WOOD_VERSION if is_wood else aevum_physical.VERSION
     if is_brick:
         version = aevum_physical.CERAMIC_VERSION
+    if family == "BankStone":
+        version = aevum_physical.KARST_VERSION
     if "Fibre" in images:
         version += "-" + cut["fibre"]
-    if rebuild or EAL.get_metadata_tag(mat, "AevumGraph") != version:
+    # A stand-alone import can reuse the baked mesh. In that case the
+    # normal geometry bake never marks a fresh parent for Nanite.
+    nanite = unreal.MaterialUsage.MATUSAGE_NANITE
+    needs_usage = not MEL.has_material_usage(mat, nanite)
+    if needs_usage:
+        MEL.set_base_material_usage(mat, nanite, True)
+    replace_graph = rebuild or EAL.get_metadata_tag(mat, "AevumGraph") != version
+    if replace_graph:
         MEL.delete_all_material_expressions(mat)
-        aevum_physical.build(mat, images, displacement=connect_relief, timber=is_wood, ceramic=is_brick)
+        aevum_physical.build(mat, images, displacement=connect_relief, timber=is_wood, ceramic=is_brick,
+                             karst=family == "BankStone")
         EAL.set_metadata_tag(mat, "AevumGraph", version)
+    if not MEL.has_material_usage(mat, nanite):
+        raise RuntimeError("Parent cannot shade Nanite geometry " + family)
+    if replace_graph or needs_usage:
         if not EAL.save_loaded_asset(mat, False):
             raise RuntimeError("Could not save graph " + family)
     mi_name = "MI_Ch_" + family
@@ -140,6 +157,8 @@ def import_stock(family, rebuild=False):
     for k, value in offsets.items():
         if abs(MEL.get_material_instance_scalar_parameter_value(mi, k) - value) > 1.e-6:
             raise RuntimeError("Unbound height " + k)
+    if not MEL.has_material_usage(mi, nanite):
+        raise RuntimeError("Cut is missing Nanite support " + mi_name)
     if not EAL.save_loaded_asset(mi, False):
         raise RuntimeError("Cannot save " + mi_name)
     unreal.log(f"[ChenghuaiStock] {family} {len(survey['parts'])} solids, {cut['pixels']} px, "

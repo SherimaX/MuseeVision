@@ -1,7 +1,7 @@
 """Regression examples for the flower hall stair and pond edge."""
 from pathlib import Path
 import unittest
-from water_stair import check_bank, check_masonry, check_pond_order, check_return, check_stair_stock, check_terrace, survey
+from water_stair import check_bank, check_bank_order, check_bank_stock, check_masonry, check_pond_order, check_return, check_stair_stock, check_terrace, survey
 
 
 def row(item, x0, y0, x1, y1, z1):
@@ -111,6 +111,76 @@ class SurveyedTerrace(unittest.TestCase):
                 and abs(float(r["z0"])-164.) < .05)]
         with self.assertRaisesRegex(ValueError, "bed"):
             check_terrace(rows)
+
+
+class BankStone(unittest.TestCase):
+    def setUp(self):
+        self.order = {"water": {"level_mm": -280., "channel_radius_mm": .143, "contact_angle_deg": 38.}}
+        self.stones = [
+            dict(part="BankStone", number=0, name="Edge rock", material="Taihu", cut="natural",
+                 source="A", seed=47, column_sha256="0"*64,
+                 location_mm=(1105, 1503, -501), blank_mm=(305, 720, 601),
+                 exposure=dict(**self.order["water"], bed_level_mm=221., rise_mm=81.963)),
+            dict(part="BankStone", number=1, name="Edge rock", material="Taihu", cut="natural",
+                 source="B", seed=75, column_sha256="f"*64,
+                 location_mm=(1035, 2599, -70), blank_mm=(530, 807, 384))]
+        self.bounds = {("BankStone", 0): ("Edge rock", (1105, 1503, 1410, 2223)),
+                       ("BankStone", 1): ("Edge rock", (1035, 2599, 1565, 3406))}
+
+    def checked(self):
+        return check_bank_stock(self.stones, self.order, self.bounds)
+
+    def test_rotation_and_placement(self):
+        r = [[0., 0., 1.], [0., 1., 0.], [-1., 0., 0.]]
+        stone = dict(self.stones[0], source="Taihu_12_1_17", axes=r, rock_origin_mm=[0., 1., 2.])
+        seat = dict(station=[12, 1, 17], course="foot", axes=r,
+                    origin_mm=[3., 0., -1.], at_mm=[1102., 1502., -504.])
+        check_bank_order([stone], [seat])
+        for change in [dict(source="Other"), dict(axes=r[::-1]),
+                       dict(rock_origin_mm=[0., 1., 2.5]), dict(number=1)]:
+            with self.assertRaises(ValueError):
+                check_bank_order([dict(stone, **change)], [seat])
+        with self.assertRaises(ValueError):
+            check_bank_order([stone], [dict(seat, course="cap")])
+
+    def test_buried_footing(self):
+        self.order["shoreline_mm"] = [[1100., 1500.], [1250., 1500.], [1250., 2300.], [1100., 2300.]]
+        with self.assertRaises(ValueError):
+            self.checked()
+        stone = self.stones[0]
+        stone["pond_contact_mm"] = [1300., 1666., -280.]
+        with self.assertRaisesRegex(ValueError, "outside pond"):
+            self.checked()
+        stone["pond_contact_mm"] = [1211., 1666., -280.]
+        self.assertEqual(self.checked()["wet"], 1)
+        stone["pond_contact_mm"] = None
+        with self.assertRaisesRegex(ValueError, "Dry rock"):
+            self.checked()
+        del stone["exposure"]
+        self.assertEqual(self.checked()["wet"], 0)
+
+    def test_two_independent_stones(self):
+        self.assertEqual(self.checked(), dict(stones=2, wet=1, rise_mm=81.963))
+
+    def test_reused_sediment(self):
+        self.stones[1]["column_sha256"] = self.stones[0]["column_sha256"]
+        with self.assertRaisesRegex(ValueError, "Repeated"):
+            self.checked()
+
+    def test_perched_stone_stays_dry(self):
+        self.stones[1]["exposure"] = self.stones[0]["exposure"]
+        with self.assertRaisesRegex(ValueError, "Dry rock"):
+            self.checked()
+
+    def test_changed_capillary_model(self):
+        self.order["water"]["channel_radius_mm"] *= 2.
+        with self.assertRaisesRegex(ValueError, "Incorrect water"):
+            self.checked()
+
+    def test_stale_plan(self):
+        self.stones[1]["location_mm"] = (1034., 2599., -70.)
+        with self.assertRaisesRegex(ValueError, "footprint"):
+            self.checked()
 
 
 if __name__ == "__main__":
