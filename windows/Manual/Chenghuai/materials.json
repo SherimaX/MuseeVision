@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T53 · Dashiwo stone at the main hall",
+  "edition": "T56 · Oil putty between the hall bricks",
   "date": "2026-12-13",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -451,6 +451,10 @@
     "qm2Optics": [
       "USGS spectral library · dolomite, quartz and biotite",
       "https://www.clarkvision.com/science/usgs-spectral-library-06/datatable.html"
+    ],
+    "chengPaving": [
+      "Beijing courtyard conservation guide · fine paving, p. 31",
+      "https://www.beijing.gov.cn/zhengce/gfxwj/202405/W020240510514910875219.pdf#page=31"
     ]
   },
   "records": [
@@ -1401,12 +1405,12 @@
     {
       "id": "brick-joint",
       "category": "Masonry",
-      "zh": "细墁砖缝油灰",
-      "name": "Pressed oil putty",
+      "zh": "金砖细墁 · 烟子油灰",
+      "name": "Jin brick joints · lampblack in oil putty",
       "state": "Applied",
       "at": "Central hall and ear rooms",
-      "detail": "Fine lime, flour, grey mineral fines and tung oil make the putty. The main field allows 10 mm across 14 pitches. The joint is about 0.71 mm wide before filling losses along the edges. This width is a design choice.",
-      "finish": "The setter packs the joints, strikes off excess paste and rubs the floor level with water. The filler reaches the same datum as the brick. A shallow irregularity remains where paste meets the fired edge. Look along the floor from the open doors.",
+      "detail": "The setter uses 1 part lime, 2 parts flour, 0.7 parts lampblack and 2.5 parts tung oil by weight. The same mix fills the core of the joint and the worn edge of each adjoining brick. In the main field 14 pitches share 10 mm of space for the joints. This gives a nominal width of 0.71 mm. The width is specific to this layout.",
+      "finish": "After pressing the bricks home, the setter removes excess paste and rubs the courses level. Look across the rows in the light from the doorway. The colour of the cured mix uses lampblack and chalk measurements. Its scattering strength and the fraction of oil in the pores are estimates.",
       "sections": [
         "FloorLarge"
       ],
@@ -1414,10 +1418,12 @@
         "OilPutty"
       ],
       "sources": [
-        "paverPutty",
+        "sootPaving",
         "finePave",
         "laid",
-        "jointRub"
+        "jointRub",
+        "pigmentCard",
+        "chengPaving"
       ]
     },
     {

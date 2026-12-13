@@ -176,10 +176,12 @@ class RegisterTests(unittest.TestCase):
         survey.check_putty("GardenTile", {"putty": PUTTY["GardenTile"]})
         with self.assertRaises(ValueError):
             survey.check_putty("GardenTile", {"putty": mix})
-        survey.check_putty("FloorLarge", {})
+        survey.check_putty("FloorLarge", {"putty": mix})
         survey.check_putty("FloorSmall", {"putty": mix})
         with self.assertRaises(ValueError):
-            survey.check_putty("FloorLarge", {"putty": mix})
+            survey.check_putty("FloorLarge", {})
+        with self.assertRaises(ValueError):
+            survey.check_putty("FloorLarge", {"putty": dict(mix, lampblack=0.)})
         with self.assertRaises(ValueError):
             survey.check_putty("FloorSmall", {"putty": dict(mix, lampblack=0.)})
         with self.assertRaises(ValueError):

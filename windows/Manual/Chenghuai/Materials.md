@@ -2,7 +2,7 @@
 
 The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.
 
-2026-12-13  ·  T53 · Dashiwo stone at the main hall  ·  115 entries
+2026-12-13  ·  T56 · Oil putty between the hall bricks  ·  115 entries
 
 The interactive field guide includes locations, bindings, tree records, stock and references. Generate it from the two surveys using [the build notes](README.md).
 
@@ -96,7 +96,7 @@ The interactive field guide includes locations, bindings, tree records, stock an
 | --- | --- | --- |
 | 细墁灰泥垫层 · Bedding beneath the hall floor | Applied | Central hall and its west and east ear rooms |
 | 苏州御窑金砖 · Suzhou imperial floor bricks | Grown | Central hall and its west and east ear rooms |
-| 细墁砖缝油灰 · Pressed oil putty | Applied | Central hall and ear rooms |
+| 金砖细墁 · 烟子油灰 · Jin brick joints · lampblack in oil putty | Applied | Central hall and ear rooms |
 | 方砖油灰 · 烟子 · Oil putty with lampblack | Applied | Entrance, front and rear rows, east and west side halls, covered walks and festooned gate |
 | 细墁方砖 · Fine-laid square grey bricks | Grown | Entrance, front and rear rows, east and west side halls, covered walks and festooned gate |
 | 方砖灰泥垫层 · Bedding at the side rooms and walks | Applied | Entrance, front and rear rows, east and west side halls, covered walks and festooned gate |
