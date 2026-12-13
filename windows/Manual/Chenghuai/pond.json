@@ -1,0 +1,14 @@
+{
+  "Granite": {
+    "water": {
+      "level_mm": -280,
+      "front_mm_sqrt_h": 11.85,
+      "water_content": 0.012,
+      "evaporation_mm_h": 0.08
+    },
+    "contact": [
+      "Water stair footing",
+      "Water stair plinth"
+    ]
+  }
+}

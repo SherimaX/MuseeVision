@@ -93,6 +93,21 @@ def check_stair_stock(parts):
     return dict(tread_block=upper["source"], kerf_mm=kerf, lime=len(joints))
 
 
+def check_pond_order(parts, order):
+    """Join the free surface in the site order to the quarry frame of each stone."""
+    contact = set(order["contact"])
+    if {p["name"] for p in parts if "exposure" in p} != contact:
+        raise ValueError("Pond contact list differs from the retained granite")
+    for p in parts:
+        if p["name"] not in contact:
+            continue
+        profile = p["exposure"]
+        level = profile["bed_level_mm"] - p["bed_mm"] + p["location_mm"][2]
+        if (any(profile[k] != v for k, v in order["water"].items())
+                or abs(level - order["water"]["level_mm"]) > .05 or profile["rise_mm"] <= 0):
+            raise ValueError(f"Check installed water level for {p['name']}")
+
+
 def survey(path):
     with path.open(encoding="utf-8-sig", newline="") as source:
         return list(csv.DictReader(source, delimiter="\t"))

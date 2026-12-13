@@ -15,7 +15,7 @@ import re
 
 from paving import RUB, check_putty, check_rub
 from timber import COATING, coating
-from water_stair import check_stair_stock
+from water_stair import check_pond_order, check_stair_stock
 
 HERE = Path(__file__).resolve().parent
 WINDOWS = HERE.parents[1]
@@ -50,6 +50,7 @@ def read_stock(root, geometry):
         hashes[family] = digest(path)
         if family == "Granite":
             check_stair_stock(stock["parts"])
+            check_pond_order(stock["parts"], read_json(HERE / "pond.json")[family])
         if family in RUB:
             check_rub(family, stock)
             check_putty(family, stock)

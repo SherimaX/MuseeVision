@@ -21,7 +21,7 @@ python "$quarry\stock.py" Saved/Chenghuai.stock StepStone --out Saved/Cuts --pix
 if ($LASTEXITCODE) { throw 'Cut failed' }
 python "$quarry\stock.py" Saved/Chenghuai.stock StoneKerb --out Saved/Cuts --pixels 8192
 if ($LASTEXITCODE) { throw 'Coping failed' }
-python "$quarry\stock.py" Saved/Chenghuai.stock Granite --out Saved/Cuts --pixels 8192 --fast-png
+python "$quarry\stock.py" Saved/Chenghuai.stock Granite --orders Manual/Chenghuai/pond.json --out Saved/Cuts --pixels 8192 --fast-png
 if ($LASTEXITCODE) { throw 'Granite failed' }
 ```
 
@@ -37,7 +37,7 @@ Each atlas texel is sampled at the corresponding 3D point in the measured solid.
 | --- | --- | ---: | ---: | --- |
 | StepStone | 77bcd15 | 190 | 2.452 | ed1b5598a0ff01ece21e07bd5871462afa31250300440e22e44fa0181ec851e9 |
 | StoneKerb | dd15a76 | 1205 | 2.654 | 80b65d119e75543b59e90d593602b1544bd7b8c841e5767dd7ace81381353e89 |
-| Granite | T20c | 32 | 0.671 | 568140fa457dc9a8405192c05b3ec1839376809b0455a7e3f9cdeb98f942a812 |
+| Granite | 2f36a59 | 32 | 0.671 | 568140fa457dc9a8405192c05b3ec1839376809b0455a7e3f9cdeb98f942a812 |
 
 Round scores and timings are in [the Aevum experiment log](https://github.com/SherimaX/Aevum/blob/codex/aevum-grown-20261212/UnrealTest/results/GROWN.md). The initial independent survey took 11.37 s and produced a byte-identical 17,288,818 byte survey to the in-bake version without loading the museum map or replacing a mesh.
 
@@ -312,3 +312,11 @@ Compare [the waterside stair at Pingjiang Road](https://k.sina.cn/article_600141
 The fitted Granite group has 24 existing bridge members, a footing, a plinth, two treads and four placed fills. The cutting record of every bridge member matched the earlier export. Both treads came from Jinshan_Granite_6. Cut the upper 228 mm stone at 407.5 mm into the block. After 4.5 mm saw loss the lower cut starts at 640 mm. The effective mineral loads differ by depth. The walkable heights from three collision lanes read back at 300, 200 and 100 mm.
 
 11 fixed views including four bridge checks at 1920 × 1080 with hardware RT, DLSS Quality and a 30 FPS cap. Median 15.0 rendered and 30.0 presented FPS, 10.53 ms GPU. The measured stages totalled 208.75 s including 13.77 s compilation, 18.06 s survey, 0.63 s setup, 1.24 s layout, 2.09 s cut and lossless export, 3.05 s verified copying, 85.71 s import and structure bake and 84.20 s in game. Capture time was 46.3 s. The independent reload and collision test took 24.76 s. Other jobs shared the CPU during this bake.
+
+## T20d · Damp stone at the foot of the stair
+
+Use the [site order](Manual/Chenghuai/pond.json) to apply the pond datum to only the footing and plinth. Capillary rise in the plinth is about 46 mm above the water at −280 mm. The [steady balance](https://doi.org/10.1098/rspa.2007.1855) is a first estimate. A [comparison granite](https://horizon.documentation.ird.fr/exl-doc/pleins_textes/pleins_textes_7/b_fdi_53-54/010016472.pdf#page=5) supplies the front coefficient. The chosen pore capacity and drying rate need a local check. Omit the order for the T20c dry stair.
+
+The dry and damp exports have identical geometry bindings, height, normal and mineral images. The colour and optical changes were confined to the two exposed members. In the straight-on pond camera, median encoded luma over x = 641 to 1289 and y = 665 to 678 changed from 190.5 to 165.8. At y = 463 to 493 the change was +1.0. These are image values and can vary with exposure. The [Pingjiang steps](https://k.sina.cn/article_6001412643_165b64a23001009rmx.html) have a less even lower edge with much deeper alteration. **6.0/10** against 5.9. Keep the damp transition. The broad face above still looks newly cut.
+
+5 views at 1920 × 1080, hardware RT and DLSS Quality. Median 16.7 rendered and 30 presented FPS with a 30 FPS cap, 11.54 ms GPU. The 107.45 s active time covers 2.75 s to cut the shared plan, 4.10 s to verify and stage the results, 20.68 s for Unreal (5.55 s importing) and 79.93 s in game including 33.5 s for capture. No new survey, mesh rebuild or level save.

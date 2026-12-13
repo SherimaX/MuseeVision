@@ -259,6 +259,14 @@
     "pingjiang": [
       "Pingjiang Road · steps and bank in Suzhou",
       "https://k.sina.cn/article_6001412643_165b64a23001009rmx.html"
+    ],
+    "uptake": [
+      "Hall and Hoff · Rising damp and evaporation in free-standing walls",
+      "https://doi.org/10.1098/rspa.2007.1855"
+    ],
+    "capillary_granite": [
+      "Comparison granite · capillary measurements for Oporto stone",
+      "https://horizon.documentation.ird.fr/exl-doc/pleins_textes/pleins_textes_7/b_fdi_53-54/010016472.pdf#page=5"
     ]
   },
   "records": [
@@ -745,7 +753,7 @@
       "state": "Grown",
       "at": "Centre of the flower hall terrace, looking south over the pond",
       "detail": "From the hall, the terrace sits at 300 mm and the two treads at 200 and 100 mm. Each 1,500 mm stone spans the stair. Its 297 mm depth leaves a 3 mm lime joint against the next rise. A plinth and a lower stone carry the steps down into the pond bed.",
-      "finish": "The stones come from adjacent cuts in the same block, with 4.5 mm between them for the saw. The upper stone has an 8 mm radius on the walking edge and the lower one 11 mm. Both still look newly dressed. This survey records a dry control at the plinth.",
+      "finish": "The stones come from adjacent cuts in the same block, with 4.5 mm between them for the saw. The upper stone has an 8 mm radius on the walking edge and the lower one 11 mm. Both still look newly dressed. The pond reaches the plinth at −280 mm. The model gives a rise of 46 mm above that line using a comparison granite, assumed water storage and evaporation.",
       "sections": [
         "Granite"
       ],
@@ -757,7 +765,9 @@
         "su_pond",
         "net_stair",
         "su_cut",
-        "pingjiang"
+        "pingjiang",
+        "uptake",
+        "capillary_granite"
       ]
     },
     {

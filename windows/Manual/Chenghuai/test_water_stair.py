@@ -1,6 +1,6 @@
 """Regression examples for the flower hall stair and pond edge."""
 import unittest
-from water_stair import check_bank, check_stair_stock
+from water_stair import check_bank, check_pond_order, check_stair_stock
 
 
 def row(item, x0, y0, x1, y1, z1):
@@ -55,6 +55,17 @@ class WaterStair(unittest.TestCase):
                 check_stair_stock([dict(low, **setting), *batch[1:]])
         with self.assertRaisesRegex(ValueError, "placed lime"):
             check_stair_stock([*batch[:-1], dict(lime, kerf_mm=4.5)])
+
+
+    def test_site_datum(self):
+        order = dict(contact=["Water stair plinth"], water=dict(level_mm=-280.))
+        entry = dict(name="Water stair plinth", location_mm=[0, 0, -436], bed_mm=25.,
+                     exposure=dict(level_mm=-280., bed_level_mm=181., rise_mm=46.))
+        check_pond_order([entry], order)
+        with self.assertRaisesRegex(ValueError, "installed water level"):
+            check_pond_order([dict(entry, bed_mm=0.)], order)
+        with self.assertRaisesRegex(ValueError, "contact list"):
+            check_pond_order([], order)
 
 
 if __name__ == "__main__":
