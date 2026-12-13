@@ -513,6 +513,23 @@ bool AChenghuaiStructure::WriteCutSurvey()
 #endif
 }
 
+bool AChenghuaiStructure::RefreshVisitorGuard()
+{
+#if WITH_EDITOR
+	if (!IsRunningCommandlet() || !Guard || !MuseeBake::IsBaked(this)) { return false; }
+	// A selected static mesh bake must never save its temporary level.
+	// Rebuild this component independently on a fresh load of the baked map.
+	const ChenghuaiBuild::FChMeshes Meshes = ChenghuaiBuild::BuildMeshes();
+	const auto& Stops = Meshes[ChenghuaiBuild::Guard].M;
+	if (Stops.Indices.IsEmpty()) { return false; }
+	Guard->Modify();
+	Stops.Write(Guard, CHA::SectionOf(ChenghuaiBuild::Guard), true);
+	return Guard->GetNumSections() > 0;
+#else
+	return false;
+#endif
+}
+
 bool AChenghuaiStructure::WriteGeometryObj(const FString& Path)
 {
 	const ChenghuaiBuild::FChMeshes Meshes = ChenghuaiBuild::BuildMeshes();

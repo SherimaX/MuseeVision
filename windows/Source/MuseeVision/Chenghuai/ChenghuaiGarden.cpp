@@ -143,6 +143,13 @@ namespace ChenghuaiGardenBuild
 		auto GuardPoint = [&](int32 I)
 		{
 			FVector2D P = Edge[I] + Inward(I) * 0.25;
+			// Water continues beneath the pavilion. Its visitor limit follows
+			// the deck nose instead of the submerged bank. A 300 mm capsule
+			// meets the 50 mm rail with its centre 50 mm inside the deck.
+			if (Edge[I].Y >= CH::WaterPavY0 - 0.1 && Edge[I].Y <= CH::WaterPavY1 + 0.1 && Edge[I].X > CH::WaterPavX0 - 0.5)
+			{
+				P.X = CH::WaterPavX0 - 0.275;
+			}
 			// Let the visitor stand on the last tread. A 300 mm capsule stops
 			// 50 mm before the nose against the inside face of the 50 mm rail.
 			if (P.Y < CH::WaterStairY + 0.275 && FMath::Abs(P.X - CH::WaterStairX) < CH::WaterStairHalf + 0.25)

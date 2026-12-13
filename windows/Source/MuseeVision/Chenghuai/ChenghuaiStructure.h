@@ -73,6 +73,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Musee|Chenghuai")
 	static bool WriteCutSurvey();
 
+	/** Refresh only the procedural visitor stops on an already baked wing. */
+	UFUNCTION(BlueprintCallable, Category = "Musee|Chenghuai")
+	bool RefreshVisitorGuard();
+
 	/** The pond's planting edge (plan metres, x east, y south): the water's outline 0.12 m inside the bank, for the lotus. */
 	UFUNCTION(BlueprintPure, Category = "Musee|Chenghuai")
 	static TArray<FVector2D> GetPondOutline();

@@ -1,6 +1,8 @@
-"""Read the saved visitor collision at the Chenghuai water stair from an Unreal commandlet.
+"""Read the saved visitor collision at the Chenghuai stair and water pavilion from an Unreal commandlet.
 
-Run after the bake and level save, in a new process. All measurements are cm.
+Run on a fresh load after baking. Pass guards to recompute just the visitor
+stops and save after checking them, then rerun without arguments to test the
+saved map. All measurements are cm.
 """
 import math
 import unreal
@@ -53,7 +55,7 @@ def verify(wing):
         heights = []
         for y, target in [(-5405., 30.), (-5354., 20.), (-5322., 10.)]:
             hit = library.line_trace_single(wing, at(x, y, 85.), at(x, y, -10.),
-                                            queries.TRACE_TYPE_QUERY1, True, [], silent, False)
+                                            queries.ECC_VISIBILITY, True, [], silent, False)
             height = trace_position(hit).z - at(x, y, 0.).z
             if abs(height - target) > .3:
                 raise RuntimeError(f"Stair surface at {x}, {y} is {height} cm high")
@@ -62,12 +64,24 @@ def verify(wing):
         # the stair so that only the vertical stop is in the way.
         start = at(x, -5420., 140.)
         hit = library.capsule_trace_single(wing, start, at(x, -5180., 140.), 30., 90.,
-                                           queries.TRACE_TYPE_QUERY2, True, [], silent, False)
+                                           queries.ECC_CAMERA, True, [], silent, False)
         p = trace_position(hit)
         stop = -5420. + math.hypot(p.x - start.x, p.y - start.y)
         if abs(stop + 5315.) > .3:
             raise RuntimeError(f"Unexpected pond stop at {x}, {stop}")
         unreal.log(f"[WaterStair] lane {x:g} cm, levels {heights} cm, capsule stopped at {stop:.2f} cm")
+
+    # Measure the rail at waist level with the visitor radius. Floor
+    # irregularities and eave beams should not influence this test.
+    for y in (-4700., -4835., -4970.):
+        start = at(1560., y, 106.)
+        hit = library.sphere_trace_single(wing, start, at(1210., y, 106.), 30.,
+                                          queries.ECC_CAMERA, True, [], silent, False)
+        p = trace_position(hit)
+        stop = 1560. - math.hypot(p.x-start.x, p.y-start.y)
+        if abs(stop-1305.) > .3:
+            raise RuntimeError(f"Unexpected pavilion stop at {stop:.1f}, {y}")
+        unreal.log(f"[WaterStair] pavilion lane {y:g} cm, guard at x {stop:.2f} cm")
 
 
 def main():
@@ -76,7 +90,13 @@ def main():
     if not levels.load_level("/Game/Maps/Museum"):
         raise RuntimeError("Museum map unavailable")
     [wing] = [a for a in actors.get_all_level_actors() if a.get_class().get_name() == "ChenghuaiStructure"]
+    import sys
+    refresh = "guards" in sys.argv[1:]
+    if refresh and not wing.refresh_visitor_guard():
+        raise RuntimeError("Visitor stops require a fresh load of the baked wing")
     verify(wing)
+    if refresh and not levels.save_current_level():
+        raise RuntimeError("Could not save the visitor stops")
 
 
 if __name__ == "__main__":
