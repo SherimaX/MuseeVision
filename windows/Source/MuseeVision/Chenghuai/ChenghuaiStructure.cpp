@@ -186,6 +186,59 @@ namespace ChenghuaiActor
 
 	FString MaterialPath(const TCHAR* Folder, const TCHAR* Name) { return FString::Printf(TEXT("%s/%s.%s"), Folder, Name, Name); }
 
+	// Hard normals must meet on the original arris after Nanite displacement.
+	// On a planar face, distances to its supporting lines interpolate exactly.
+	// Carry one per colour channel (byte units of 2 cm, up to 5.10 m).
+	// Only the dedicated brick master consumes this payload. UVs and cut
+	// normals remain available for the surface and the lighting.
+	static void BrickArrises(SalonKit::FMeshData& M, const TCHAR* Part)
+	{
+		check(M.Colors.IsEmpty());
+		const auto& P = M.Positions;   // cm
+		const auto& I = M.Indices;
+		TArray<int32> Uses;
+		Uses.AddZeroed(P.Num());
+		for (const int32 Index : I) { ++Uses[Index]; }
+		// Unclassified caps and shared profiles stay on the cut surface.
+		M.Colors.Init(FColor(0, 0, 0, 0), P.Num());
+		int32 Faces = 0;
+		double Protected = 0.0, Total = 0.0;
+		auto Area = [&](int32 K)
+		{
+			return 0.5 * FVector::CrossProduct(P[I[K+1]] - P[I[K]], P[I[K+2]] - P[I[K]]).Size();
+		};
+		for (int32 K = 0; K < I.Num(); K += 3) { Total += Area(K); }
+		for (int32 K = 0; K + 5 < I.Num(); K += 3)
+		{
+			// FMeshData emits a private A-B-C-D ring for both Rect and
+			// Quad. Tri may reverse the two windings independently.
+			const int32 A = I[K];
+			if (I[K+3] != A || A+3 >= P.Num() || Uses[A] != 2 || Uses[A+1] != 1 ||
+				Uses[A+2] != 2 || Uses[A+3] != 1) { continue; }
+			if (FMath::Min(I[K+1], I[K+2]) != A+1 || FMath::Max(I[K+1], I[K+2]) != A+2 ||
+				FMath::Min(I[K+4], I[K+5]) != A+2 || FMath::Max(I[K+4], I[K+5]) != A+3) { continue; }
+
+			auto Distance = [&](int32 Vertex, int32 Edge) -> uint8
+			{
+				const int32 Next = (Edge + 1) % 4;
+				if (Vertex == Edge || Vertex == Next) { return 0; }
+				const FVector Start = P[A+Edge];
+				const FVector Along = (P[A+Next] - Start).GetSafeNormal();
+				const double D = FVector::CrossProduct(Along, P[A+Vertex] - Start).Size();
+				return uint8(FMath::Clamp(FMath::RoundToInt(D * 0.5), 0, 255));
+			};
+			for (int32 J = 0; J < 4; ++J)
+			{
+				M.Colors[A+J] = FColor(Distance(J,0), Distance(J,1), Distance(J,2), Distance(J,3));
+			}
+			++Faces;
+			Protected += Area(K) + Area(K + 3);
+			K += 3;
+		}
+		UE_LOG(LogMusee, Display, TEXT("Brick arrises %s: %d faces, %.2f of %.2f m2 retain relief"),
+			Part, Faces, Protected * 0.0001, Total * 0.0001);
+	}
+
 	void WriteObj(const CB::FChMeshes& M, FString& Out)
 	{
 		Out = TEXT("# AChenghuaiStructure geometry: centimetres, x east, y south, z up. Groups: part|assembly|solid|closed.\n");
@@ -710,6 +763,7 @@ void AChenghuaiStructure::BuildProcedural()
 		if (Needed(Component))
 		{
 			const bool bCollision = Component == Structure || Component == Paving || Component == Frame || Component == Guard;
+			if (p == CB::BrickFine) { CHA::BrickArrises(Meshes[p].M, CHA::PartNames[p]); }
 			Meshes[p].M.Write(Component, CHA::SectionOf(p), bCollision);
 		}
 	}

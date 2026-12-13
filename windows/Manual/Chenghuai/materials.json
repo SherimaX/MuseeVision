@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T15 · Covered walks and turns",
+  "edition": "T16 · The splayed brickwork below the windows",
   "date": "2026-12-12",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -239,6 +239,10 @@
     "pigmentCard": [
       "CHSOS · Gorgias pigment reflectance archive",
       "https://chsopensource.org/products/pigments-checker/"
+    ],
+    "bjSill": [
+      "Beijing Old City repair guide · wall under the windows",
+      "https://zjw.beijing.gov.cn/bjjs/xxgk/zcwj2024/gfxwj40/xxyx/436464671/2024060611455397127.pdf#page=48"
     ]
   },
   "records": [
@@ -1159,6 +1163,24 @@
       ],
       "sources": [
         "bj"
+      ]
+    },
+    {
+      "id": "sill-wall",
+      "category": "Masonry",
+      "zh": "槛墙与八字柱门",
+      "name": "Window plinths and splayed ends",
+      "state": "Applied",
+      "at": "Fourteen windows in the front and rear rows, side rooms and central hall",
+      "detail": "From the floor line to the sill board, the grey brick wall is 790 mm tall and 340 mm thick. Both faces turn back towards the post as prescribed in the Beijing guide. The 110 mm returns and the 120 mm bearing across the jamb are project dimensions.",
+      "finish": "The buried course is 50 mm deep. Each sill board sits directly on the splayed work and projects 30 mm over the front and back. The brick surface still uses the preliminary scan. The fired paving is catalogued separately.",
+      "sections": [
+        "BrickFine"
+      ],
+      "items": "^(Sill wall|Splayed sill)$",
+      "sources": [
+        "bjSill",
+        "leshou"
       ]
     },
     {

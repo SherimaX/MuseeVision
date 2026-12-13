@@ -51,3 +51,9 @@ When photographing the floor after a fresh launch, add `"wait_material":"/Game/M
 A name match cannot prove species, alloy, pigment, physical accuracy or visual quality. Inspect the fixed views after each change. A final build manual is separate from this working register.
 
 The post identifier includes the atlas family and group number. Match between revisions using the plan centre and tree digest because a group can move between atlases. The hewing margin checks the enclosing octagon. The heartwood margin is calculated separately for the six selected stems. An empty field means no heartwood-only requirement. The oil finish and red oil are separate material cards.
+
+## Window plinths
+
+The `#sill-wall` entry links the front and back of the window plinth to its measured brick seat. In the windows directory, run `python -B Manual/Chenghuai/sills.py` after a fresh survey. The program checks the three solids for every bay against their fitted dimensions.
+
+Use the five camera poses in `sills.py` at the specified hour and lens. Request `MI_Ch_BrickFine` with `wait_material` in the live shots JSON. Pass the capture folder to `sills.py --shots` to check for bright slits in the backlit corners. The image test uses Pillow. For visual review, also check from the outside in daylight. A change in exposure or pose invalidates the brightness comparison.

@@ -6,7 +6,7 @@ garden (Source/MuseeVision/Chenghuai). Run inside the editor:
 
 Steps (any of them, in this order):
     textures   the painted atlases (chenghuai_textures.py; plain Python, run it by hand first when PIL is there)
-    masters    (re)builds Chenghuai's masters M_Ch_Stone, M_Ch_StoneRelief, M_Ch_Plaster, M_Ch_Wood: materials.py's own graphs
+    masters    builds Chenghuai's stone, relief, dressed brick, plaster and timber graphs
                with weathering() (rain streaks, splash zone, moss) and nanmu's chatoyance; then the materials step
     materials  the wing's material instances in /Game/Museum/Materials/Chenghuai (MI_Ch_<part>, one per mesh section of
                AChenghuaiStructure, in the museum's material language: its masters and photographed sets, the museum's
@@ -61,7 +61,7 @@ def add_stats():
     return mine
 
 
-def weathering(g, proj, c, rough, grime=None):
+def weathering(g, proj, c, rough, grime=None, use_tone=True):
     """
     The weather on a surface, in the order it lays it down, for any master built on materials.py's Graph and projection
     (box_projection's proj: u, v, p, n). Reusable: every amount defaults to 0, so a room indoors is untouched.
@@ -77,8 +77,9 @@ def weathering(g, proj, c, rough, grime=None):
         c, rough = grime(g, proj, c, rough)
     # Round 11b: per-piece tone from the mesh's vertex colour (VertexTone; 0 = off, and white is neutral): the roof's
     # tiles, each its own firing (ChenghuaiRoof's TileRow paints it).
-    vc_r = g.mask(g.node(unreal.MaterialExpressionVertexColor), "R")
-    c = g.mul(c, g.sub(1.0, g.mul(g.scalar("VertexTone", 0.0, "Weather", 0, 1), g.one_minus(vc_r))))
+    if use_tone:
+        vc_r = g.mask(g.node(unreal.MaterialExpressionVertexColor), "R")
+        c = g.mul(c, g.sub(1.0, g.mul(g.scalar("VertexTone", 0.0, "Weather", 0, 1), g.one_minus(vc_r))))
     p, n = proj["p"], proj["n"]
     nz = g.mask(n, "B")
     z = g.mask(p, "B")
@@ -129,7 +130,36 @@ def chatoyant(layer):
     return wrapped
 
 
-CH_MASTERS = ("M_Ch_Stone", "M_Ch_StoneRelief", "M_Ch_Plaster", "M_Ch_Wood")
+BRICK_MASTER = "M_Ch_Brick"
+
+
+def build_brick():
+    """Dress the last few millimetres to the cut. Hard surface normals
+    diverge at a corner. The two faces must meet at zero displacement."""
+    tex = MAT.texture_asset("ch_suhua") or unreal.load_asset("/Engine/EngineResources/DefaultTexture")
+    grime, source = MAT.grime, pbr.layer
+
+    def dressed(g, proj, cells=None, relief=False):
+        surface = source(g, proj, cells=cells, relief=relief)
+        if relief:
+            # BrickArrises in ChenghuaiStructure stores the perpendicular
+            # distances to the four sides, 2 cm per 8-bit step at a vertex.
+            vc = g.node(unreal.MaterialExpressionVertexColor)
+            edge = g.min(g.min((vc, "R"), (vc, "G")), g.min((vc, "B"), (vc, "A")))
+            mm = g.mul(edge, 5100.)
+            width = g.scalar("DressEdgeMm", 8., "Surface", 2., 30.)
+            surface["height"] = g.mul(surface["height"], g.smoothstep(0., width, mm))
+        return surface
+
+    try:
+        MAT.grime = lambda g, proj, c, rough, foot_default=0., dust_default=0.: weathering(g, proj, c, rough, grime, False)
+        pbr.layer = dressed
+        return MAT.build_stone(tex, BRICK_MASTER, relief=True)
+    finally:
+        MAT.grime, pbr.layer = grime, source
+
+
+CH_MASTERS = (BRICK_MASTER, "M_Ch_Stone", "M_Ch_StoneRelief", "M_Ch_Plaster", "M_Ch_Wood")
 
 
 def build_masters():
@@ -152,6 +182,7 @@ def build_masters():
         out["M_Ch_Wood"] = MAT.build_wood()
     finally:
         MAT.grime, MAT.master, pbr.layer = orig_grime, orig_master, orig_layer
+    out[BRICK_MASTER] = build_brick()
     log(f"masters: {', '.join(out)}")
     return out
 
@@ -453,7 +484,7 @@ def museum_finish(out):
         key = sp["textures"].get("PBRColor", "")
         if not key.startswith("PBR:"):
             continue
-        sp["parent"] = "M_Ch_StoneRelief"
+        sp["parent"] = BRICK_MASTER if name == "BrickFine" else "M_Ch_StoneRelief"
         sp["scalars"]["PBRReliefCm"] = cm
         sp["textures"]["PBRHeight"] = key.replace(":Color", ":Height")
 

@@ -52,6 +52,10 @@ def main(argv):
     if parts:
         chenghuai.add_stats()
         specs = chenghuai.specs()
+        master = chenghuai.BRICK_MASTER
+        if (any(specs.get(name, {}).get("parent") == master for name in parts)
+                and ("masters" in steps or not unreal.EditorAssetLibrary.does_asset_exist(f"{P.MATERIALS}/{master}"))):
+            chenghuai.build_brick()
         import chenghuai_stock
         for name in parts:
             if chenghuai_stock.active(name):

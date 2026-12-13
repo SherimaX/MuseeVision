@@ -2,7 +2,7 @@
 
 The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.
 
-2026-12-12  ·  T15 · Covered walks and turns  ·  105 entries
+2026-12-12  ·  T16 · The splayed brickwork below the windows  ·  106 entries
 
 The interactive field guide includes locations, bindings, tree records, stock and references. Generate it from the two surveys using [the build notes](README.md).
 
@@ -98,6 +98,7 @@ The interactive field guide includes locations, bindings, tree records, stock an
 | 院地青砖 · Court paving | Proxy | Outdoor court fields |
 | 立砖甬路 · Edge-laid path brick | Proxy | Formal courtyard paths |
 | 干摆砖 · Closely fitted grey brick | Applied | Wall plinths, gate, screen wall, moon gate ring, mouldings and stair bedding |
+| 槛墙与八字柱门 · Window plinths and splayed ends | Applied | Fourteen windows in the front and rear rows, side rooms and central hall |
 | 丝缝砖 · Hairline-jointed grey brick | Applied | Rear walls, gables and over-door panels |
 | 淌白砖 · Pointed grey brick | Applied | Gables, wall panels and platforms |
 | 灰瓦 · Fired roof tiles | Applied | Halls, ranges, galleries, gate, pavilion and garden walls |

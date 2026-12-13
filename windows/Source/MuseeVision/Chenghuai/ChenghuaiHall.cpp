@@ -1436,6 +1436,24 @@ namespace ChenghuaiHall
 			}
 		}
 
+		/** 槛墙的八字柱门. The hidden course takes the floor rebate square.
+		 * Above the paving each end is dressed back on both faces of the
+		 * wall, leaving a flat bearing against the scribed timber jamb. */
+		void SillWall(FPart& Wall, const FLocal& L, double A, double B, double V, double Floor, double Top, double FrameT)
+		{
+			constexpr double Face = 0.17;
+			const double Throat = 0.5 * FrameT + 0.01;
+			const double Cut = FMath::Min(Face - Throat, (B - A) * 0.2);
+			Kit::LBox(Wall, TEXT("Sill wall"), L, A, B, V - Face, V + Face, Floor - 0.05, Floor);
+			const TArray<FVector2D> Outline{
+				L.Plan(A + Cut, V - Face), L.Plan(B - Cut, V - Face),
+				L.Plan(B, V - Throat), L.Plan(B, V + Throat),
+				L.Plan(B - Cut, V + Face), L.Plan(A + Cut, V + Face),
+				L.Plan(A, V + Throat), L.Plan(A, V - Throat)
+			};
+			Kit::Prism(Wall, TEXT("Splayed sill"), Outline, Floor, Top);
+		}
+
 		/** The front: frames, doors, windows, sill walls, transoms, in each bay on the facade line. */
 		void Front(FChMeshes& Out, const FHallSpec& H, const FHallGeo& G)
 		{
@@ -1525,7 +1543,7 @@ namespace ChenghuaiHall
 				{
 					// The sill wall (槛墙) of rubbed brick, its board (榻板), the window frame, 支摘窗 in two columns.
 					const double ZS = F + SillH;
-					Kit::LBox(Out[CB::BrickFine], TEXT("Sill wall"), L, IA, IB, V - 0.17, V + 0.17, F - 0.05, ZS - 0.06);
+					SillWall(Out[CB::BrickFine], L, IA, IB, V, F, ZS - 0.06, FrameT);
 					Kit::LRoundBox(Out[FramePart], TEXT("Sill board"), L, IA - 0.01, IB + 0.01, V - 0.2, V + 0.2, ZS - 0.06, ZS, 0.01);
 					Kit::LRoundBox(Out[FramePart], TEXT("Window sill"), L, IA, IB, V - 0.05, V + 0.05, ZS, ZS + 0.08, 0.008);
 					const double Mid = 0.5 * (IA + IB);
