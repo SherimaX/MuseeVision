@@ -37,7 +37,7 @@ Each atlas texel is sampled at the corresponding 3D point in the measured solid.
 | --- | --- | ---: | ---: | --- |
 | StepStone | 77bcd15 | 190 | 2.452 | ed1b5598a0ff01ece21e07bd5871462afa31250300440e22e44fa0181ec851e9 |
 | StoneKerb | dd15a76 | 1205 | 2.654 | 80b65d119e75543b59e90d593602b1544bd7b8c841e5767dd7ace81381353e89 |
-| Granite | 2f36a59 | 83 | 0.895 | 1ae74342bbe3d50d4a527f059f8b2281b1ceb826d705dd2ab0dc3560f90e315f |
+| Granite | e7e9863 | 83 | 0.895 | 1ae74342bbe3d50d4a527f059f8b2281b1ceb826d705dd2ab0dc3560f90e315f |
 
 Round scores and timings are in [the Aevum experiment log](https://github.com/SherimaX/Aevum/blob/codex/aevum-grown-20261212/UnrealTest/results/GROWN.md). The initial independent survey took 11.37 s and produced a byte-identical 17,288,818 byte survey to the in-bake version without loading the museum map or replacing a mesh.
 
@@ -350,3 +350,9 @@ Take the shape of the adjoining rock before cutting the return. [Suzhou's garden
 The east corner went from **3.5 to 4.4/10** against [the Pingjiang bank](https://k.sina.cn/article_6001412643_165b64a23001009rmx.html) and [the Tiger Hill stair](https://www.klook.com/en-SG/activity/12527-tiger-hill-ticket-suzhou-hangzhou/). Less flat ground is visible. Too much of the exposed edge still looks like a small extra tread. The first two views streamed some surrounding ground or rock late. The low and oblique views show the same problem with the bank fully resolved.
 
 Seven fixed 4K hardware RT views at a 24 FPS cap and DLSS Quality. Median 13.4 FPS rendered, 24 presented, GPU 21.89 ms. Source transfer 0.01 s, compile 7.89 s, survey 16.21 s, grow and export 4.41 s including 0.473 s for growth and mapping, transfer 3.66 s, material and mesh 35.11 s, game 97.05 s with 42.5 s of shots. About 164.3 s of work plus a separate 19.01 s saved collision check and GPU queue time. The 82 existing quarry and joint records, three walking lanes and six other packages passed.
+
+## T20h · Mineral balance in the pond masonry
+
+The 83 existing bindings and their UVs are unchanged. Aevum revision e7e9863 reduces mica nucleation in Jinshan granite. The cut model contains about 3.6% dark flakes, an estimate across three simulated blocks. The [study of Suzhou quarry sources](https://www.asmosia14.si/files/2025/08/ASMOSIA-XIV-ABSTRACTS.pdf#page=42) informed the direction of the change.
+
+The water stair rose from 6.0 to 6.1/10 and the terrace from 5.8 to 6.0/10. The exposed edges still look newly cut. The seven 4K ray-traced views took 38.9 s at a median 21.9 FPS under a 24 FPS test cap. Active time was 127.2 s including export, staging, import and a fresh game. See [the grower record](https://github.com/SherimaX/Aevum/commit/e7e9863) for the measurements and rejected tooling trial.
