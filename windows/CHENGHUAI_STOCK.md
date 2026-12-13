@@ -514,3 +514,9 @@ The reflected eave and lower stone are more distinct. The open sun remains pinke
 Aevum `0b93892` gives the garden order a nominal 980 °C peak, informed by [the Jiangsu account](https://news.jschina.com.cn/scroll/szyw/202303/t20230303_3173643.shtml). A range of ±50 °C for ordinary tiles is an assumption. The cooler and hotter settings of the same kiln change sintering, iron, carbon and remaining pore space. The indoor firings are unchanged. The 405 garden bricks keep their clay and their exact fit.
 
 Differences between tiles are clearer under the painting desk. The remaining weakness is the loss of seam detail farther from the viewer. Rating 6.0 to 6.1/10 over ten hardware ray-traced 1080p views. At the 30 FPS cap, 30.0 FPS median and 13.46 ms GPU. Cut 4.224 s, audit 1.157 s, transfer 1.873 s, selective import 16.407 s, capture 79.163 s. Total 102.82 active seconds.
+
+### T43 · 13 December 2026 · A fine visible joint
+
+The garden order uses 0.8 volumes of brick powder per volume of lime in the exposed joint face. Aevum `325f9c4` preserves the deeper lime, bamboo and oil, and all 405 firing histories from T42. Only the compound and the bevels at its contact edges changed colour. The farthest changed sample on brickwork was 2.73 mm from the joint. The other five texture channels were identical. The [Suzhou example](https://4travel.jp/travelogue/10838641) shows legible courses with restrained joint contrast. The chosen proportion is a visual estimate.
+
+Ten fixed hardware ray-traced views at 1080p, 30 FPS cap. Estimated 6.1 to 6.4/10. The courses remain almost perfectly straight and the hall takes a blue cast in shade. Median 29.65 FPS, 13.04 ms GPU. Cut 4.149 s, check 1.796 s, transfer 2.039 s, bake 15.060 s and capture 77.627 s. Total 100.67 s active time.

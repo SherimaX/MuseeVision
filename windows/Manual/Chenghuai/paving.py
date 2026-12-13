@@ -31,7 +31,7 @@ def check(truth, reason):
         raise ValueError(reason)
 
 
-PUTTY = {"GardenTile": {"lime": 1., "bamboo": .08, "tung": .34, "powder": 4.,
+PUTTY = {"GardenTile": {"lime": 1., "bamboo": .08, "tung": .34, "powder": 0.8,
                         "dry_ks": [.0738194, .14879887, .35022692]},
          "FloorSmall": {"lime": 1., "flour": 2., "lampblack": .7, "tung": 2.5,
                         "scatter_ratio": 3, "dry_ks": [5.7588423, 4.5340508, 4.2056123]}}

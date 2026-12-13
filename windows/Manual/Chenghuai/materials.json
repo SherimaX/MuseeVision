@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T42 · Firing the garden tiles",
+  "edition": "T43 · Rubbed joints in the garden",
   "date": "2026-12-13",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -1484,7 +1484,7 @@
       "state": "Applied",
       "at": "Covered garden walk, flower hall and water pavilion",
       "detail": "The finisher presses the binder into a 0.71 mm joint and strikes the surface flush. The Astor Court crew allowed two weeks before grinding. A half joint meets the outer kerb. Below the rubbed face, the binder remains lime, bamboo fibre and tung oil.",
-      "finish": "The relative volumes of 1 part lime, 0.08 fibre and 0.34 oil are estimates. Chalk stands in for the dry lime. For the thin face we borrow the practice of matching a fine brick repair with grinding dust. Each building contributes its own fired powder. Four volumes per volume of lime and retention down to 0.25 mm are a trial interpretation of the polishing process.",
+      "finish": "The relative volumes of 1 part lime, 0.08 fibre and 0.34 oil are estimates. Chalk stands in for the dry lime. For the thin face we borrow the practice of matching a fine brick repair with grinding dust. Each building contributes its own fired powder. The face holds about 0.8 volumes of brick dust per volume of lime. Retention to 0.25 mm and the proportion of dust are estimates. Follow the thin line where the tiles meet the stone kerb.",
       "sections": [
         "GardenTile"
       ],
@@ -1495,7 +1495,8 @@
         "astorClay",
         "suGround",
         "pigmentCard",
-        "brickRub"
+        "brickRub",
+        "brickWalk"
       ]
     },
     {
