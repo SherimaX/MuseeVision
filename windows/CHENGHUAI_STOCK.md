@@ -250,3 +250,18 @@ Keep the splay together with a dressed edge on the masonry. The brick master rec
 The [Leshou Hall gallery](https://www.dpm.org.cn/explore/building/236470.html) makes the stagger and separate units legible. In the museum the same cuts that looked quite clear in a settled test shot blurred into one surface on first arrival. Request the fine brick, secondary floor and red post textures once for twelve seconds as the viewer enters a side room. The hall retains its existing request. Nothing changes the texture pool or the visitor frame limit.
 
 **6.4/10** for the eight-second arrival, up from 4.2. The score applies to this opening view alone. Three fresh RT processes started at the same window pose at 3840 × 2160 with a 30 FPS test cap. In the brick crop (1910,607) to (2867,1012) the 95th percentile of the absolute two-pixel diagonal luma difference rose from 1 to 7 in both retries. On the floor (2550,1771) to (3020,2019) it rose from 3 to 9. The control took 42.59 s. Edit 0.02 s, build 16.36 s, no bake, run 45.27 s, total 61.65 s. The repeat took 40.81 s. All three samples measured 33.3 ms per frame, GPU 26.0, 26.5 and 25.8 ms respectively.
+
+### T18 · Three surface trials, all rejected
+
+The [Beijing guide, table B.0.7](https://zjw.beijing.gov.cn/bjjs/xxgk/zcwj2024/gfxwj40/xxyx/436464671/2024060611455397127.pdf#page=146) gives separate thickness ranges for the hemp and grades of filler. [Korean pine tests](https://www.woodj.org/archive/view_article_pubreader?pid=wood-53-3-301) report 2.24% total radial shrinkage. The [Palace Museum](https://www.dpm.org.cn/light/378652.html) and a [covered walk](https://wanderingasia488898786.wordpress.com/2018/12/29/forbidden-city/) were the visual references.
+
+The control reproduced all six maps exactly after PNG decoding. The 66 shafts, colours, film, tree history and layouts stayed fixed throughout these tests. Only the surface profile and its normal changed, one effect per trial. The angular reflection of the screens remained conspicuous. The red between highlights still looks too even.
+
+| Surface | /10 | CUDA compile s | Cut s | UE import s | RT views s | Active total s | FPS | GPU ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Original | 6.7 | cached | 2.10 | cached | 23.2 | 55.0 | 29.8 | 10.88 |
+| Seasonal radial recovery through the ground | 6.7 | 13.15 | 1.71 | 10.97 | 20.2 | 54.2 | 29.4 | 11.24 |
+| Final filler drawn round the shaft | 6.5 | 12.70 | 1.49 | 9.92 | 20.8 | 52.8 | 29.3 | 11.46 |
+| Levelling three colour passes and a clear finish | 6.7 | 14.11 | 1.57 | 10.53 | 20.9 | 54.7 | 29.5 | 12.85 |
+
+Six views at 1920 × 1080, DLSS Quality with hardware RT, capped at 30. Totals include map staging and reload, with a cold game for the control. Shared trial setup took 2.90 s. The editor session stayed open for 318 s including GPU waits and review. The moisture and movement parameters are assumptions. Under that model the first change was only 0.68 micrometres RMS. The second cut flattened the surface too far. The third was indistinct. All 18 original inputs and Unreal files matched their backups on return. The only retained change concerns the [idle test session](Manual/Chenghuai/Live-cuts.md).

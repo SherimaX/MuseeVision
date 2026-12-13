@@ -35,6 +35,7 @@ public:
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 	virtual void Tick(float DeltaTime) override;
+	virtual void Deinitialize() override;
 	virtual TStatId GetStatId() const override { RETURN_QUICK_DECLARE_CYCLE_STAT(UMuseeLiveShots, STATGROUP_Tickables); }
 	/** A request is running (hot asset reloads wait for it). */
 	bool IsBusy() const { return Index >= 0; }
@@ -56,6 +57,10 @@ private:
 	FString LiveDir, RequestKey, DoneId, Id, OutDir;
 	bool bActive = false;
 	double NextPoll = 0.0;
+	// Optional private review limit. The visitor and PIE keep their own cap.
+	float IdleLimit = 0.f;
+	TOptional<float> CaptureLimit;
+	void SetIdle(bool bIdle);
 	TArray<FShot> Shots;
 	TArray<FString> Files;
 	// Optional request key wait_material. Start the settle timer only

@@ -63,7 +63,43 @@ void UMuseeLiveShots::OnWorldBeginPlay(UWorld& InWorld)
 	{
 		J->TryGetStringField(TEXT("id"), DoneId);
 	}
+	if (InWorld.WorldType == EWorldType::Game)
+	{
+		float Requested = 0.f;
+		if (FParse::Value(FCommandLine::Get(), TEXT("LiveIdleFPS="), Requested)
+			&& FMath::IsFinite(Requested) && Requested >= 1.f)
+		{
+			IdleLimit = Requested;
+		}
+	}
 	bActive = true;
+}
+
+void UMuseeLiveShots::SetIdle(bool bIdle)
+{
+	if (IdleLimit <= 0.f || CaptureLimit.IsSet() == bIdle) { return; }
+	IConsoleVariable* Limit = IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS"));
+	if (!Limit) { return; }
+	const float Current = Limit->GetFloat();
+	if (bIdle)
+	{
+		if (Current > 0.f && Current <= IdleLimit) { return; }
+		CaptureLimit = Current;
+		Limit->SetWithCurrentPriority(IdleLimit);
+	}
+	else
+	{
+		// Respect a deliberate console change during the break.
+		if (Current == IdleLimit) { Limit->SetWithCurrentPriority(CaptureLimit.GetValue()); }
+		CaptureLimit.Reset();
+	}
+	UE_LOG(LogMusee, Display, TEXT("live: %s limit %.2f FPS"), bIdle ? TEXT("idle") : TEXT("capture"), Limit->GetFloat());
+}
+
+void UMuseeLiveShots::Deinitialize()
+{
+	SetIdle(false);
+	Super::Deinitialize();
 }
 
 // Observe only the textures already referenced by the game. Neither
@@ -233,6 +269,7 @@ void UMuseeLiveShots::ReadRequest()
 	}
 	DoneId = NewId;
 	if (Shots.IsEmpty()) { UE_LOG(LogMusee, Warning, TEXT("live: shots request %s has no shots with a pose"), *NewId); return; }
+	SetIdle(false);
 	Id = NewId;
 	OutDir = LiveDir / TEXT("shots") / Id;
 	IFileManager::Get().MakeDirectory(*OutDir, true);
@@ -411,4 +448,5 @@ void UMuseeLiveShots::Finish()
 	FFileHelper::SaveStringToFile(Out, *(OutDir / TEXT("done.json")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
 	UE_LOG(LogMusee, Display, TEXT("live: shots %s done, %d of %d in %.1f s"), *Id, Files.Num(), Shots.Num(), FPlatformTime::Seconds() - Started);
 	Index = -1;
+	SetIdle(true);
 }

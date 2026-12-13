@@ -46,3 +46,9 @@ Two fresh processes verified the four neutral views. In the 4K run all four perc
 ### T7 camera checks
 
 With the colour control in place the neutral gamma test scored 5.8/10 in 29.7 s at 24 rendered / 48 presented FPS. It lifted the red toward salmon under the roof. Cutting local highlight contrast to 0.18 helped the upper shaft, but a halo appeared in the sky above the entrance. Overall 6.2 in 29.5 s, then 25.8 s to check the wider views. A −0.48 EV exposure change protected detail at the top but made the gallery too dark, 6.1 in 38.5 s. These tests ran under the same 48 FPS cap with hardware ray tracing. The unchanged baseline scored 6.4. Exclude all earlier camera colour comparisons that lacked a working neutral control.
+
+## Leave GPU room while waiting
+
+For a private standalone `-game -Live` investigation, add `-LiveIdleFPS=3` next to the existing `-LiveCut=RedPost`. Keep the desired capture rate in `-ExecCmds="t.MaxFPS 30"`. After saving the last shot of a batch, the game reduces its frame limit until the next valid request. It restores the previous limit before posing or starting the timer. An intervening console change takes precedence. The guard also restores the limit when the subsystem shuts down. This only runs if explicitly requested in a game world. It leaves ordinary visits and PIE alone.
+
+Keep watching the GPU. An idle editor still holds the assets in VRAM. Let a busy second process finish before a new import. For the T18 test the limiter went from 30 to 3, back to 30 and then to 3 FPS. The game took 20.3 s to save six RT views after waking, at a median 29.6 FPS, GPU 12.4 ms. In two quiet intervals in the AX log on 12 December, the previous standby at 19:57:52–59 measured 153–154 W and the slower standby at 20:02:45–56 measured 33–37 W. These are snapshots of the whole card. Another editor commandlet was periodically active.
