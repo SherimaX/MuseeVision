@@ -1,0 +1,10 @@
+{
+  "StoneKerb": {
+    "assay": "QM-2",
+    "blocks": {
+      "Qingbai_StoneKerb_32": [434, 435, 436],
+      "Qingbai_StoneKerb_33": [437, 438, 439, 440, 441, 442],
+      "Qingbai_StoneKerb_34": [443, 444, 445, 446, 447, 448, 449, 451]
+    }
+  }
+}

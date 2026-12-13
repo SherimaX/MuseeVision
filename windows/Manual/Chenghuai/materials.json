@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T48 · Rubbed stone edges below the posts",
+  "edition": "T53 · Dashiwo stone at the main hall",
   "date": "2026-12-13",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -439,6 +439,18 @@
     "rakingLight": [
       "Qianlong Garden · Stone and painted timber in daylight",
       "https://www.metalocus.es/en/news/selldorf-architects-interpretation-center-will-open-public-first-time-a-palace-forbidden-city"
+    ],
+    "qm2": [
+      "Beijing dolomitic marble · historic specimen QM-2, table 2",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC6227961/"
+    ],
+    "qm2Colour": [
+      "Forbidden City · Qingbaishi surface colours",
+      "https://www.tandfonline.com/doi/full/10.1080/13467581.2026.2725984"
+    ],
+    "qm2Optics": [
+      "USGS spectral library · dolomite, quartz and biotite",
+      "https://www.clarkvision.com/science/usgs-spectral-library-06/datatable.html"
     ]
   },
   "records": [
@@ -892,8 +904,8 @@
       "name": "Fangshan marble · bases",
       "state": "Grown",
       "at": "Column bases and drums beneath the frame",
-      "detail": "The round drum and the square seat beneath it come from the same quarry blank on 63 raised supports. In the hall, look down along an eave post at the narrow edge between the pale stone and the floor. The seat stands 2 mm above the paving.",
-      "finish": "The mason leaves the bearing face level and rubs the exposed upper arris to a radius of 1.8 mm. The four sides meet at mitres. The full lower footprint still fits the bricks. The radius is a workshop choice for Chenghuai. The Palace Museum photographs guide the appearance of the junction.",
+      "detail": "The 63 raised stone supports each pair a square seat with a drum cut from the same blank. Look down at the foot of a main hall post. Six of the supports and the adjoining cuts from three quarry blocks use the Dashiwo QM-2 sample composition. It contains 99.1% dolomite, 0.5% quartz and 0.4% mica by weight. The model uses measured mineral spectra and an estimated response for compact stone.",
+      "finish": "The mason leaves the bearing face level and rubs the exposed upper arris to a radius of 1.8 mm. The four sides meet at mitres. The full lower footprint still fits the bricks. The 2 mm rise and radius are workshop choices for Chenghuai. The Palace Museum photographs guide the appearance of the junction.",
       "sections": [
         "StoneKerb"
       ],
@@ -902,7 +914,10 @@
         "dashiwo",
         "dpm_stone",
         "fengxianFloor",
-        "rakingLight"
+        "rakingLight",
+        "qm2",
+        "qm2Colour",
+        "qm2Optics"
       ]
     },
     {
@@ -912,7 +927,7 @@
       "name": "Fangshan marble · platform",
       "state": "Grown",
       "at": "Thresholds, gate and gallery, platform edges, steps and drum ornaments",
-      "detail": "The formal court uses the same stone family as the steps. Each kerb, sill or footing samples an assigned cut, including its returns.",
+      "detail": "The formal court uses the same stone family as the steps. Each kerb, sill or footing samples an assigned cut, including its returns. Three corner stones and two footings share the QM-2 quarry blocks with the six supports at the main hall.",
       "finish": "Inspect the bands through front, top and end. Keep the separate grey pointing flush.",
       "sections": [
         "StoneKerb"
@@ -921,7 +936,8 @@
       "sources": [
         "dashiwo",
         "dpm_stone",
-        "joint"
+        "joint",
+        "qm2"
       ]
     },
     {
