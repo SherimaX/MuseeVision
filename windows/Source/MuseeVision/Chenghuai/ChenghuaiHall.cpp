@@ -244,8 +244,7 @@ namespace ChenghuaiHall
 			// Leave the main body below the floor. The shoulder is just
 			// above the brick finish at Z0 - 2 mm. Use the Qing proportion
 			// of 15 percent of the side as a starting point for this house.
-			Kit::Box(Out[CB::StoneKerb], TEXT("Column base"), At + FVector(-0.5 * Side, -0.5 * Side, -0.5 * Side),
-					 At + FVector(0.5 * Side, 0.5 * Side, 0));
+			ChenghuaiStone::ColumnBase(Out[CB::StoneKerb], At, Side);
 			const double Z00 = 0.15 * Side;
 			FProfile Drum;
 			Drum.Add(0.0, 0.0).Add(0.614 * D, 0.0);

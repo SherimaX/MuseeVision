@@ -6,6 +6,43 @@
  * are in the frame of the platform. All distances are in metres. */
 namespace ChenghuaiStone
 {
+	/** Rub the exposed top edge of a square column seat. The vertical faces
+	 * keep the full footprint against the fitted bricks below the 2 mm step.
+	 * The four short rolls meet at mitres. The drum bears on a level face. */
+	inline void ColumnBase(ChenghuaiKit::FPart& Stone, const FVector& Centre, double Side)
+	{
+		using ChenghuaiKit::FMeshData;
+		constexpr double Radius = 0.0018;
+		constexpr int32 Divisions = 4;
+		const double Half = 0.5 * Side;
+		const double Inner = Half - Radius;
+		Stone.Begin(TEXT("Column base"));
+		FMeshData& M = Stone.M;
+		M.Box(Centre - FVector(Half, Half, Half), Centre + FVector(Half, Half, -Radius),
+			  FMeshData::AllFaces & ~FMeshData::PosZ);
+		for (const FVector& Out : {FVector(1, 0, 0), FVector(0, 1, 0), FVector(-1, 0, 0), FVector(0, -1, 0)})
+		{
+			const FVector Along(-Out.Y, Out.X, 0);
+			const int32 First = M.Positions.Num();
+			for (int32 I = 0; I <= Divisions; ++I)
+			{
+				const double Angle = I * (0.5 * UE_DOUBLE_PI / Divisions);
+				const FVector Normal = Out * FMath::Cos(Angle) + FVector::UpVector * FMath::Sin(Angle);
+				const FVector Mid = Centre + Out * Inner + (Normal - FVector::UpVector) * Radius;
+				const double Span = Inner + Radius * FMath::Cos(Angle);
+				M.Vertex(Mid - Along * Span, Normal, FVector2D(-Span, -Radius * Angle));
+				M.Vertex(Mid + Along * Span, Normal, FVector2D( Span, -Radius * Angle));
+				if (I)
+				{
+					const int32 Start = First + 2 * (I - 1);
+					M.Quad(Start, Start + 1, Start + 3, Start + 2);
+				}
+			}
+		}
+		M.Rect(Centre + FVector(-Inner, -Inner, 0), Centre + FVector(Inner, -Inner, 0),
+			   Centre + FVector(Inner, Inner, 0), Centre + FVector(-Inner, Inner, 0), FVector::UpVector);
+	}
+
 	/** Square on the bearing bed. On a tread only the exposed side
 	 * rolls over, leaving a square shoulder against the next riser. */
 	inline ChenghuaiKit::FProfile DressedProfile(double Width, double Height, double Radius, double ExposedSide = 0.0)

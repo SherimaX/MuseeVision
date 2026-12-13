@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T47 · Red oil on the entrance posts",
+  "edition": "T48 · Rubbed stone edges below the posts",
   "date": "2026-12-13",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -431,6 +431,14 @@
     "palaceBlend": [
       "Beijing Tourism · Vermilion and red earth in historic architectural oil colours",
       "https://www.visitbeijing.com.cn/article/4J79jfD8Q3r"
+    ],
+    "fengxianFloor": [
+      "Palace Museum · Fengxian Hall, floor and columns",
+      "https://www.dpm.org.cn/Uploads/File/2023/02/15/u63ec3cb1a5b6d.pdf#page=8"
+    ],
+    "rakingLight": [
+      "Qianlong Garden · Stone and painted timber in daylight",
+      "https://www.metalocus.es/en/news/selldorf-architects-interpretation-center-will-open-public-first-time-a-palace-forbidden-city"
     ]
   },
   "records": [
@@ -884,15 +892,17 @@
       "name": "Fangshan marble · bases",
       "state": "Grown",
       "at": "Column bases and drums beneath the frame",
-      "detail": "Column seats and drums are cut alongside the remaining platform stock. Their faces meet the shaft at the surveyed elevations.",
-      "finish": "Dressed exterior stone with controlled contact planes. Inspect the transition from the curved drum to the square foot.",
+      "detail": "The round drum and the square seat beneath it come from the same quarry blank on 63 raised supports. In the hall, look down along an eave post at the narrow edge between the pale stone and the floor. The seat stands 2 mm above the paving.",
+      "finish": "The mason leaves the bearing face level and rubs the exposed upper arris to a radius of 1.8 mm. The four sides meet at mitres. The full lower footprint still fits the bricks. The radius is a workshop choice for Chenghuai. The Palace Museum photographs guide the appearance of the junction.",
       "sections": [
         "StoneKerb"
       ],
       "items": "^(Base drum|Column base)$",
       "sources": [
         "dashiwo",
-        "dpm_stone"
+        "dpm_stone",
+        "fengxianFloor",
+        "rakingLight"
       ]
     },
     {
