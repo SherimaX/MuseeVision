@@ -74,3 +74,9 @@ To test the saved map use [the Unreal collision check](../../Scripts/chenghuai_c
 The check waits for the baked surfaces, checks section collision, traces three lanes on the landing and both treads, then sweeps the visitor capsule into the stop. The horizontal sweep runs above the walking surface to isolate the barrier.
 
 The Chenghuai commandlet now collects collision once per solid component. In a selective structure bake the interval from finishing the brick edges to starting the static mesh fell from 5.63 s to 1.56 and 1.83 s. Whole commandlets took 44.92 s before and 45.97 and 40.93 s after. Nanite and loading time varied. The number of solid sections, vertex counts, stair heights and saved stop all matched. All 8,504,798 bytes after offset 27,130 of the structure package matched. This changes no visitor rendering settings.
+
+## Garden architecture
+
+The [installation record](../../CHENGHUAI_STOCK.md) lists the fitted batches. [Water contact](pond.json) describes which stones receive the pond supply. The register checks the pond datum against every declared cut. Test the filled joints and the empty margins with `python water_stair.py` in this folder.
+
+For a new garden stone layout use the existing Chenghuai round with `part=Granite structure meshes only=GardenStone`. It includes the earth, pebble paths, pond bed, blue stone and Jinshan granite. The rockery is still in Structure. A fresh installation needs one complete structure bake before any selection. The independent collision check expects GardenStone among the solid components.

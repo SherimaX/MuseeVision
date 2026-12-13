@@ -158,11 +158,14 @@ namespace ChenghuaiActor
 	}
 #endif
 
-	enum class EGroup : uint8 { Structure, Paving, Frame, Roof, Glass, Guard };
+	enum class EGroup : uint8 { Structure, Paving, GardenStone, Frame, Roof, Glass, Guard };
 
 	EGroup ComponentOf(int32 Part)
 	{
 		if (Part == CB::FloorLarge || Part == CB::FloorSmall) { return EGroup::Paving; }
+		// The terrace, bank and path edges change together. The heavy rockery can stay baked.
+		if (Part == CB::Granite || Part == CB::BlueStone || Part == CB::PondBed ||
+			Part == CB::GardenGround || Part == CB::GardenPebble) { return EGroup::GardenStone; }
 		if (Part <= CB::Engraved) { return EGroup::Structure; }
 		if (Part <= CB::LanternSilk || Part == CB::RedPost || Part == CB::NanmuPost) { return EGroup::Frame; }
 		if (Part <= CB::Ridges) { return EGroup::Roof; }
@@ -364,6 +367,7 @@ AChenghuaiStructure::AChenghuaiStructure()
 	};
 	Structure = Make(TEXT("Structure"), true);
 	Paving = Make(TEXT("Paving"), true);
+	GardenStone = Make(TEXT("GardenStone"), true);
 	Frame = Make(TEXT("Frame"), true);
 	Roof = Make(TEXT("Roof"), false);
 	Glass = Make(TEXT("Glass"), false);
@@ -733,6 +737,7 @@ UProceduralMeshComponent* AChenghuaiStructure::PartComponent(int32 Part) const
 	{
 	case CHA::EGroup::Structure: return Structure.Get();
 	case CHA::EGroup::Paving: return Paving.Get();
+	case CHA::EGroup::GardenStone: return GardenStone.Get();
 	case CHA::EGroup::Frame: return Frame.Get();
 	case CHA::EGroup::Roof: return Roof.Get();
 	case CHA::EGroup::Glass: return Glass.Get();
@@ -768,20 +773,24 @@ void AChenghuaiStructure::BuildProcedural()
 		}
 	}
 #endif
-	for (UProceduralMeshComponent* Component : {Structure.Get(), Paving.Get(), Frame.Get(), Roof.Get(), Glass.Get(), Water.Get(), Guard.Get()})
+	for (UProceduralMeshComponent* Component : {Structure.Get(), Paving.Get(), GardenStone.Get(), Frame.Get(), Roof.Get(), Glass.Get(), Water.Get(), Guard.Get()})
 	{
 		if (Needed(Component)) { Component->ClearAllMeshSections(); }
 	}
 	// CreateMeshSection cooks every colliding section on every call. On a
 	// commandlet build we can wait for the last nonempty section to cook
 	// them together. Live components, guards and the water are unaffected.
+	const auto IsSolid = [this](const UProceduralMeshComponent* C)
+	{
+		return C == Structure || C == Paving || C == GardenStone || C == Frame;
+	};
 	TMap<UProceduralMeshComponent*, int32> LastSolid;
 	if (IsRunningCommandlet())
 	{
 		for (int32 p = 0; p < CB::PartCount; ++p)
 		{
 			UProceduralMeshComponent* C = PartComponent(p);
-			if (Needed(C) && (C == Structure || C == Paving || C == Frame) && !Meshes[p].M.Indices.IsEmpty())
+			if (Needed(C) && IsSolid(C) && !Meshes[p].M.Indices.IsEmpty())
 			{
 				LastSolid.Add(C, p);
 			}
@@ -792,7 +801,7 @@ void AChenghuaiStructure::BuildProcedural()
 		UProceduralMeshComponent* Component = PartComponent(p);
 		if (Needed(Component))
 		{
-			const bool bCollision = Component == Structure || Component == Paving || Component == Frame || Component == Guard;
+			const bool bCollision = IsSolid(Component) || Component == Guard;
 			if (p == CB::BrickFine) { CHA::BrickArrises(Meshes[p].M, CHA::PartNames[p]); }
 			const int32* Last = LastSolid.Find(Component);
 			if (Last && p == *Last)

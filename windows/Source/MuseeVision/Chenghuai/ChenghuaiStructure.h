@@ -85,6 +85,10 @@ public:
 	UPROPERTY(VisibleAnywhere, Category = "Musee")
 	TObjectPtr<UProceduralMeshComponent> Paving;
 
+	/** Pond bed, paths, ground and cut garden stones (collision), separate from the rockery and walls. */
+	UPROPERTY(VisibleAnywhere, Category = "Musee")
+	TObjectPtr<UProceduralMeshComponent> GardenStone;
+
 	/** Timber, paper, brass, plaques (collision). */
 	UPROPERTY(VisibleAnywhere, Category = "Musee")
 	TObjectPtr<UProceduralMeshComponent> Frame;

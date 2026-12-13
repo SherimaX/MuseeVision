@@ -25,7 +25,7 @@ def verify(wing):
     # Ask for the actual LOD and check every solid section before tracing.
     sub = (unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
            or unreal.get_default_object(unreal.StaticMeshEditorSubsystem))
-    solid = {"Structure", "Paving", "Frame"}
+    solid = {"Structure", "Paving", "GardenStone", "Frame"}
     for sm in wing.get_components_by_class(unreal.StaticMeshComponent):
         mesh = sm.get_editor_property("static_mesh")
         if not mesh or mesh.get_name() not in solid:
