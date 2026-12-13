@@ -52,3 +52,27 @@ With the colour control in place the neutral gamma test scored 5.8/10 in 29.7 s 
 For a private standalone `-game -Live` investigation, add `-LiveIdleFPS=3` next to the existing `-LiveCut=RedPost`. Keep the desired capture rate in `-ExecCmds="t.MaxFPS 30"`. After saving the last shot of a batch, the game reduces its frame limit until the next valid request. It restores the previous limit before posing or starting the timer. An intervening console change takes precedence. The guard also restores the limit when the subsystem shuts down. This only runs if explicitly requested in a game world. It leaves ordinary visits and PIE alone.
 
 Keep watching the GPU. An idle editor still holds the assets in VRAM. Let a busy second process finish before a new import. For the T18 test the limiter went from 30 to 3, back to 30 and then to 3 FPS. The game took 20.3 s to save six RT views after waking, at a median 29.6 FPS, GPU 12.4 ms. In two quiet intervals in the AX log on 12 December, the previous standby at 19:57:52–59 measured 153–154 W and the slower standby at 20:02:45–56 measured 33–37 W. These are snapshots of the whole card. Another editor commandlet was periodically active.
+
+## Windows visit after a material pass
+
+For a kept material change, use the previous **tested, unpacked project snapshot** as a source of the matching code and compiler output. The reference directory must contain `Project/windows`, `Visit` and `manifest-Visit.csv` from the same Development build. Only use local snapshots that you trust. This path is for identical engine builds, C++, settings and plugins. Use a full build on any change to those inputs.
+
+Run from the project checkout in PowerShell. Point the reference to an earlier verified build and the guide to the latest register. Use a fresh edition each time.
+
+```powershell
+$reference = 'D:\MuseeVision-Builds\20261213-0724-T48'
+$edition = (Get-Date -Format yyyyMMdd-HHmm) + '-T56'
+$preview = @{
+    Reference = $reference
+    Edition = $edition
+    Guide = 'windows\Saved\Chenghuai-T56.html'
+}
+& .\windows\Scripts\preview_materials.ps1 @preview -CheckOnly
+& .\windows\Scripts\preview_materials.ps1 @preview
+```
+
+The first command checks disk space, engine receipts, both file lists, SHA-256 fingerprints and the six runtime catalogues. Generated editor plugin binaries include build paths. The script takes all of those together from the original project snapshot. The second invocation repeats the checks and takes the new Content into an independent workspace on D. RunUAT cooks with no graphics device and stages and archives into that workspace. The program verifies that the game executable in the archive still has the original hash. The cooked assets include the normal hardware ray tracing settings.
+
+The resulting archive is at `D:\MuseeVision-Builds\<edition>\Archive\Windows`. Keep the archive intact. Copy it to a new sibling `Visit`, compare hashes, and test the playable copy with its own user directory before publishing the dated entry in `windows\Builds`. The script stops at the archive so a failed test never changes a visitor's shortcuts.
+
+The T56 check matched 496 source, configuration and plugin files plus the project descriptor. The new archive contained the same 33 checked map, mesh and material assets in its manifest. The cook processed 3,398 packages with no errors or warnings. The command took 158.29 s including 88.99 s for the cook, 64.42 s to stage and 3.91 s to archive. T48 took 272.24 s. Including the input checks and snapshot, the T56 script took 169.19 s. Copy and checksum verification took another 33.56 s for 80 files. These are local wall times with different background loads.
