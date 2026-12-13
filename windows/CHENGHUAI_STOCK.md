@@ -520,3 +520,19 @@ Differences between tiles are clearer under the painting desk. The remaining wea
 The garden order uses 0.8 volumes of brick powder per volume of lime in the exposed joint face. Aevum `325f9c4` preserves the deeper lime, bamboo and oil, and all 405 firing histories from T42. Only the compound and the bevels at its contact edges changed colour. The farthest changed sample on brickwork was 2.73 mm from the joint. The other five texture channels were identical. The [Suzhou example](https://4travel.jp/travelogue/10838641) shows legible courses with restrained joint contrast. The chosen proportion is a visual estimate.
 
 Ten fixed hardware ray-traced views at 1080p, 30 FPS cap. Estimated 6.1 to 6.4/10. The courses remain almost perfectly straight and the hall takes a blue cast in shade. Median 29.65 FPS, 13.04 ms GPU. Cut 4.149 s, check 1.796 s, transfer 2.039 s, bake 15.060 s and capture 77.627 s. Total 100.67 s active time.
+
+### T45 · 13 December 2026 · Daylight at the Linquan writing desk
+
+The [Astor Court photographs](https://www.metmuseum.org/art/collection/search/78870) show the subdued grey of the court paving in shade. The north wall in our study and the fired tiles both went blue. The cut, thermal profile, oil, daylight and ray tracing remain unchanged. Camera white balance now approaches 6500 K inside the flower hall during daylight. The target follows the existing daylight curve and returns to 5300 K at night. The time interpolation also runs during the transition through the door.
+
+The [X2D camera manual, page 39](https://cdn.hasselblad.com/manuals/X2D-100C-User-Manual/User_Manual/X2D_100C_User_Manual_v1_EN.pdf#page=39) suggested the two white balance test points. This is an Unreal white balance adjustment. It does not reproduce Hasselblad colour science. The temperature is a photographic choice. The reference lacks a grey card.
+
+| Linquan daylight | By eye /10 | Build s | Capture s | Active s | Median FPS | GPU ms |
+|---|---:|---:|---:|---:|---:|---:|
+| 5300 K | 6.4 | cached | 111.66 | 111.66 | 30.0 | 13.64 |
+| 7500 K | 6.4 | 8.53 | 104.30 | 112.83 | 29.95 | 11.75 |
+| 6500 K | 6.7 | 6.80 | 108.65 | 115.45 | 30.0 | 11.10 |
+
+The shade preset made paper and the view of water too yellow. The middle setting had less cast on the wall while retaining the distinction between the desk and the darker chairs. In an interior tile crop the average blue minus red fell from 70 to 34 display levels. The entrance still reads cool. Check t45base, t45shade and t45cloudB, each 16 fixed 1080p views, DLSS Quality and hardware ray tracing, 30 FPS test limit, including evening, night, main hall and salon basement. No texture bake. One interrupted launch and human review excluded. A separate 71.68 s walking run reached the desk at 30 FPS and 10.90 ms GPU once stationary. Eight of nine walk images were saved as two requests landed on one frame.
+
+The earlier T43 standalone preview uses the previous camera. It packaged in 384.03 s. A capped 3840 × 2160 walk cleared both thresholds and verified hardware ray tracing. At a 24 FPS test limit, mean GPU times were 28.64 ms on the porch, 36.34 ms inside the main hall, 27.33 ms in Linquan and 28.93 ms at the pond. Those measurements do not establish 120 FPS.

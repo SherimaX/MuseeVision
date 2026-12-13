@@ -614,6 +614,7 @@ void AChenghuaiStructure::UpdateCourtExposure(float DeltaSeconds)
 {
 	if (!CourtExposure) { return; }
 	float Target = 0.f, RoomTarget = 0.f;
+	bool bGardenShade = false;
 	UWorld* World = GetWorld();
 	APlayerCameraManager* Camera = World ? UGameplayStatics::GetPlayerCameraManager(this, 0) : nullptr;
 	bool bInRange = false;
@@ -650,6 +651,7 @@ void AChenghuaiStructure::UpdateCourtExposure(float DeltaSeconds)
 			}
 		}
 		if (!bNearHall) { bFloorRequested = false; }
+		const bool bFlowerHall = In(Chenghuai::FlowerHallX0, Chenghuai::FlowerHallX1, Chenghuai::FlowerHallN, Chenghuai::FlowerHallS);
 		const bool bRoom = In(Chenghuai::InW, Chenghuai::FrontRowX1, Chenghuai::FrontRowFace, Chenghuai::InS)
 			|| In(Chenghuai::InW, Chenghuai::SideHallFace, Chenghuai::SideHallN, Chenghuai::SideHallS)
 			|| In(M - Chenghuai::SideHallFace, M - Chenghuai::InW, Chenghuai::SideHallN, Chenghuai::SideHallS)
@@ -657,7 +659,7 @@ void AChenghuaiStructure::UpdateCourtExposure(float DeltaSeconds)
 			|| In(Chenghuai::EarX0, Chenghuai::EarX1, Chenghuai::EarN, Chenghuai::EarS)
 			|| In(M - Chenghuai::EarX1, M - Chenghuai::EarX0, Chenghuai::EarN, Chenghuai::EarS)
 			|| In(Chenghuai::InW, Chenghuai::HouseInE, Chenghuai::InN, Chenghuai::RearRowFace)
-			|| In(Chenghuai::FlowerHallX0, Chenghuai::FlowerHallX1, Chenghuai::FlowerHallN, Chenghuai::FlowerHallS);
+			|| bFlowerHall;
 		// A cold entry can spend several seconds sampling different cuts
 		// in one coarse mip. Give the nearby side rooms one finite request.
 		// Do not hold other wings' textures or pin the atlases permanently.
@@ -674,6 +676,7 @@ void AChenghuaiStructure::UpdateCourtExposure(float DeltaSeconds)
 		}
 		bSideRequested = bSide;
 		RoomTarget = bOnSite && bRoom && Plan.Z > -1.5 ? 1.f : 0.f;
+		bGardenShade = bFlowerHall && RoomTarget > 0.f;
 		if (bOnSite && !bRoom && Plan.Z > -1.5)
 		{
 			FCollisionQueryParams Params(SCENE_QUERY_STAT(ChenghuaiOutdoors), false);
@@ -696,7 +699,13 @@ void AChenghuaiStructure::UpdateCourtExposure(float DeltaSeconds)
 	{
 		// By day the rooms are hushed under their paper windows; after dark they are lamplit galleries (the cases the
 		// light), metered as the museum's rooms at night are.
-		RoomExposure->Settings.AutoExposureBias = 0.9f + RoomExposureStops * FMath::Clamp((LastDaylight - 0.05f) / 0.3f, 0.f, 1.f);
+		const float Day = FMath::Clamp((LastDaylight - 0.05f) / 0.3f, 0.f, 1.f);
+		RoomExposure->Settings.AutoExposureBias = 0.9f + RoomExposureStops * Day;
+		// Linquan has an open southern bay facing the sky. Allow the camera
+		// to adapt to shade at the same rate as it crosses the threshold.
+		const float Kelvin = FMath::Lerp(5300.f, 6500.f, bGardenShade ? Day : 0.f);
+		float& White = RoomExposure->Settings.WhiteTemp;
+		White = FMath::FInterpConstantTo(White, Kelvin, DeltaSeconds, 3300.f);
 		RoomExposure->BlendWeight = RoomWeight;
 	}
 }
