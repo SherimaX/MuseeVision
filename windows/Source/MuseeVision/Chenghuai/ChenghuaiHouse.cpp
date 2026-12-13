@@ -1,6 +1,7 @@
 #include "Chenghuai/ChenghuaiGeometry.h"
 #include "Chenghuai/ChenghuaiStone.h"
 
+#include "Chenghuai/ChenghuaiFloor.h"
 #include "Chenghuai/ChenghuaiHall.h"
 #include "Chenghuai/ChenghuaiPaint.h"
 #include "Chenghuai/ChenghuaiParts.h"
@@ -77,6 +78,7 @@ namespace ChenghuaiHouse
 		// Painted, restrained (the renderings: dark green lintels, one white panel with a small ink landscape a bay).
 		H.bPainted = true; H.PaintRow = 2; H.bRafterEnds = false;
 		H.WallPart = CB::BrickPointed; H.BaseCourse = CB::BrickFine; H.FloorPart = CB::FloorSmall;
+		H.FloorModule = ChenghuaiFloor::SquareModule;
 		// Its east end is the gate's west wall (the gate builds it).
 		H.bEndOpen = true; H.RoofU0 = 0.0; H.RoofU1 = 18.45;
 		H.Steps = {{0.5 + 17.9 / 12.0, 1.5}, {18.4 - 17.9 / 12.0, 1.5}};
@@ -99,6 +101,7 @@ namespace ChenghuaiHouse
 		H.Bays = {EBay::Open};
 		H.bPainted = false; H.bRafterEnds = false; H.bColumns = false; H.bFrames = false;
 		H.WallPart = CB::BrickFine; H.BaseCourse = CB::BrickFine; H.bInteriorPlaster = false; H.FloorPart = CB::FloorSmall;
+		H.FloorModule = ChenghuaiFloor::SquareModule;
 		H.GableBackV = 5.36;                                        // on over the front row's corner
 		H.Steps = {{2.3, 2.4, false, 0.22, -0.002}, {2.3, 2.4, true, 0.28}};
 		return H;
@@ -121,6 +124,7 @@ namespace ChenghuaiHouse
 		H.Bays = {EBay::Windows, EBay::DoorsOpen, EBay::Windows};
 		H.bPainted = true; H.PaintRow = 0;
 		H.WallPart = CB::BrickHairline; H.BaseCourse = CB::BrickFine; H.FloorPart = CB::FloorSmall;
+		H.FloorModule = ChenghuaiFloor::SquareModule;
 		// The veranda runs on through both gables (the galleries), 1 m wide.
 		H.GableOpenings = {{false, 0.06, 1.04, 2.3, true}, {true, 0.06, 1.04, 2.3, true}};
 		H.Steps = {{5.2, 2.0, false, 0.3}};
@@ -194,6 +198,7 @@ namespace ChenghuaiHouse
 		H.bPainted = true; H.PaintRow = 0; H.bRafterEnds = false;   // restrained painting, as the front row
 
 		H.WallPart = CB::BrickPointed; H.BaseCourse = CB::BrickFine; H.FloorPart = CB::FloorSmall;
+		H.FloorModule = ChenghuaiFloor::SquareModule;
 		const double B = 22.0 / 7.0;
 		H.Steps = {{0.5 + 0.5 * B, 1.5}, {0.5 + 3.5 * B, 1.5}, {0.5 + 6.5 * B, 1.5}};
 		return H;
@@ -214,6 +219,7 @@ namespace ChenghuaiHouse
 		H.EaveFront = 0.6; H.EaveBack = 0.6;
 		H.bPainted = true; H.PaintRow = 3;
 		H.FloorPart = CB::FloorSmall;
+		H.FloorModule = ChenghuaiFloor::SquareModule;
 		H.PlatformFront = -0.1; H.PlatformBack = 1.4;
 		return H;
 	}
@@ -423,7 +429,9 @@ namespace ChenghuaiHouse
 		// The platform, its kerb, the steps south (three risers), the floor.
 		Kit::Box(Out[CB::BrickFine], TEXT("Chuihua platform"), FVector(CH::ChuihuaX0 + 0.01, CH::ChuihuaY0 + 0.01, -0.1), FVector(CH::ChuihuaX1 - 0.01, CH::ChuihuaY1 - 0.01, F - 0.12));
 		CP::KerbRect(Out, CH::ChuihuaX0, CH::ChuihuaY0, CH::ChuihuaX1, CH::ChuihuaY1, 0.3, F - 0.12, F, CB::StoneKerb);
-		Kit::Box(Out[CB::FloorSmall], TEXT("Chuihua floor"), FVector(CH::ChuihuaX0 + 0.3, CH::ChuihuaY0 + 0.3, F - 0.11), FVector(CH::ChuihuaX1 - 0.3, CH::ChuihuaY1 - 0.3, F - 0.002));
+		const FBox Bed(FVector(CH::ChuihuaX0 + 0.3, CH::ChuihuaY0 + 0.3, F - 0.12),
+			FVector(CH::ChuihuaX1 - 0.3, CH::ChuihuaY1 - 0.3, F - 0.002));
+		Out.Fields.Add(CB::FPavingField{CB::FloorSmall, Bed, ChenghuaiFloor::SquareModule});
 		for (int32 k = 1; k < 3; ++k)
 		{
 			Kit::Box(Out[CB::StoneKerb], TEXT("Step"), FVector(CH::Axis - 1.0, CH::ChuihuaY1 - 0.02 + 0.3 * (k - 1), -0.08), FVector(CH::Axis + 1.0, CH::ChuihuaY1 + 0.3 * k, F - 0.15 * k));
@@ -718,15 +726,21 @@ namespace ChenghuaiHouse
 			{
 				Kit::Box(Out[Part], Name, FVector(FMath::Min(X(XA), X(XB)), YA, Z0), FVector(FMath::Max(X(XA), X(XB)), YB, Z1));
 			};
+			auto Pave = [&](double XA, double YA, double XB, double YB, double Z0, double Z1)
+			{
+				const FBox Bed(FVector(FMath::Min(X(XA), X(XB)), YA, Z0), FVector(FMath::Max(X(XA), X(XB)), YB, Z1));
+				Out.Fields.Add(CB::FPavingField{CB::FloorSmall, Bed, ChenghuaiFloor::SquareModule});
+			};
 			Box(CB::BrickFine, -16.4, -43.0, -14.9, -41.35, -0.1, 0.33, TEXT("Gallery platform"));
 			Box(CB::StoneKerb, -14.95, -43.0, -14.85, -41.35, -0.05, 0.45, TEXT("Gallery kerb"));
-			Box(CB::FloorSmall, -16.4, -43.0, -14.95, -41.35, 0.33, 0.448, TEXT("Gallery floor"));
+			// Abut the existing side hall kerb at its north face.
+			Pave(-16.4, -43.0, -14.95, -41.4, 0.33, 0.448);
 			Box(CB::StoneKerb, -16.4, -43.3, -14.85, -43.0, -0.05, 0.6, TEXT("Gallery step"));
 			Box(CB::BrickFine, -16.4, -45.35, -14.7, -43.3, -0.1, 0.63, TEXT("Gallery platform"));
 			Box(CB::StoneKerb, -14.95, -43.9, -14.7, -43.3, -0.05, 0.75, TEXT("Gallery kerb"));
 			Box(CB::StoneKerb, -16.4, -43.35, -14.95, -43.3, -0.05, 0.75, TEXT("Gallery kerb"));
-			Box(CB::FloorSmall, -16.4, -45.35, -14.95, -43.35, 0.63, 0.748, TEXT("Gallery floor"));
-			Box(CB::FloorSmall, -14.95, -45.35, -14.7, -43.9, 0.63, 0.748, TEXT("Gallery floor"));
+			Pave(-16.4, -45.35, -14.95, -43.35, 0.63, 0.748);
+			Pave(-14.95, -45.35, -14.7, -43.9, 0.63, 0.748);
 			// Steps off the gallery east into the corner court (the way on to the rear court), three risers.
 			for (int32 k = 1; k < 3; ++k)
 			{
@@ -964,6 +978,7 @@ namespace ChenghuaiBuild
 		ChenghuaiHouse::BuildHouse(Out);
 		BuildGarden(Out);
 		BuildDisplay(Out);
+		for (const FPavingField& Field : Out.Fields) { ChenghuaiFloor::Lay(Out, Field); }
 		// (11q: the timber's UVs are world metres, tens of metres out; each solid's are moved by whole metres to start
 		// near zero (the photograph's place on it unchanged), so no precision is lost to the offset downstream.)
 		for (int32 p = 0; p < PartCount; ++p)

@@ -1,6 +1,5 @@
 #include "Chenghuai/ChenghuaiHall.h"
 #include "Chenghuai/ChenghuaiStone.h"
-#include "Chenghuai/ChenghuaiFloor.h"
 #include "Algo/Reverse.h"
 
 #include "Chenghuai/ChenghuaiPaint.h"
@@ -1569,7 +1568,7 @@ namespace ChenghuaiHall
 			FBox Bed(ForceInit);
 			Bed += H.L.P(H.PlatformU0 + KerbW, H.PlatformFront + KerbW, H.Floor - KerbDepth(H) + 0.002);
 			Bed += H.L.P(H.PlatformU1 - KerbW, H.PlatformBack - KerbW, H.Floor - 0.002);
-			ChenghuaiFloor::Lay(Out, H.FloorPart, Bed, H.FloorModule);
+			Out.Fields.Add(CB::FPavingField{H.FloorPart, Bed, H.FloorModule});
 		}
 	}
 }

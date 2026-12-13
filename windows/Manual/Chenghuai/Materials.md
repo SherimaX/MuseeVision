@@ -2,7 +2,7 @@
 
 The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.
 
-2026-12-12  ·  T11 · Ground clay and flush joints  ·  102 entries
+2026-12-12  ·  T13 · Fitted paving from threshold to rear court  ·  104 entries
 
 The interactive field guide includes locations, bindings, tree records, stock and references. Generate it from the two surveys using [the build notes](README.md).
 
@@ -49,6 +49,7 @@ The interactive field guide includes locations, bindings, tree records, stock an
 | 烫蜡效果 · Waxed furniture finish | Proxy | Tables, chair frames, screens, case frames and pedestals |
 | 棕色罩饰 · Brown timber finish | Proxy | Garden buildings, railings and scroll rods |
 | 金砖钻生 · Raw tung oil on paving | Applied | Central hall and its west and east ear rooms |
+| 方砖钻生 · Tung oil in the secondary paving | Applied | Entrance, front and rear rows, east and west side halls, covered walks and festooned gate |
 
 ## Stone
 
@@ -90,8 +91,9 @@ The interactive field guide includes locations, bindings, tree records, stock an
 | --- | --- | --- |
 | 细墁灰泥垫层 · Bedding beneath the hall floor | Applied | Central hall and its west and east ear rooms |
 | 苏州御窑金砖 · Suzhou imperial floor bricks | Grown | Central hall and its west and east ear rooms |
-| 细墁砖缝油灰 · Pressed oil putty | Applied | Central hall and its west and east ear rooms |
-| 小方砖 · Small square floor bricks | Proxy | Galleries, secondary interiors and the hanging-flower gate |
+| 细墁砖缝油灰 · Pressed oil putty | Applied | All nineteen paving fields in the house and galleries |
+| 细墁方砖 · Fine-laid square grey bricks | Grown | Entrance, front and rear rows, east and west side halls, covered walks and festooned gate |
+| 方砖灰泥垫层 · Bedding at the side rooms and walks | Applied | Entrance, front and rear rows, east and west side halls, covered walks and festooned gate |
 | 院地青砖 · Court paving | Proxy | Outdoor court fields |
 | 立砖甬路 · Edge-laid path brick | Proxy | Formal courtyard paths |
 | 干摆砖 · Closely fitted grey brick | Applied | Wall plinths, gate, screen wall, moon gate ring, mouldings and stair bedding |

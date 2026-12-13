@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T11 · Ground clay and flush joints",
+  "edition": "T13 · Fitted paving from threshold to rear court",
   "date": "2026-12-12",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -219,6 +219,18 @@
     "jointRub": [
       "Beijing · Brickwork conservation, §8.4.2, trowelling and wet rubbing",
       "https://wwj.beijing.gov.cn/bjww/resource/cms/article/363732/552295/2018011517345443015.pdf#page=72"
+    ],
+    "standardSquare": [
+      "Beijing · Conservation acceptance table of square paving stock, including 400 × 400 × 60 mm",
+      "https://wwj.beijing.gov.cn/bjww/resource/cms/article/363732/655814/2018081316261092764.pdf#page=39"
+    ],
+    "leshou": [
+      "Palace Museum · Gallery of Leshou Hall",
+      "https://www.dpm.org.cn/explore/building/236470.html"
+    ],
+    "taimiao": [
+      "Beijing · Covered walk at the Imperial Ancestral Temple",
+      "https://www.beijing.gov.cn/tsbj/sys/wx/202604/t20260402_4573590.html"
     ]
   },
   "records": [
@@ -600,6 +612,26 @@
       ],
       "stock": [
         "Jinzhuan"
+      ]
+    },
+    {
+      "id": "square-oil",
+      "category": "Paint",
+      "zh": "方砖钻生",
+      "name": "Tung oil in the secondary paving",
+      "state": "Applied",
+      "at": "Entrance, front and rear rows, east and west side halls, covered walks and festooned gate",
+      "detail": "After the last wet rub the clay dries. It draws in the oil until the excess is removed from the face. The model retains more surface texture and a wider reflection than in the central hall.",
+      "finish": "Oil penetration, polishing and ambering are model parameters. Compare the light reflected by a sheltered side hall with the light across the open gallery.",
+      "sections": [
+        "FloorSmall"
+      ],
+      "stock": [
+        "Fangzhuan"
+      ],
+      "sources": [
+        "jointRub",
+        "finePave"
       ]
     },
     {
@@ -991,11 +1023,12 @@
       "zh": "细墁砖缝油灰",
       "name": "Pressed oil putty",
       "state": "Applied",
-      "at": "Central hall and its west and east ear rooms",
+      "at": "All nineteen paving fields in the house and galleries",
       "detail": "Fine lime, flour, grey mineral fines and tung oil make the putty. The main field allows 10 mm across 14 pitches. The joint is about 0.71 mm wide before filling losses along the edges. This width is a design choice.",
       "finish": "The setter packs the joints, strikes off excess paste and rubs the floor level with water. The filler reaches the same datum as the brick. A shallow irregularity remains where paste meets the fired edge. Look along the floor from the open doors.",
       "sections": [
-        "FloorLarge"
+        "FloorLarge",
+        "FloorSmall"
       ],
       "stock": [
         "OilPutty"
@@ -1010,18 +1043,43 @@
     {
       "id": "smallfloor",
       "category": "Masonry",
-      "zh": "小方砖",
-      "name": "Small square floor bricks",
-      "state": "Proxy",
-      "at": "Galleries, secondary interiors and the hanging-flower gate",
-      "detail": "450 mm grey units on sixteen surfaces. Joint appearance is still derived from a repeating field.",
-      "finish": "Rubbed tight masonry. Check the starting course at the threshold and adjust the border cuts independently of the hall.",
+      "zh": "细墁方砖",
+      "name": "Fine-laid square grey bricks",
+      "state": "Grown",
+      "at": "Entrance, front and rear rows, east and west side halls, covered walks and festooned gate",
+      "detail": "The 410 mm face follows the northern and eastern rooms of Shoukang Palace. The 60 mm thickness is a design choice based on a 400 mm square stock size in the conservation tables. Each piece comes from its own tamped, fired blank. The 3D body has a coarser fabric and more open pores than the main hall grade.",
+      "finish": "The 2,253 bricks include 129 returns cut at the 59 supporting footprints. Check the turn beside the steps, the stone drums of the gate and the line of the doorpost. The joints still read too bright against the clay under the eaves.",
       "sections": [
         "FloorSmall"
       ],
       "sources": [
-        "bjpave",
-        "dpm_floor"
+        "dpm_floor",
+        "standardSquare",
+        "jointRub",
+        "leshou",
+        "taimiao"
+      ],
+      "stock": [
+        "Fangzhuan"
+      ]
+    },
+    {
+      "id": "square-bed",
+      "category": "Masonry",
+      "zh": "方砖灰泥垫层",
+      "name": "Bedding at the side rooms and walks",
+      "state": "Applied",
+      "at": "Entrance, front and rear rows, east and west side halls, covered walks and festooned gate",
+      "detail": "Sixteen platforms carry 54 fitted pieces of bedding. The mortar carries the bricks up to the stone and brickwork of the bases. Short fills beneath individual seats stop at the underside of the stone.",
+      "finish": "The layer under the festooned gate meets the supporting platform at 330 mm. The paving at the north turn meets the kerb of each wing. The filled volumes are checked to one micrometre in the construction schedule.",
+      "sections": [
+        "FloorSmall"
+      ],
+      "stock": [
+        "GreyLime"
+      ],
+      "sources": [
+        "jointRub"
       ]
     },
     {

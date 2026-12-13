@@ -19,7 +19,9 @@ ROOT = Path(__file__).resolve().parents[2]
 JOINT_MM = 10./14.
 # Retain the surface schedule independently from the generated cutting lists.
 RUB = {"FloorLarge": {"ink": 0, "oil": 1, "polishing": 1.72, "arris": 1,
-                      "traffic": 0, "abrasion": 0, "specks": 0, "oil_aging": 0.81}}
+                      "traffic": 0, "abrasion": 0, "specks": 0, "oil_aging": 0.81},
+       "FloorSmall": {"ink": 0, "oil": 0.85, "polishing": 1.02, "arris": 1,
+                      "traffic": 0, "abrasion": 0, "specks": 0, "oil_aging": 0.64}}
 
 
 def check(truth, reason):
@@ -51,6 +53,36 @@ class Box:
 
     def corners(self):
         return (self.x, self.y, self.z), (self.X, self.Y, self.Z)
+
+
+# Design envelopes in plan mm, independent of the triangulation. The
+# lowest elevation is the top of the platform, including the 2 mm
+# overlap of the platform body with its kerb, where present.
+FIELDS = {
+    "FloorLarge": (
+        Box(-14360, -51560, 602, -4040, -43640, 748),
+        Box(-17360, -50560, 372, -15040, -45640, 498),
+        Box(-3360, -50560, 372, -1040, -45640, 498),
+    ),
+    "FloorSmall": (
+        Box(-20360, -22560, 152, -2640, -17340, 298),     # inverted row
+        Box(-1960, -22160, 752, 1960, -17340, 898),       # entrance
+        Box(-20360, -41060, 302, -14940, -31340, 448),    # side halls
+        Box(-3460, -41060, 302, 1960, -31340, 448),
+        Box(-20360, -61560, 152, 1960, -56440, 298),      # rear row
+        Box(-16060, -29660, 322, -11240, -28840, 448),   # southern galleries
+        Box(-7160, -29660, 322, -2340, -28840, 448),
+        Box(-16060, -30660, 322, -15240, -30340, 448),
+        Box(-3160, -30660, 322, -2340, -30340, 448),
+        Box(-16400, -43000, 330, -14950, -41400, 448),   # west turn
+        Box(-16400, -45350, 630, -14950, -43350, 748),
+        Box(-14950, -45350, 630, -14700, -43900, 748),
+        Box(-3450, -43000, 330, -2000, -41400, 448),      # east turn
+        Box(-3450, -45350, 630, -2000, -43350, 748),
+        Box(-3700, -45350, 630, -3450, -43900, 748),
+        Box(-10600, -29300, 330, -7800, -27200, 448),     # festooned gate
+    ),
+}
 
 
 def solids(path, family):
@@ -85,18 +117,24 @@ def solids(path, family):
         yield int(key), name.decode(), bounds, cells
 
 
-def footprints(path):
+def footprints(path, family):
     names = {"Column base", "Sill wall", "Back wall base"}
+    if family == "FloorSmall":
+        names.update({"Kerb side", "Drum base", "Back wall plaster"})
     with path.open(encoding="utf-8-sig") as f:
         return [Box(*(float(row[k]) for k in ("x0", "y0", "z0", "x1", "y1", "z1")))
                 for row in csv.DictReader(f, delimiter="\t")
                 if row["item"] in names and row["part"] in
-                {"StoneKerb", "BrickFine", "BrickHairline", "BrickPointed"}]
+                {"StoneKerb", "BrickFine", "BrickHairline", "BrickPointed", "PlasterRoom"}]
 
 
 def fit(field, objects):
     # Partition all three axes wherever an actual solid or socket
     # terminates. Every elementary volume must be covered exactly once.
+    # The support survey records micrometres, whereas the stock file
+    # uses 0.1 micrometres. Compare at the coarser precision only here.
+    objects = [(name, Box(*(round(x, 3) for p in box.corners() for x in p)))
+               for name, box in objects]
     data = list(zip(*(p for _, box in objects for p in box.corners())))
     xs, ys, zs = (sorted(set(axis)) for axis in data)
     check(Box(xs[0], ys[0], zs[0], xs[-1], ys[-1], zs[-1]) == field, "Field mismatch")
@@ -127,8 +165,13 @@ def inspect(saved, source, family="FloorLarge"):
           "Mismatched layout")
     order = {row["number"]: row for row in cuts["parts"]}
     check(len(order) == len(cuts["parts"]), "Duplicate order")
-    obstructions = footprints(saved/"Chenghuai.schedule.tsv")
-    rooms, seeds = [], set()
+    obstructions = footprints(saved/"Chenghuai.schedule.tsv", family)
+    rooms = [(field, []) for field in FIELDS[family]]
+    seeds = set()
+    brick, material, depth = {
+        "FloorLarge": ("Jin brick", "Jinzhuan", 80),
+        "FloorSmall": ("Square brick", "Fangzhuan", 60),
+    }[family]
     for key, name, bounds, solids_here in solids(saved/"Chenghuai.stock", family):
         row = order.pop(key)
         check(row["part"] == family and row["name"] == name, f"Incorrect label {key}")
@@ -136,21 +179,28 @@ def inspect(saved, source, family="FloorLarge"):
         check(all(abs(p-q) < .001 for p, q in zip(a, row["location_mm"]))
               and all(abs(r-p-q) < .001 for p, r, q in zip(a, b, row["blank_mm"])),
               f"Stock not seated at {key}")
-        if name == "Lime bed" and (not rooms or rooms[-1][0].overlap(bounds) is None):
-            rooms.append((Box(bounds.x, bounds.y, bounds.z, bounds.X, bounds.Y, bounds.Z+80.), []))
-        field, pieces = rooms[-1]
-        check(bounds.overlap(field) == bounds, f"Piece outside room {key}")
-        if name == "Jin brick":
+        found = [(field, pieces) for field, pieces in rooms
+                 if bounds.overlap(field) == bounds]
+        check(len(found) == 1, f"Piece outside a single room {key}")
+        field, pieces = found[0]
+        if name == brick:
             check(row["seed"] not in seeds, f"Reused blank {key}")
             seeds.add(row["seed"])
-            check(row["material"] == "Jinzhuan" and bounds.Z == field.Z and bounds.z == field.Z-80.,
+            check(row["material"] == material and row["kiln"]["thickness"] == depth and bounds.Z == field.Z and bounds.z == field.Z-depth,
                   f"Wrong layer {key}")
             w = row["fired_face_mm"]
-            check(all(.50*w < span <= w+.001 for span in (bounds.X-bounds.x, bounds.Y-bounds.y)),
+            check(w in ((500., 565.) if depth == 80 else (410.,)), f"Unspecified face {key}")
+            # Short stock at a wall, drum or column must touch a socket.
+            minimum = w*.5
+            if depth == 60 and any(not (x.X < bounds.x or x.x > bounds.X or x.Y < bounds.y or
+                                        x.y > bounds.Y or x.Z <= bounds.z or x.z >= bounds.Z)
+                                   for x in obstructions):
+                minimum = 0.
+            check(all(minimum < span <= w+.001 for span in (bounds.X-bounds.x, bounds.Y-bounds.y)),
                   f"Sliver or oversize cut {key}")
         elif name == "Oil putty":
             check(row["material"] == "OilPutty" and abs(field.Z-bounds.Z) < .001
-                  and bounds.z == field.Z-80., f"Putty depth {key}")
+                  and bounds.z == field.Z-depth, f"Putty depth {key}")
             for box in solids_here:
                 joint = min(box.X-box.x, box.Y-box.y)
                 check(min(abs(joint-JOINT_MM), abs(joint-JOINT_MM*.5)) < .001, f"Joint width {key}")
@@ -166,9 +216,9 @@ def inspect(saved, source, family="FloorLarge"):
         for name, row, boxes in pieces:
             for box in boxes:
                 objects.append((name, box))
-                if name == "Jin brick":
+                if name == brick:
                     area += (box.X-box.x)*(box.Y-box.y)
-            if name == "Jin brick":
+            if name == brick:
                 bricks += 1
                 notched += len(boxes) > 1
         cells = fit(field, objects)
@@ -181,8 +231,15 @@ def inspect(saved, source, family="FloorLarge"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--saved", type=Path, default=ROOT/"Saved")
-    parser.add_argument("--source", type=Path, default=ROOT/"SourceArt/Aevum/FloorLarge")
+    parser.add_argument("--family", choices=FIELDS)
+    parser.add_argument("--source", type=Path, help="Path to one stock family. Requires --family.")
     args = parser.parse_args()
-    totals = inspect(args.saved, args.source)
-    check(totals == dict(rooms=3, bricks=366, returns=32, supports=11), f"Check room revision {totals}")
-    print("Paving passed")
+    if args.source and not args.family:
+        parser.error("--source requires --family")
+    for family in ([args.family] if args.family else FIELDS):
+        totals = inspect(args.saved, args.source or ROOT/"SourceArt/Aevum"/family, family)
+        if family == "FloorLarge":
+            check(totals == dict(rooms=3, bricks=366, returns=32, supports=11), f"Check room revision {totals}")
+        else:
+            check(totals == dict(rooms=16, bricks=2253, returns=129, supports=59), f"Check gallery revision {totals}")
+        print(f"{family} passed {dict(totals)}")

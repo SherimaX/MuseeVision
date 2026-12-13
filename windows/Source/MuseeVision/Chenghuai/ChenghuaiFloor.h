@@ -9,6 +9,7 @@ namespace ChenghuaiFloor
 	namespace Kit = ChenghuaiKit;
 	namespace CB = ChenghuaiBuild;
 
+	constexpr double SquareModule = 0.410;   // Shoukang's north rooms, 方砖
 	struct FRun { double First, Last; };
 
 	// The two edge cuts share the remainder equally. No sliver course.
@@ -27,20 +28,24 @@ namespace ChenghuaiFloor
 
 	// Measure the plinths and wall feet already built by this hall. Keep
 	// the openings in the pavement even if a bay or a post size changes.
-	inline TArray<FBox> Sockets(const CB::FChMeshes& Out, const FBox& Field)
+	inline TArray<FBox> Sockets(const CB::FChMeshes& Out, const FBox& Field, bool bSquare)
 	{
 		TArray<FBox> Result;
-		for (int32 Part : {CB::StoneKerb, CB::BrickFine, CB::BrickHairline, CB::BrickPointed})
+		for (int32 Part : {CB::StoneKerb, CB::BrickFine, CB::BrickHairline, CB::BrickPointed, CB::PlasterRoom})
 		{
 			const auto& P = Out[Part];
 			for (int32 I = 0; I < P.Groups.Num(); ++I)
 			{
 				const auto& G = P.Groups[I];
-				if (G.Name != TEXT("Column base") && G.Name != TEXT("Sill wall") && G.Name != TEXT("Back wall base")) { continue; }
+				const bool bCommon = G.Name == TEXT("Column base") || G.Name == TEXT("Sill wall") || G.Name == TEXT("Back wall base");
+				const bool bOuter = G.Name == TEXT("Drum base") || G.Name == TEXT("Kerb side") || G.Name == TEXT("Back wall plaster");
+				if (!bCommon && !(bSquare && bOuter)) { continue; }
 				const int32 End = P.Groups.IsValidIndex(I + 1) ? P.Groups[I + 1].FirstIndex : P.M.Indices.Num();
 				FBox Foot(ForceInit);
 				for (int32 J = G.FirstIndex; J < End; ++J) { Foot += P.M.Positions[P.M.Indices[J]] * 0.01; }
-				if (Foot.IsValid && Field.Intersect(Foot)) { Result.Add(Foot.Overlap(Field)); }
+				if (!Foot.IsValid || !Field.Intersect(Foot)) { continue; }
+				const FBox Contact = Foot.Overlap(Field);
+				if (Contact.GetSize().GetMin() > 1.e-6) { Result.Add(Contact); }
 			}
 		}
 		return Result;
@@ -108,25 +113,31 @@ namespace ChenghuaiFloor
 
 	/** The stone kerb is 2 mm proud. The axis of the centre brick, or the
 	 * centre joint with an even count, is the axis of the room. */
-	inline void Lay(CB::FChMeshes& Out, int32 FloorPart, const FBox& Field, double Size)
+	inline void Lay(CB::FChMeshes& Out, const CB::FPavingField& Area)
 	{
-		const TArray<FBox> Holes = Sockets(Out, Field);
-		auto& Floor = Out[FloorPart];
+		const FBox& Field = Area.Bounds;
+		const bool bSquare = Area.Part == CB::FloorSmall;
+		const TCHAR* Brick = bSquare ? TEXT("Square brick") : TEXT("Jin brick");
+		const TArray<FBox> Holes = Sockets(Out, Field, bSquare);
+		auto& Floor = Out[Area.Part];
 		const FVector Lo = Field.Min, Hi = Field.Max;
-		const double Bed = Hi.Z - 0.080;
+		const double Bed = Hi.Z - (bSquare ? 0.060 : 0.080);
 		Fit(Floor, TEXT("Lime bed"), FBox(Lo, FVector(Hi.X, Hi.Y, Bed)), Holes);
 		for (const FBox& H : Holes)
 		{
-			if (H.Min.Z > Bed + 1.e-6)
+			// A post seat can bear within the bed or above it. Fit has
+			// removed its entire footprint only if it penetrates the bed.
+			const double From = H.Min.Z < Bed - 1.e-6 ? Lo.Z : Bed;
+			if (H.Min.Z > From + 1.e-6)
 			{
-				Fit(Floor, TEXT("Lime bed"), FBox(FVector(H.Min.X, H.Min.Y, Bed), FVector(H.Max.X, H.Max.Y, H.Min.Z)), Holes);
+				Fit(Floor, TEXT("Lime bed"), FBox(FVector(H.Min.X, H.Min.Y, From), FVector(H.Max.X, H.Max.Y, H.Min.Z)), Holes);
 			}
 		}
 
 		// Fourteen 565 mm bricks share 10 mm of joint allowance across
 		// the main floor. Carry that joint through the two ear rooms.
 		constexpr double Joint = 0.010 / 14.0;
-		const double Pitch = Size + Joint;
+		const double Pitch = Area.Module + Joint;
 		const TArray<FRun> Columns = Courses(Lo.X, Hi.X, Pitch, Joint);
 		const TArray<FRun> Rows = Courses(Lo.Y, Hi.Y, Pitch, Joint);
 		auto Set = [&](double A, double B, double C, double D, bool bJoint)
@@ -134,7 +145,7 @@ namespace ChenghuaiFloor
 			// Scrape the squeezed oil paste and wet-grind the laid field
 			// as one face. The remaining local relief comes from the cut.
 			const FBox Tile(FVector(A, C, Bed), FVector(B, D, Hi.Z));
-			Fit(Floor, bJoint ? TEXT("Oil putty") : TEXT("Jin brick"), Tile, Holes);
+			Fit(Floor, bJoint ? TEXT("Oil putty") : Brick, Tile, Holes);
 		};
 		double Start = Lo.X;
 		for (const FRun& Column : Columns)

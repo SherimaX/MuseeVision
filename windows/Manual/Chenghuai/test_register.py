@@ -128,6 +128,13 @@ class RegisterTests(unittest.TestCase):
         self.assertEqual(result["pieces"][1][-1], "pressed")
         self.assertEqual(result["finishes"], {"FloorLarge": survey.RUB["FloorLarge"]})
 
+        square = ("FloorSmall", 6)
+        unit = dict(brick, number=6, part=square[0], name="Square brick", material="Fangzhuan",
+                    fired_face_mm=410., blank_mm=[410., 250., 60.])
+        small = survey.summarise_stock([square], {square: unit}, {})
+        self.assertEqual(small["finishes"], {"FloorSmall": survey.RUB["FloorSmall"]})
+        self.assertEqual(small["kiln"][0][5:8], [410., 410., 250.])
+
     def test_finish_order(self):
         for family, rub in survey.RUB.items():
             self.assertEqual(survey.check_rub(family, dict(rub=rub.copy())), rub)
@@ -146,6 +153,17 @@ class RegisterTests(unittest.TestCase):
             paving.fit(slab, [("support", foot), ("brick", slab)])
         with self.assertRaises(ValueError):
             paving.fit(slab, [("support", foot), ("brick", paving.Box(1.1, 0, 0, 2, 2, 1))])
+
+    def test_seat_on_partial_bed(self):
+        import paving
+        room = paving.Box(0, 0, 0, 2, 2, 2)
+        floor = paving.Box(1.0013, 0, 0, 2, 2, 2)
+        seat = paving.Box(0, 0, 1, 1.001, 2, 2)
+        support = paving.Box(0, 0, 0, 1.0013, 2, 1)
+        parts = [("support", seat), ("floor", floor)]
+        with self.assertRaises(ValueError):
+            paving.fit(room, parts)
+        self.assertEqual(paving.fit(room, parts+[("lime", support)]), 4)
 
     def test_card_catalogue(self):
         root = Path(__file__).resolve().parent

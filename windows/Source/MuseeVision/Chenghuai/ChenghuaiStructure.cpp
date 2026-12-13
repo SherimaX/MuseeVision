@@ -122,7 +122,7 @@ namespace ChenghuaiActor
 		}
 		FString Survey(TEXT("# Chenghuai cut survey 1 | millimetres | triangle vertex order\n"));
 		FString Joints;
-		for (int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::FloorLarge, CB::RedPost, CB::NanmuPost, CB::RedLacquer, CB::Chestnut, CB::Nanmu})
+		for (int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::FloorLarge, CB::FloorSmall, CB::RedPost, CB::NanmuPost, CB::RedLacquer, CB::Chestnut, CB::Nanmu})
 		{
 			const bool bJoinery = Id == CB::RedLacquer || Id == CB::Chestnut || Id == CB::Nanmu;
 			if (bJoinery && !bGuide) { continue; }
@@ -691,7 +691,7 @@ void AChenghuaiStructure::BuildProcedural()
 		return true;
 	};
 #if WITH_EDITOR
-	for (const int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::FloorLarge, CB::RedPost, CB::NanmuPost})
+	for (const int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::FloorLarge, CB::FloorSmall, CB::RedPost, CB::NanmuPost})
 	{
 		if (Needed(PartComponent(Id)) && !CHA::ApplyCuts(Meshes, Id))
 		{

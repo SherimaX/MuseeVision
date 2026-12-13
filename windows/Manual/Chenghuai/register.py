@@ -43,7 +43,7 @@ def read_schedule(path):
 
 def read_stock(root, geometry):
     result, hashes = {}, {}
-    for family in ("Granite", "StepStone", "StoneKerb", "RedPost", "NanmuPost", "FloorLarge"):
+    for family in ("Granite", "StepStone", "StoneKerb", "RedPost", "NanmuPost", "FloorLarge", "FloorSmall"):
         path = root / family / f"{family}.stock.json"
         stock = read_json(path)
         hashes[family] = digest(path)
@@ -108,13 +108,13 @@ def summarise_stock(keys, stock, tree_ledger):
         "sources": len({p["source"] for p in pieces}),
         "trees": trees,
         "finishes": {f: RUB[f] for f in sorted({p["part"] for p in pieces
-                                                if p["material"] == "Jinzhuan"})},
+                                                if "kiln" in p})},
         "kiln": [
             [p["number"], p["seed"], *p["location_mm"], p["fired_face_mm"],
              *p["blank_mm"][:2], round(p["kiln"]["peak_c"], 1), round(p["kiln"]["grind"], 2),
              round(100*p["face_state"][3], 2), round(100*p["core_state"][3], 2),
              round(100*p["face_state"][1], 1), round(100*p["core_state"][1], 1)]
-            for p in pieces if p["material"] == "Jinzhuan"
+            for p in pieces if "kiln" in p
         ],
         "pieces": [[p["part"], p["number"], p["name"], p["material"], p["source"],
                     [round(v, 3) for v in p["blank_mm"]], p["finish"] if "finish" in p else p["cut"]]

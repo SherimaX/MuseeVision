@@ -66,9 +66,19 @@ namespace ChenghuaiBuild
 		TArray<FVector2D> Outline;  // radius and height above the square stone
 	};
 
+	/** Rooms are set out before laying. Gate drums and gallery posts
+	 * can be installed by different builders after the hall itself. */
+	struct FPavingField
+	{
+		int32 Part;
+		FBox Bounds;
+		double Module;
+	};
+
 	struct FChMeshes
 	{
 		TArray<FPostSeat> Seats;
+		TArray<FPavingField> Fields;
 		FPart Parts[PartCount];
 		FChMeshes()
 		{
