@@ -638,6 +638,21 @@ void AChenghuaiStructure::UpdateCourtExposure(float DeltaSeconds)
 			|| In(M - Chenghuai::EarX1, M - Chenghuai::EarX0, Chenghuai::EarN, Chenghuai::EarS)
 			|| In(Chenghuai::InW, Chenghuai::HouseInE, Chenghuai::InN, Chenghuai::RearRowFace)
 			|| In(Chenghuai::FlowerHallX0, Chenghuai::FlowerHallX1, Chenghuai::FlowerHallN, Chenghuai::FlowerHallS);
+		// A cold entry can spend several seconds sampling different cuts
+		// in one coarse mip. Give the nearby side rooms one finite request.
+		// Do not hold other wings' textures or pin the atlases permanently.
+		const bool bSide = bOnSite && Plan.Z > -1.5 && !bNearHall && bRoom;
+		if (bSide && !bSideRequested)
+		{
+			for (int32 Id : {CB::BrickFine, CB::FloorSmall, CB::RedPost})
+			{
+				if (UMaterialInterface* Facing = PartMaterials.IsValidIndex(Id) ? PartMaterials[Id].Get() : nullptr)
+				{
+					Facing->SetForceMipLevelsToBeResident(false, false, 12.f);
+				}
+			}
+		}
+		bSideRequested = bSide;
 		RoomTarget = bOnSite && bRoom && Plan.Z > -1.5 ? 1.f : 0.f;
 		if (bOnSite && !bRoom && Plan.Z > -1.5)
 		{

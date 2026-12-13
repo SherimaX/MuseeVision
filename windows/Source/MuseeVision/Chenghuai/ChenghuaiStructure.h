@@ -178,6 +178,7 @@ private:
 	float RoomWeight = 0.f;
 	bool bWasOutdoor = false;
 	bool bFloorRequested = false;
+	bool bSideRequested = false;
 	bool bInHallRange = false;
 	bool bOwnHallPreset = false;
 };
