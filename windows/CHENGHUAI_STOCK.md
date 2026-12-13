@@ -11,13 +11,13 @@ The formal house and its garden have different construction traditions. A [Beiji
 
 ## Reproducing the cut
 
-Use the UE 5.8 editor binaries built for this checkout, the local Content tree and the [Aevum quarry code](https://github.com/SherimaX/Aevum/tree/4eaf867/stone-fast/quarry). The geometry and the material script are versioned here. SourceArt, the PNGs and baked packages stay local. The following PowerShell example starts in the windows directory with a compiled editor. Set `$ue` to UnrealEditor-Cmd.exe and `$quarry` to the Aevum stone-fast/quarry directory. Use Aevum's CUDA Python environment.
+Use the UE 5.8 editor binaries built for this checkout, the local Content tree and the [Aevum quarry code](https://github.com/SherimaX/Aevum/tree/cb7bf05/stone-fast/quarry). The geometry and the material script are versioned here. SourceArt, the PNGs and baked packages stay local. The following PowerShell example starts in the windows directory with a compiled editor. Set `$ue` to UnrealEditor-Cmd.exe and `$quarry` to the Aevum stone-fast/quarry directory. Use Aevum's CUDA Python environment.
 
 ```powershell
 $project = "$PWD\MuseeVision.uproject"
 & $ue $project -run=pythonscript "-script=$PWD\Scripts\chenghuai_stock.py" -unattended -nop4
 if ($LASTEXITCODE) { throw 'Survey failed' }
-python "$quarry\stock.py" Saved/Chenghuai.stock StepStone --out Saved/Cuts --pixels 4096
+python "$quarry\stock.py" Saved/Chenghuai.stock StepStone --orders Manual/Chenghuai/step-use.json --out Saved/Cuts --pixels 4096 --fast-png
 if ($LASTEXITCODE) { throw 'Cut failed' }
 python "$quarry\stock.py" Saved/Chenghuai.stock StoneKerb --out Saved/Cuts --pixels 8192
 if ($LASTEXITCODE) { throw 'Coping failed' }
@@ -35,7 +35,7 @@ Each atlas texel is sampled at the corresponding 3D point in the measured solid.
 
 | Family | Aevum revision | Solids | Face mm per texel | UV body SHA-256 |
 | --- | --- | ---: | ---: | --- |
-| StepStone | 77bcd15 | 190 | 2.452 | ed1b5598a0ff01ece21e07bd5871462afa31250300440e22e44fa0181ec851e9 |
+| StepStone | cb7bf05 | 190 | 2.452 | ed1b5598a0ff01ece21e07bd5871462afa31250300440e22e44fa0181ec851e9 |
 | StoneKerb | dd15a76 | 1205 | 2.654 | 80b65d119e75543b59e90d593602b1544bd7b8c841e5767dd7ace81381353e89 |
 | Granite | 4eaf867 | 91 | 0.923 | 1f80a1dddba8f9d3f114f2f84924a08d45cdfb4237fc71df6cbf1c5d7b334cfb |
 | BankStone | 4eaf867 | 91 | 1.426 | aab39bf067ed0dd892262d8513e23fa05d96b08d0f4448560f8439ababe2b4a7 |
@@ -49,6 +49,14 @@ The [component drawings](https://www.sohu.com/a/473039110_121124384) help distin
 The 190 pieces include 42 treads, 20 aprons, 20 seats, 20 sloping curbs, 20 cheeks, 16 screen stones and 52 separate pointing and bedding pieces. The trial scored 6.8/10 against [the Beijing staircase](https://www.thepaper.cn/newsDetail_forward_24167257). The revised assembly reached 7.2. The 1920×1080 capped run produced 24 rendered and 48 displayed FPS. Compilation took 7.91 s, survey 11.34 s, cutting and export 1.49 s, baking 36.86 s and the game session 54.91 s including 28 s of capture. The bed of each step still showed a dark line.
 
 Leaving the bottom of each riser square and pointing the bed flush removed the line. Only the walking edge wears round. This raised the joint score to 7.5/10. Stages took 4.44 s to compile, 11.36 s to survey, 1.50 s to cut and export, 36.38 s to bake and 48.62 s in game including 20.7 s capture. GPU time was 10.11 ms at the same 24/48 FPS test cap. Weathering is still overly uniform.
+
+### T29 · Wear on the walking edges
+
+Read the [flight schedule](Manual/Chenghuai/step-use.json) against the survey. The first apron number locates each route. The two halves of a tread share one set of footfalls. On the four-step approach to the main hall, the highest predicted loss is 0.416 mm. At the short going on the entrance flight it reaches 0.826 mm. The stair geometry, 9 mm rounded edge, level bedding and the 52 lime fills are unchanged. The pressure and slip assumptions describe a design scenario. See the [cutting record](https://github.com/SherimaX/Aevum/blob/cb7bf05/UnrealTest/results/GROWN.md) for the control and the two solver checks.
+
+Judge the narrow return of light along the nose against [Prince Gong Mansion](https://www.thepaper.cn/newsDetail_forward_24167257). From a low angle, it now narrows and fades towards the curb. The larger surfaces still look too evenly mottled. **6.2/10** for the dressed surface, up from **6.0**. The joint and assembly scores above measure different features.
+
+A warm cut took 0.95 s and transfer took 0.54 s. Reimporting only the material took 11.54 s. The nine-camera RT session took 67.53 s, giving 80.56 s in all. A ten-camera comparison with repeated views and fixed exposure took 62.97 s before and 63.31 s after. Median GPU time was 9.64 and 9.87 ms at 30 rendered FPS, 1920 × 1080, hardware Lumen, RT shadows and frame generation off. Only the review cameras used the fixed meter.
 
 ## Platform
 
