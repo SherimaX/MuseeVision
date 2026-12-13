@@ -5,6 +5,24 @@ import math
 from pathlib import Path
 
 
+def validate_desk(cuts):
+    legs = [c for c in cuts if c["name"]=="Table round leg"]
+    ends = [c for c in cuts if c["name"]=="Table end rail"]
+    directions = {(-1,-1), (-1,1), (1,-1), (1,1)}
+    if (len(legs)!=4 or {tuple(c.get("outward_corner",[])) for c in legs}!=directions
+            or len({c["lower_mm"][2] for c in legs})!=1
+            or {(math.copysign(1,c["lower_mm"][0]), math.copysign(1,c["lower_mm"][1]))
+                for c in legs}!=directions):
+        raise ValueError("Expected four matched legs from one cross section")
+    for c in legs:
+        gap = c.get("stub_clearance_mm")
+        if (c.get("selection")!="outward quadrant" or not 0<=c.get("corner_error_deg", -1)<=5.
+                or c.get("stations",0)<2 or gap is None or not math.isfinite(gap) or gap<=0):
+            raise ValueError("Unverified pith direction or branch clearance")
+    if len(ends)!=2 or any(c.get("selection")!="radial ends" for c in ends):
+        raise ValueError("Expected two radial end rails")
+
+
 def validate(parts, assemblies):
     groups = {}
     for part in parts:
@@ -20,6 +38,8 @@ def validate(parts, assemblies):
                 or log["heartwood_margin_mm"]<0 or log["pith_margin_mm"]<=0
                 or log["count"]!=len(cuts) or len(cuts)!=len(assembly["members"])):
             raise ValueError("Wrong or inadequate log for "+room)
+        if assembly.get("style")=="desk":
+            validate_desk(cuts)
         trees.add(log["sha256"])
         blanks = []
         for item,cut in zip(assembly["members"], cuts,strict=True):
@@ -69,5 +89,7 @@ def schedule(pieces):
                          t["heartwood_margin_mm"],t["seed"],t["sha256"]])
             rooms.add(room)
         parts.append([room,p["member"],p["name"],"/".join(map(str,p["flitch"])),
-                      " × ".join(map(str,p["blank_mm"])),", ".join(map(str,p["lower_mm"]))])
+                      " × ".join(map(str,p["blank_mm"])),", ".join(map(str,p["lower_mm"])),
+                      p.get("selection","—"),p.get("corner_error_deg","—"),
+                      p.get("stub_clearance_mm","—")])
     return {"logs": logs, "parts": parts} if logs else None

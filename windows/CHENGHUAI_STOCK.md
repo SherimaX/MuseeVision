@@ -468,3 +468,9 @@ The matched 1080p hardware RT pass held its 30 FPS cap with a median
 steps plus 80.07 s of superseded work and a 96.86 s independent control.
 This is an intermediate material trial. The walking build needs its own
 4K check.
+
+## T35 · Matching the painting desk legs
+
+Use Aevum e2d7bbd for the Linchi and Linquan orders. All 109 parts use the existing face charts. Reimport only the Huali surfaces after validating the stock hash. The four legs of each desk come from a common stretch of stem, their pith directions turned towards the outside corners. Each end rail shows radial figure. The compiled material register lists corner error and stub clearance by member. The first four-way rip exposed a knot beneath a knee. Grade each blank against its actual parent log before accepting the cut.
+
+Seven comparison views per side, t35clearBase and t35clearNew, plus the t35pairBase control. 6.1/10, up from 6.0. The grading is visible close to the legs and rim. Bright window light still washes out the wood. The 1080p hardware RT trial held the test cap of 30 FPS. GPU times were 11.93 and 10.31 ms in the paired run. Recut 3.704 s on first use or 0.332 s warm. Allow 0.38 s for transfer, 11.92 s for import and 90.25 s for both sets of views including startup and the live package reload. This is a workshop run. The T33 walk remains frozen.

@@ -2,7 +2,7 @@
 import copy
 import unittest
 
-from furniture import validate,schedule
+from furniture import validate,schedule,validate_desk
 
 
 class BoardTest(unittest.TestCase):
@@ -42,3 +42,18 @@ class BoardTest(unittest.TestCase):
         self.cuts[1]["tree"] = {**self.cuts[0]["tree"],"sha256":"c"*64}
         with self.assertRaisesRegex(ValueError,"Stale"):
             validate(self.cuts,self.orders)
+
+    def test_desk_grading(self):
+        legs = [dict(name="Table round leg", selection="outward quadrant",
+                     outward_corner=[i,j], lower_mm=[-i*64.,-j*64.,800.],
+                     stations=2, corner_error_deg=1.3, stub_clearance_mm=4.85)
+                for i in (-1,1) for j in (-1,1)]
+        cuts = legs + [dict(name="Table end rail",selection="radial ends") for _ in range(2)]
+        validate_desk(cuts)
+        for key,value in (("outward_corner",[1,1]), ("corner_error_deg",5.001),
+                          ("stub_clearance_mm",0.), ("lower_mm",[64.,64.,960.]),
+                          ("stations",1), ("selection","flat")):
+            with self.subTest(field=key), self.assertRaises(ValueError):
+                validate_desk([{**legs[0],key:value}]+cuts[1:])
+        with self.assertRaisesRegex(ValueError,"end rails"):
+            validate_desk(cuts[:-1])
