@@ -220,6 +220,7 @@ namespace ChenghuaiHouse
 		H.bPainted = true; H.PaintRow = 3;
 		H.FloorPart = CB::FloorSmall;
 		H.FloorModule = ChenghuaiFloor::SquareModule;
+		H.bStaggerPaving = true;
 		H.PlatformFront = -0.1; H.PlatformBack = 1.4;
 		return H;
 	}
@@ -729,7 +730,7 @@ namespace ChenghuaiHouse
 			auto Pave = [&](double XA, double YA, double XB, double YB, double Z0, double Z1)
 			{
 				const FBox Bed(FVector(FMath::Min(X(XA), X(XB)), YA, Z0), FVector(FMath::Max(X(XA), X(XB)), YB, Z1));
-				Out.Fields.Add(CB::FPavingField{CB::FloorSmall, Bed, ChenghuaiFloor::SquareModule});
+				Out.Fields.Add(CB::FPavingField{CB::FloorSmall, Bed, ChenghuaiFloor::SquareModule, CB::EPavingBond::AlongY});
 			};
 			Box(CB::BrickFine, -16.4, -43.0, -14.9, -41.35, -0.1, 0.33, TEXT("Gallery platform"));
 			Box(CB::StoneKerb, -14.95, -43.0, -14.85, -41.35, -0.05, 0.45, TEXT("Gallery kerb"));

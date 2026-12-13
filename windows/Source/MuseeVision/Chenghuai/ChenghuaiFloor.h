@@ -12,10 +12,13 @@ namespace ChenghuaiFloor
 	constexpr double SquareModule = 0.410;   // Shoukang's north rooms, 方砖
 	struct FRun { double First, Last; };
 
-	// The two edge cuts share the remainder equally. No sliver course.
-	inline TArray<FRun> Courses(double Start, double End, double Pitch, double Joint)
+	// Start a course at its centre. The extra brick puts the next
+	// course half a pitch out of phase across a covered gallery.
+	inline TArray<FRun> Courses(double Start, double End, double Pitch, double Joint, bool bOffset = false)
 	{
-		const int32 N = FMath::Max(1, FMath::CeilToInt((End - Start - 1.e-7) / Pitch));
+		int32 N = FMath::Max(1, FMath::CeilToInt((End - Start - 1.e-7) / Pitch));
+		// Keep one-piece returns and avoid fragile strips at a kerb.
+		if (bOffset && N > 1 && End - Start - (N - 1) * Pitch > 0.4 * Pitch) { ++N; }
 		const double Centre = (Start + End) * 0.5;
 		TArray<FRun> Runs;
 		for (int32 I = 0; I < N; ++I)
@@ -138,29 +141,40 @@ namespace ChenghuaiFloor
 		// the main floor. Carry that joint through the two ear rooms.
 		constexpr double Joint = 0.010 / 14.0;
 		const double Pitch = Area.Module + Joint;
-		const TArray<FRun> Columns = Courses(Lo.X, Hi.X, Pitch, Joint);
-		const TArray<FRun> Rows = Courses(Lo.Y, Hi.Y, Pitch, Joint);
+		// Continuous joints run across the walk. Alternate the short
+		// joints along its length. Rooms keep the straight grid.
+		const bool bTranspose = Area.Bond == CB::EPavingBond::AlongY;
+		const FVector A0 = bTranspose ? FVector(Lo.Y, Lo.X, Lo.Z) : Lo;
+		const FVector A1 = bTranspose ? FVector(Hi.Y, Hi.X, Hi.Z) : Hi;
+		const TArray<FRun> Columns = Courses(A0.X, A1.X, Pitch, Joint);
+		const TArray<FRun> Rows = Courses(A0.Y, A1.Y, Pitch, Joint);
+		const TArray<FRun> Half = Area.Bond == CB::EPavingBond::Straight
+			? TArray<FRun>() : Courses(A0.Y, A1.Y, Pitch, Joint, true);
 		auto Set = [&](double A, double B, double C, double D, bool bJoint)
 		{
 			// Scrape the squeezed oil paste and wet-grind the laid field
 			// as one face. The remaining local relief comes from the cut.
-			const FBox Tile(FVector(A, C, Bed), FVector(B, D, Hi.Z));
+			const FBox Tile = bTranspose ? FBox(FVector(C, A, Bed), FVector(D, B, Hi.Z))
+				: FBox(FVector(A, C, Bed), FVector(B, D, Hi.Z));
 			Fit(Floor, bJoint ? TEXT("Oil putty") : Brick, Tile, Holes);
 		};
-		double Start = Lo.X;
+		double Start = A0.X;
+		int32 Index = 0;
 		for (const FRun& Column : Columns)
 		{
-			Set(Start, Column.First, Lo.Y, Hi.Y, true);
-			double From = Lo.Y;
-			for (const FRun& Row : Rows)
+			Set(Start, Column.First, A0.Y, A1.Y, true);
+			double From = A0.Y;
+			const TArray<FRun>& Course = Index % 2 && Half.Num() ? Half : Rows;
+			++Index;
+			for (const FRun& Row : Course)
 			{
 				Set(Column.First, Column.Last, From, Row.First, true);
 				Set(Column.First, Column.Last, Row.First, Row.Last, false);
 				From = Row.Last;
 			}
-			Set(Column.First, Column.Last, From, Hi.Y, true);
+			Set(Column.First, Column.Last, From, A1.Y, true);
 			Start = Column.Last;
 		}
-		Set(Start, Hi.X, Lo.Y, Hi.Y, true);
+		Set(Start, A1.X, A0.Y, A1.Y, true);
 	}
 }

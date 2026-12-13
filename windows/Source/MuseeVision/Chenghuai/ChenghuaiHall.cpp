@@ -1568,7 +1568,12 @@ namespace ChenghuaiHall
 			FBox Bed(ForceInit);
 			Bed += H.L.P(H.PlatformU0 + KerbW, H.PlatformFront + KerbW, H.Floor - KerbDepth(H) + 0.002);
 			Bed += H.L.P(H.PlatformU1 - KerbW, H.PlatformBack - KerbW, H.Floor - 0.002);
-			Out.Fields.Add(CB::FPavingField{H.FloorPart, Bed, H.FloorModule});
+			CB::FPavingField Field{H.FloorPart, Bed, H.FloorModule};
+			if (H.bStaggerPaving)
+			{
+				Field.Bond = FMath::Abs(H.L.U.X) > 0.5 ? CB::EPavingBond::AlongX : CB::EPavingBond::AlongY;
+			}
+			Out.Fields.Add(Field);
 		}
 	}
 }

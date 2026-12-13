@@ -166,6 +166,22 @@ class RegisterTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             paving.fit(slab, [("support", foot), ("brick", paving.Box(1.1, 0, 0, 2, 2, 1))])
 
+    def test_gallery_cross_joints(self):
+        import paving
+        f = paving.FIELDS["FloorSmall"][5]
+        mid = (f.y + f.Y)/2
+        pitch = 410 + paving.JOINT_MM
+        def seam(i, y):
+            x = f.x + (f.X-f.x)*i/12
+            return paving.Box(x, y-paving.JOINT_MM/2, f.z, x+350, y+paving.JOINT_MM/2, f.Z)
+        whole = [seam(i, mid) for i in range(0, 12, 2)]
+        half = [seam(i, mid+pitch*s) for i in range(1, 12, 2) for s in (-.5, .5)]
+        paving.inspect_bond(f, whole + half)
+        with self.assertRaises(ValueError):
+            paving.inspect_bond(f, whole + [seam(i, mid) for i in range(1, 12, 2)])
+        with self.assertRaises(ValueError):
+            paving.inspect_bond(f, whole + half[:-1])
+
     def test_seat_on_partial_bed(self):
         import paving
         room = paving.Box(0, 0, 0, 2, 2, 2)

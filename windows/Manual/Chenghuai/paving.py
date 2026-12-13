@@ -93,6 +93,40 @@ FIELDS = {
 }
 
 
+# Measured number of transverse courses and first full joint count.
+# The short, single-paver returns have no interior joints across the walk.
+GALLERIES = dict(zip(FIELDS["FloorSmall"][5:15], [
+    (12, 1), (12, 1), (2, 0), (2, 0),
+    (4, 3), (5, 3), (4, 0), (4, 3), (5, 3), (4, 0),
+]))
+
+
+def inspect_bond(field, joints, seats=()):
+    if field not in GALLERIES:
+        return
+    n, first = GALLERIES[field]
+    along_x = field.X-field.x > field.Y-field.y
+    def local(b):
+        return (b.x, b.X, b.y, b.Y) if along_x else (b.y, b.Y, b.x, b.X)
+    start, stop, lo, hi = local(field)
+    pitch = 410.+JOINT_MM
+    cross = [local(b) for b in joints]
+    for row in range(n):
+        probe = start+(row+.5)*(stop-start)/n
+        # Intersect the paste, not the paving module generator. Skip the
+        # half joints against the kerb and count a cut across two faces once.
+        actual = sorted({(x+y)/2. for a, b, x, y in cross
+                         if a < probe < b and abs(y-x-JOINT_MM) < .001})
+        count = first + (row % 2 if first else 0)
+        expected = [(lo+hi)/2. + (i-(count-1)/2.)*pitch for i in range(count)]
+        # Do not expect a trace where a drum or a wall replaces the paste.
+        covered = [local(b) for b in seats if b.Z > field.Z-60.]
+        expected = [u for u in expected if not any(a <= probe <= b and x <= u <= y
+                                                   for a, b, x, y in covered)]
+        check(len(actual) == len(expected) and all(abs(u-v) < .001 for u, v in zip(actual, expected)),
+              f"Wrong bond at {field.x}, {field.y}, course {row+1}: {actual}")
+
+
 def solids(path, family):
     raw = path.read_bytes()
     header = re.compile(rb"^piece\|"+family.encode()+rb"\|(\d+)\|([^|]+)\|(\d+)\r?\n", re.M)
@@ -200,7 +234,9 @@ def inspect(saved, source, family="FloorLarge"):
             w = row["fired_face_mm"]
             check(w in ((500., 565.) if depth == 80 else (410.,)), f"Unspecified face {key}")
             # Short stock at a wall, drum or column must touch a socket.
-            minimum = w*.5
+            # A half bond ends with matched cuts on the two sides of a walk.
+            gallery = depth == 60 and field in GALLERIES
+            minimum = w*(.2 if gallery else .5)
             if depth == 60 and any(not (x.X < bounds.x or x.x > bounds.X or x.Y < bounds.y or
                                         x.y > bounds.Y or x.Z <= bounds.z or x.z >= bounds.Z)
                                    for x in obstructions):
@@ -230,6 +266,8 @@ def inspect(saved, source, family="FloorLarge"):
             if name == brick:
                 bricks += 1
                 notched += len(boxes) > 1
+        inspect_bond(field, [b for label, b in objects if label == "Oil putty"],
+                     [b for label, b in objects if label == "support"])
         cells = fit(field, objects)
         print(f"{(field.X+field.x)/2:g} mm axis | {bricks} bricks | {notched} returns | "
               f"{sockets} supports | {area/1.e6:.3f} m2 | {cells} volumes")
@@ -250,5 +288,5 @@ if __name__ == "__main__":
         if family == "FloorLarge":
             check(totals == dict(rooms=3, bricks=366, returns=32, supports=11), f"Check room revision {totals}")
         else:
-            check(totals == dict(rooms=16, bricks=2253, returns=129, supports=59), f"Check gallery revision {totals}")
+            check(totals == dict(rooms=16, bricks=2273, returns=129, supports=59), f"Check gallery revision {totals}")
         print(f"{family} passed {dict(totals)}")

@@ -66,6 +66,8 @@ namespace ChenghuaiBuild
 		TArray<FVector2D> Outline;  // radius and height above the square stone
 	};
 
+	enum class EPavingBond : uint8 { Straight, AlongX, AlongY };
+
 	/** Rooms are set out before laying. Gate drums and gallery posts
 	 * can be installed by different builders after the hall itself. */
 	struct FPavingField
@@ -73,6 +75,7 @@ namespace ChenghuaiBuild
 		int32 Part;
 		FBox Bounds;
 		double Module;
+		EPavingBond Bond = EPavingBond::Straight;
 	};
 
 	struct FChMeshes

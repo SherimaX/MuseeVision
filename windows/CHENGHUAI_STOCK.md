@@ -226,3 +226,11 @@ Three earlier finish trials were rejected, each compared with T14 in four views.
 ### T14c · The exposed arris
 
 The joint stays 0.714 mm. More putty is caught where a grain has broken from the dressed edge. Compare the [worn arrises at the Imperial Ancestral Temple](https://www.beijing.gov.cn/tsbj/sys/wx/202604/t20260402_4573590.html). At the entrance the line is clearer in reflection. In the rear room some straight runs still look mechanical. **6.5/10** for the secondary floors. Cut 6.53 s, import and 4 RT views 32.93 s, total 39.46 s. Median 30 FPS capped, GPU 10.39 ms.
+
+### T15 · The covered walks
+
+[The covered walk at Leshou Hall](https://www.dpm.org.cn/explore/building/236470.html) has staggered paving. On the long walks and the deeper turns leave the cross joint continuous and shift the short joints half a pitch every other course. Both end pieces share the cut evenly. One-piece returns at the steps are intact. This is a reading of the photograph, not a measured reproduction of that building.
+
+The secondary schedule now has 2,273 fired bricks, 2,598 putty groups and 54 bed groups. All 2,121 bricks outside the ten walks and returns match the previous cut by location and complete firing record. All nine main-hall exports match T11 byte for byte. Check transverse cuts through every course, excluding the seats that interrupt the putty. The full 19-field volume audit passed, as did 18 guide tests and 43 grower tests. Paving was the only mesh rebaked. The level, frame, structure, roof and glass hashes were unchanged.
+
+**6.6/10** for the secondary floors, up from 6.5. The stagger reads in the reflected light along the walk. The lines are still too even and hard to see on the turns. Edit 0.04 s, compile 8.42 s, survey 13.46 s, cut 7.20 s, import and paving bake 34.36 s, cold RT run 76.13 s including seven diagnostic views of the window corners. Total 139.61 s for 13 views. Median 29.9 FPS at a 30 FPS cap, GPU 10.39 ms, 1920 × 1080.
