@@ -77,9 +77,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Musee|Chenghuai")
 	static TArray<FVector2D> GetPondOutline();
 
-	/** Masonry, stone and floors (collision). */
+	/** Masonry and stone (collision). */
 	UPROPERTY(VisibleAnywhere, Category = "Musee")
 	TObjectPtr<UProceduralMeshComponent> Structure;
+
+	/** Cut bricks and their bedding (collision). Can be baked independently of the walls. */
+	UPROPERTY(VisibleAnywhere, Category = "Musee")
+	TObjectPtr<UProceduralMeshComponent> Paving;
 
 	/** Timber, paper, brass, plaques (collision). */
 	UPROPERTY(VisibleAnywhere, Category = "Musee")
@@ -160,6 +164,7 @@ public:
 private:
 	void Build();
 	void BuildProcedural();
+	UProceduralMeshComponent* PartComponent(int32 Part) const;
 	void ApplyMaterials();
 	void PlaceLights();
 	void UpdateLights(float Daylight);

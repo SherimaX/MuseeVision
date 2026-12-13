@@ -158,7 +158,7 @@ def main(argv):
         if not before:
             raise RuntimeError("First run a complete structure bake")
         procs = {c.get_name(): c for c in todo[0].get_components_by_class(unreal.ProceduralMeshComponent)}
-        available = {"Frame", "Structure", "Roof", "Glass"} & set(procs)
+        available = {"Frame", "Structure", "Paving", "Roof", "Glass"} & set(procs)
         if selected - available:
             raise RuntimeError(f"Unknown mesh selection {selected - available}, expected {available}")
         for key in available - selected:

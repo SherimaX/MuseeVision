@@ -158,20 +158,22 @@ namespace ChenghuaiActor
 	}
 #endif
 
-	/** Which component a part goes in: 0 Structure, 1 Frame, 2 Roof, 3 Glass, 5 Guard. */
-	int32 ComponentOf(int32 Part)
+	enum class EGroup : uint8 { Structure, Paving, Frame, Roof, Glass, Guard };
+
+	EGroup ComponentOf(int32 Part)
 	{
-		if (Part <= CB::Engraved) { return 0; }
-		if (Part <= CB::LanternSilk || Part == CB::RedPost || Part == CB::NanmuPost) { return 1; }
-		if (Part <= CB::Ridges) { return 2; }
-		if (Part == CB::Glass) { return 3; }
-		return 5;
+		if (Part == CB::FloorLarge || Part == CB::FloorSmall) { return EGroup::Paving; }
+		if (Part <= CB::Engraved) { return EGroup::Structure; }
+		if (Part <= CB::LanternSilk || Part == CB::RedPost || Part == CB::NanmuPost) { return EGroup::Frame; }
+		if (Part <= CB::Ridges) { return EGroup::Roof; }
+		if (Part == CB::Glass) { return EGroup::Glass; }
+		return EGroup::Guard;
 	}
 
 	/** Its section index in that component. */
 	int32 SectionOf(int32 Part)
 	{
-		const int32 C = ComponentOf(Part);
+		const EGroup C = ComponentOf(Part);
 		int32 First = 0;
 		for (int32 p = 0; p < Part; ++p) { if (ComponentOf(p) == C) { ++First; } }
 		return First;
@@ -308,6 +310,7 @@ AChenghuaiStructure::AChenghuaiStructure()
 		return Component;
 	};
 	Structure = Make(TEXT("Structure"), true);
+	Paving = Make(TEXT("Paving"), true);
 	Frame = Make(TEXT("Frame"), true);
 	Roof = Make(TEXT("Roof"), false);
 	Glass = Make(TEXT("Glass"), false);
@@ -408,7 +411,7 @@ AChenghuaiStructure::AChenghuaiStructure()
 	{
 		FString F = Stone;
 		if (p == CB::PlasterWhite || p == CB::PlasterRoom || p == CB::Paper) { F = Plaster; }
-		else if (CHA::ComponentOf(p) == 1) { F = Timber; }
+		else if (CHA::ComponentOf(p) == CHA::EGroup::Frame) { F = Timber; }
 		else if (p == CB::Tiles) { F = Tile; }
 		else if (p == CB::RoofMortar || p == CB::Ridges) { F = Coping; }
 		else if (p == CB::Glass) { F = Glass0; }
@@ -656,43 +659,73 @@ double AChenghuaiStructure::RebuildLive()
 	return (FPlatformTime::Seconds() - T0) * 1000.0;
 }
 
+UProceduralMeshComponent* AChenghuaiStructure::PartComponent(int32 Part) const
+{
+	switch (CHA::ComponentOf(Part))
+	{
+	case CHA::EGroup::Structure: return Structure.Get();
+	case CHA::EGroup::Paving: return Paving.Get();
+	case CHA::EGroup::Frame: return Frame.Get();
+	case CHA::EGroup::Roof: return Roof.Get();
+	case CHA::EGroup::Glass: return Glass.Get();
+	case CHA::EGroup::Guard: return Guard.Get();
+	}
+	checkNoEntry();
+	return nullptr;
+}
+
 void AChenghuaiStructure::BuildProcedural()
 {
 	CB::FChMeshes Meshes = CB::BuildMeshes();
+	// A selective mesh round tags the other render groups just for
+	// the commandlet. Keep the shared layout, but avoid creating those
+	// sections and cooking their collision. Water and guards normally
+	// carry NoBake even in a complete build and must stay procedural.
+	const auto Needed = [this](UProceduralMeshComponent* Group)
+	{
+		if (!Group) { return false; }
+		if (Group == Water || Group == Guard) { return true; }
+#if WITH_EDITOR
+		if (IsRunningCommandlet() && Group->ComponentHasTag(MuseeBake::NoBakeTag())) { return false; }
+#endif
+		return true;
+	};
 #if WITH_EDITOR
 	for (const int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::FloorLarge, CB::RedPost, CB::NanmuPost})
 	{
-		if (!CHA::ApplyCuts(Meshes, Id))
+		if (Needed(PartComponent(Id)) && !CHA::ApplyCuts(Meshes, Id))
 		{
 			UE_LOG(LogMusee, Error, TEXT("Stale Aevum cuts for %s. Regenerate from the measured survey."), CHA::PartNames[Id]);
 			return;
 		}
 	}
 #endif
-	UProceduralMeshComponent* Components[6] = {Structure.Get(), Frame.Get(), Roof.Get(), Glass.Get(), Water.Get(), Guard.Get()};
-	for (UProceduralMeshComponent* Component : Components)
+	for (UProceduralMeshComponent* Component : {Structure.Get(), Paving.Get(), Frame.Get(), Roof.Get(), Glass.Get(), Water.Get(), Guard.Get()})
 	{
-		if (Component) { Component->ClearAllMeshSections(); }
+		if (Needed(Component)) { Component->ClearAllMeshSections(); }
 	}
 	for (int32 p = 0; p < CB::PartCount; ++p)
 	{
-		const int32 C = CHA::ComponentOf(p);
-		if (UProceduralMeshComponent* Component = Components[C]) { Meshes[p].M.Write(Component, CHA::SectionOf(p), C == 0 || C == 1 || C == 5); }
+		UProceduralMeshComponent* Component = PartComponent(p);
+		if (Needed(Component))
+		{
+			const bool bCollision = Component == Structure || Component == Paving || Component == Frame || Component == Guard;
+			Meshes[p].M.Write(Component, CHA::SectionOf(p), bCollision);
+		}
 	}
 	if (Water) { ChenghuaiWater::BuildWater().Write(Water, 0, false); }
 }
 
 void AChenghuaiStructure::ApplyMaterials()
 {
-	UProceduralMeshComponent* Components[6] = {Structure.Get(), Frame.Get(), Roof.Get(), Glass.Get(), Water.Get(), Guard.Get()};
 	UMaterialInterface* Last = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Museum/Materials/M_Plaster.M_Plaster"))).LoadSynchronous();
 	for (int32 p = 0; p < CB::PartCount; ++p)
 	{
 		UMaterialInterface* M = PartMaterials.IsValidIndex(p) ? PartMaterials[p].LoadSynchronous() : nullptr;
 		if (!M && Fallbacks.IsValidIndex(p)) { M = Fallbacks[p].LoadSynchronous(); }
 		if (!M) { M = Last; }
-		const int32 C = CHA::ComponentOf(p);
-		if (Components[C] && M) { Components[C]->SetMaterial(CHA::SectionOf(p), M); }
+		UProceduralMeshComponent* Component = PartComponent(p);
+		if (Component && M) { Component->SetMaterial(CHA::SectionOf(p), M); }
 	}
 	if (Water)
 	{
