@@ -806,6 +806,28 @@
       ]
     },
     {
+      "id": "stair-return",
+      "category": "Stone",
+      "zh": "水阶东侧收口石",
+      "name": "Jinshan granite · stair return",
+      "state": "Grown",
+      "at": "East of the two water steps, where the level terrace meets the bank",
+      "detail": "The nine-sided stone follows the adjacent boulder. A 12 mm gap separates it from both the upper tread and the terrace. Its footprint is 0.102 m². The nearest point of the surveyed rock lies at least 14.6 mm beyond it over the height of the piece.",
+      "finish": "The top falls 180 mm per metre towards the pond and rises 35 mm per metre to the east. Three shallow cuts soften the perimeter. The dimensions follow this opening.",
+      "sections": [
+        "Granite"
+      ],
+      "items": "^Water stair return$",
+      "stock": [
+        "Jinshan"
+      ],
+      "sources": [
+        "su_pond",
+        "jinshan",
+        "su_cut"
+      ]
+    },
+    {
       "id": "blue",
       "category": "Stone",
       "zh": "青石",

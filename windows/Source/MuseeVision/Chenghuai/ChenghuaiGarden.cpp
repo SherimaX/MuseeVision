@@ -442,6 +442,47 @@ namespace ChenghuaiGardenBuild
 		}
 	}
 
+	/** One raking return where the east end of the stair meets the broken
+	 * bank. The short facets fit the surveyed rock, with a 12 mm open margin
+	 * to the terrace and stair. Dimensions below are offsets in millimetres. */
+	void WaterStairReturn(Kit::FPart& G)
+	{
+		const FVector2D Origin(CH::WaterStairX + CH::WaterStairHalf, CH::TerraceY1);
+		const FVector2D Rim[] = {
+			{12, 32}, {29, 12}, {297, 12}, {331, 51}, {331, 278}, {301, 303}, {92, 360}, {35, 370}, {12, 318}
+		};
+		const FVector2D Centre(163, 172);
+		const FVector2D Fall(0.035, -0.18);
+		G.Begin(TEXT("Water stair return"));
+		auto& M = G.M;
+		auto Ring = [&](double Inset, double Drop, bool bFoot = false)
+		{
+			TArray<FVector> Row;
+			for (const FVector2D& P : Rim)
+			{
+				const FVector2D Q = P + Inset * (Centre - P);
+				const double Z = bFoot ? -130.0 : 128.0 + FVector2D::DotProduct(Fall, Q) - Drop;
+				Row.Emplace(Origin + Q * 0.001, Z * 0.001);
+			}
+			return Row;
+		};
+		TArray<FVector> Low = Ring(0.0, 0.0, true);
+		M.Poly(Low, -Kit::Zenith);
+		// Three shallow planes break the edge. Keep the contact under the soil horizontal.
+		for (const FVector2D Cut : {FVector2D(0.0, 16.0), FVector2D(0.016, 7.0), FVector2D(0.044, 2.0), FVector2D(0.095, 0.0)})
+		{
+			TArray<FVector> High = Ring(Cut.X, Cut.Y);
+			for (int32 I = 0; I < Low.Num(); ++I)
+			{
+				const int32 J = (I + 1) % Low.Num();
+				const FVector Normal = FVector::CrossProduct(Low[J] - Low[I], High[I] - Low[I]).GetSafeNormal();
+				M.Rect(Low[I], Low[J], High[J], High[I], Normal);
+			}
+			Low = MoveTemp(High);
+		}
+		M.Poly(Low, FVector(-Fall, 1.0).GetSafeNormal());
+	}
+
 	/** The flower hall's 月台. A packed core bears the paving. Each side has a
 	 * footing, a retaining course (侧塘) and a cap (阶沿). Stagger the heads
 	 * of successive courses and keep the middle cap wider than the stair. */
@@ -518,6 +559,7 @@ namespace ChenghuaiGardenBuild
 		Lime(Right, Right + Joint, North, South, 0.17, 0.2995);
 		Lime(Left, Right, Mid - 0.5 * Joint, Mid + 0.5 * Joint, 0.17, 0.2995);
 		Lime(Left - Joint, Right + Joint, South, South + Joint, 0.17, 0.2995);
+		WaterStairReturn(G);
 	}
 
 	/**

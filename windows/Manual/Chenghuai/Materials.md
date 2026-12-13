@@ -2,7 +2,7 @@
 
 The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.
 
-2026-12-12  ·  T20 · The terrace and water stair  ·  109 entries
+2026-12-12  ·  T20 · The terrace and water stair  ·  110 entries
 
 The interactive field guide includes locations, bindings, tree records, stock and references. Generate it from the two surveys using [the build notes](README.md).
 
@@ -61,6 +61,7 @@ The interactive field guide includes locations, bindings, tree records, stock an
 | 金山花岗石 · Jinshan granite | Grown | Suzhou garden bridge, decks, landings, pier caps and piers |
 | 花厅月台 · Flower hall terrace · Jinshan granite | Grown | Between the open middle bay and the pond stair, reached by pebble paths on either side |
 | 花厅水阶 · Jinshan granite · water stair | Grown | Centre of the flower hall terrace, looking south over the pond |
+| 水阶东侧收口石 · Jinshan granite · stair return | Grown | East of the two water steps, where the level terrace meets the bank |
 | 青石 · Blue-grey stone | Proxy | Garden paths, pavilion base, floors and platforms |
 | 镇纸 · Stone paperweights | Proxy | Writing surfaces |
 | 太湖石 · Taihu limestone | Proxy | Rockery, waterside stones, Shixiong 石兄 and the altar specimen |

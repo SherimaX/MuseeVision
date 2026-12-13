@@ -37,7 +37,7 @@ Each atlas texel is sampled at the corresponding 3D point in the measured solid.
 | --- | --- | ---: | ---: | --- |
 | StepStone | 77bcd15 | 190 | 2.452 | ed1b5598a0ff01ece21e07bd5871462afa31250300440e22e44fa0181ec851e9 |
 | StoneKerb | dd15a76 | 1205 | 2.654 | 80b65d119e75543b59e90d593602b1544bd7b8c841e5767dd7ace81381353e89 |
-| Granite | 2f36a59 | 82 | 0.895 | f81c418e25872c27877f9c41cf67a5797fe231a679ceaa11c486a42fbdfcb693 |
+| Granite | 2f36a59 | 83 | 0.895 | 1ae74342bbe3d50d4a527f059f8b2281b1ceb826d705dd2ab0dc3560f90e315f |
 
 Round scores and timings are in [the Aevum experiment log](https://github.com/SherimaX/Aevum/blob/codex/aevum-grown-20261212/UnrealTest/results/GROWN.md). The initial independent survey took 11.37 s and produced a byte-identical 17,288,818 byte survey to the in-bake version without loading the museum map or replacing a mesh.
 
@@ -342,3 +342,11 @@ Compared with [the stone landing on Tiger Hill](https://www.klook.com/en-SG/acti
 12 views with hardware RT at 1920 × 1080 and DLSS Quality, 30 FPS cap. 29.3 FPS rendered and displayed, median GPU 11.79 ms. Edit 0.02 s, compile 18.03 s, measure 20.28 s, grow and export 4.85 s, verified transfer 4.11 s, import and mesh 38.59 s, game 108.82 s with 48.2 s of capture. About 194.7 s total plus 24.57 s for a separate collision reload. Other Unreal work overlapped startup.
 
 The first 1080p view from behind the doors lost much of the joint detail near the centre. A separate 3840 × 2160 check resolved the granite across the same area. The green gap beside the steps was still present, including from directly above. Six 4K views took 90.08 s including 46.5 s of capture, median 12 rendered and 24 presented FPS at a 24 FPS cap, GPU 21.52 ms. Neither cap is a gameplay benchmark.
+
+## T20f · East return at the water stair
+
+Take the shape of the adjoining rock before cutting the return. [Suzhou's garden bureau](https://ylj.suzhou.gov.cn/szsylj/ylwh/201903/e4c58ee8bdc846df95bb493cf544727c.shtml) describes meeting formal masonry with broken rock at waterside buildings. Here a small raking stone occupies the opening to the right as seen from the pond. Its surface falls to the pond, well below the upper tread. The 358 × 319 × 263.1 mm blank starts a tenth Jinshan block. Its nine-sided footprint measures 0.102 m². The largest plan envelope of the local bank triangles between −150 and 149 mm clears the return by 14.6 mm or more. Both open margins are 12 mm. All 129 mesh edges occur twice.
+
+The east corner went from **3.5 to 4.4/10** against [the Pingjiang bank](https://k.sina.cn/article_6001412643_165b64a23001009rmx.html) and [the Tiger Hill stair](https://www.klook.com/en-SG/activity/12527-tiger-hill-ticket-suzhou-hangzhou/). Less flat ground is visible. Too much of the exposed edge still looks like a small extra tread. The first two views streamed some surrounding ground or rock late. The low and oblique views show the same problem with the bank fully resolved.
+
+Seven fixed 4K hardware RT views at a 24 FPS cap and DLSS Quality. Median 13.4 FPS rendered, 24 presented, GPU 21.89 ms. Source transfer 0.01 s, compile 7.89 s, survey 16.21 s, grow and export 4.41 s including 0.473 s for growth and mapping, transfer 3.66 s, material and mesh 35.11 s, game 97.05 s with 42.5 s of shots. About 164.3 s of work plus a separate 19.01 s saved collision check and GPU queue time. The 82 existing quarry and joint records, three walking lanes and six other packages passed.

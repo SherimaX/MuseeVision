@@ -1,7 +1,7 @@
 """Regression examples for the flower hall stair and pond edge."""
 from pathlib import Path
 import unittest
-from water_stair import check_bank, check_masonry, check_pond_order, check_stair_stock, check_terrace, survey
+from water_stair import check_bank, check_masonry, check_pond_order, check_return, check_stair_stock, check_terrace, survey
 
 
 def row(item, x0, y0, x1, y1, z1):
@@ -44,6 +44,17 @@ class WaterStair(unittest.TestCase):
                 check_bank([dict(p, **change) if i == 1 else p for i, p in enumerate(self.rows)])
 
 
+    def test_east_return(self):
+        part = dict(row("Water stair return", 11412, -53688, 11731, -53330, 133),
+                    part="Granite", triangles=86, z0=-130)
+        self.assertEqual(check_return([part])["returns"], 1)
+        for change in [dict(closed=0), dict(part="BlueStone"), dict(x0=11380),
+                       dict(y0=-53730), dict(z1=200), dict(z0=3)]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check_return([dict(part, **change)])
+        with self.assertRaises(ValueError):
+            check_return([part, part])
+
     def test_tread_source_and_allowance(self):
         high = dict(name="Terrace step", material="Jinshan", source="Jinshan_Granite_6", seed=42,
                     concentration=1.01, blank_mm=[1500., 297., 228.], bed_mm=407.5, kerf_mm=4.5)
@@ -81,6 +92,7 @@ class SurveyedTerrace(unittest.TestCase):
     def test_masonry(self):
         self.assertEqual(check_masonry(self.rows)["dressed_blocks"], 4)
         self.assertEqual(check_terrace(self.rows)["stones"], 23)
+        self.assertEqual(check_return(self.rows)["returns"], 1)
 
     def test_footing_intrusion(self):
         rows = [dict(r, y0=-55200.) if r["item"] == "Terrace footing" and abs(float(r["y0"])+55150.) < .05

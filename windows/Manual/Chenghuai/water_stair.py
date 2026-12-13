@@ -47,6 +47,20 @@ def check_bank(rows):
                 capsule_stop_before_edge_mm=50.)
 
 
+def check_return(rows):
+    """Keep the small sloping stone off the walking line and below the upper tread."""
+    stones = [r for r in rows if r["item"] == "Water stair return"]
+    if len(stones) != 1:
+        raise ValueError("Expected one return east of the pond stair")
+    stone = stones[0]
+    if stone["part"] != "Granite" or not int(stone["closed"]) or int(stone["triangles"]) < 32:
+        raise ValueError("Missing facets or wrong stock on the east return")
+    if (abs(float(stone["x0"])-11412.) > .05 or abs(float(stone["y0"])+53688.) > .05
+            or float(stone["z0"]) >= 0 or not 0 < float(stone["z1"]) < 200.):
+        raise ValueError("Check the open margins and height of the east return")
+    return dict(returns=1, height_mm=float(stone["z1"]))
+
+
 def check_masonry(rows):
     """The step shoulders meet the backing at Y. A mortar bed closes each bearing."""
     course = ("Water stair footing", "Water stair plinth", "Terrace step")
@@ -170,4 +184,4 @@ if __name__ == "__main__":
     ap.add_argument("schedule", type=Path, nargs="?",
                     default=Path(__file__).resolve().parents[2]/"Saved/Chenghuai.schedule.tsv")
     measured = survey(ap.parse_args().schedule)
-    print(check_bank(measured), check_masonry(measured), check_terrace(measured))
+    print(check_bank(measured), check_masonry(measured), check_terrace(measured), check_return(measured))
