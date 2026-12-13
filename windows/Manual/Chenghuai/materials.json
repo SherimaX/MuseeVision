@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T35 · Selecting huanghuali",
+  "edition": "T36 · Vermilion over nanmu",
   "date": "2026-12-13",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -380,6 +380,14 @@
       "Ming and Qing furniture · D65 measurements on waxed wood, preprint",
       "https://assets-eu.researchsquare.com/files/rs-9382248/v1_covered_4759e991-1908-4e75-9f3a-f7e92a3726e2.pdf#page=20"
     ],
+    "directOil": [
+      "Beijing Municipal Cultural Heritage Bureau · Examples of Ming colour applied directly to dressed timber",
+      "https://wwj.beijing.gov.cn/bjww/resource/cms/article/bjww_362762/10824555/2020070714172527053.pdf#page=87"
+    ],
+    "chongjing": [
+      "Chongjing Hall · The scale of pigment layers in polychrome decoration",
+      "https://www.tandfonline.com/doi/full/10.1080/13467581.2026.2624879"
+    ],
     "mingSaw": [
       "Palace Museum Journal · Selecting and sawing timber for a Ming painting table",
       "https://img.dpm.org.cn/Uploads/file/2025/04/25/1745547549RpiVOrgdU260.pdf#page=14"
@@ -415,7 +423,7 @@
       "state": "Grown",
       "at": "Six principal columns of Chenghuai Hall 澄懷堂",
       "detail": "Phoebe zhennan. Six individual Yibin climate histories give 106–123 years of growth. Each finished shaft fits in heartwood. 金丝 describes the figure sought in selected timber, not a separate species. The model does not certify the grade.",
-      "finish": "Red oil on the two eave posts. Transparent oil on two facade posts and two rear posts. The paired rows and choice of figure are specific to this hall. The scarlet eave line keeps its weather protection.",
+      "finish": "The two eave posts use vermilion in oil directly on prepared heartwood. Two facade posts and two rear posts carry transparent oil. The two rows, choice of figure and finishes belong to this design.",
       "sections": [
         "RedPost",
         "NanmuPost"
@@ -430,7 +438,7 @@
         "refNan"
       ],
       "stock": [
-        "NanmuRed",
+        "NanmuVermilion",
         "NanmuOil"
       ]
     },
@@ -546,8 +554,8 @@
       "name": "Vermilion oil colour",
       "state": "Applied",
       "at": "The two outer nanmu posts at the entrance to Chenghuai Hall",
-      "detail": "Three colour passes over a sealed ash ground total about 120 µm here. The vermilion model is calibrated to a preserved exterior column colour, Munsell 7.5R 3/8. This is a target drawn from a survey of Palace Museum architecture. Sun and shade change what the visitor sees.",
-      "finish": "Oil and pigment trade places in the upper two passes as the brush moves. We matched the lightness of three measured mixtures. The reflected sky moves with you. The change in pigment stays with the post.",
+      "detail": "The two eave posts are stem 20 at the west and stem 21 at the east. Each has a 320 mm foot. After rounding and smoothing the heartwood, the finisher applies vermilion oil directly to the wood. Some light passes through the colour and returns from the trunk. Each shaft shows its own grain.",
+      "finish": "A single coloured film averages about 39 µm at the west post and 37 µm at the east. These are simulated thicknesses. The guide to the colour is Munsell 7.5R 3/8, chosen from a survey of Palace Museum exteriors. Compare the shaded side with the reflection of the open court.",
       "sections": [
         "RedPost"
       ],
@@ -557,10 +565,12 @@
         "oilGloss",
         "paintModel",
         "oilPhoto",
-        "colourSurvey"
+        "colourSurvey",
+        "directOil",
+        "chongjing"
       ],
       "stock": [
-        "NanmuRed"
+        "NanmuVermilion"
       ]
     },
     {
@@ -570,7 +580,7 @@
       "name": "Vermilion with red earth",
       "state": "Applied",
       "at": "64 painted pine posts at the gates, covered walks and side buildings",
-      "detail": "Red earth accounts for 28% of this digital pigment mix. That proportion is our choice for the secondary woodwork. These columns use the same scattering model as the two principal eave posts. Look along the west gallery to compare the sheen.",
+      "detail": "Red earth accounts for 28% of the pigment volume in this model. On the pine, three colour applications cover a sealed ash ground. Look along the west gallery to compare the sheen with the nanmu at the main entrance.",
       "finish": "The small change of colour between reflections comes from the proportion of oil and pigment. The mix uses the lightness response of cinnabar in oil. Spectra from modern pigment cards stand in for historical colours. Polishing and variations in the ground affect the highlight separately.",
       "sections": [
         "RedPost"
@@ -613,7 +623,7 @@
       "zh": "地仗",
       "name": "Preparation beneath the oil",
       "state": "Applied",
-      "at": "Under the paint on 66 round posts",
+      "at": "Beneath the colour on 64 pine posts",
       "detail": "In traditional work the ground protects the timber and gives the finisher a level surface. The model represents the sealed ash as an opaque backing. It retains some relief from the hewn shaft and from successive levelling passes.",
       "finish": "Inspect reflections at the post foot and near the door. The finish should hide open grain and soften tool marks. Individual reinforcing fibres and separate filler courses remain unresolved.",
       "sections": [
@@ -623,6 +633,9 @@
         "dpm_paint",
         "oilGround",
         "paintModel"
+      ],
+      "stock": [
+        "KoreanPineRed"
       ]
     },
     {

@@ -10,9 +10,13 @@ from math import isfinite
 # SHA-256 of the three oil loadings in the linear uint16 response loaded on the saw for this installation.
 PALACE_PROFILE = "palace-D65-93bd8581d3401477b96c209dd4de285030558e777a8285c094f2b97808cb9c06"
 
+# SHA-256 of the 201-band oil coefficients and three scattering factors.
+DIRECT_PROFILE = "vermilion-wood-D65-c1752530c31679bc5b0baab44ad5244ca239075454d6d0f20f2130b202fddd73"
+
 STOCK = {
     "KoreanPineRed": ("Pinus koraiensis", 22),
     "NanmuRed": ("Phoebe zhennan", 22),
+    "NanmuVermilion": ("Phoebe zhennan", 24),
     "NanmuOil": ("Phoebe zhennan", 21),
 }
 
@@ -55,7 +59,14 @@ def coating(piece):
     paint = piece.get("paint")
     if piece["finish"] == 21 and not paint:
         return ("Tung oil", "", "", "", f"{load:.5f}")
-    if piece["finish"] != 22 or not paint:
+    if piece["finish"] == 24:
+        if (piece.get("material")!="NanmuVermilion" or not paint
+                or paint.get("ground")!="turned_wood" or paint.get("binder")!="drying_oil"
+                or paint.get("red_earth_fraction")!=0. or paint.get("body")!="vermilion"
+                or paint.get("colour_passes")!=1 or paint.get("profile")!=DIRECT_PROFILE):
+            raise ValueError("Check the direct nanmu oil finish")
+        return ("朱红油 · 直饰", "0", "1", DIRECT_PROFILE, f"{load:.5f}")
+    if piece["finish"] != 22 or not paint or piece.get("material") not in ("NanmuRed","KoreanPineRed"):
         raise ValueError("Missing or incorrect coating record")
     earth = paint.get("red_earth_fraction", -1.)
     if (paint.get("ground") != "sealed_ash" or paint.get("binder") != "drying_oil"

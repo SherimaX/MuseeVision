@@ -94,6 +94,16 @@ class RegisterTests(unittest.TestCase):
                     dict(pine, paint=dict(pine["paint"], profile="stale"))):
             with self.assertRaises(ValueError):
                 timber.coating(bad)
+        direct = {"material": "NanmuVermilion", "finish": 24, "coat_load": 1.,
+                  "paint": dict(ground="turned_wood", binder="drying_oil", colour_passes=1,
+                              red_earth_fraction=0., body="vermilion", profile=timber.DIRECT_PROFILE)}
+        self.assertEqual(timber.coating(direct), ("朱红油 · 直饰", "0", "1", timber.DIRECT_PROFILE, "1.00000"))
+        for edit in (dict(ground="sealed_ash"),dict(colour_passes=2),dict(red_earth_fraction=.28),
+                     dict(profile=timber.PALACE_PROFILE),dict(body="red_earth")):
+            with self.subTest(edit=edit), self.assertRaises(ValueError):
+                timber.coating(dict(direct, paint=dict(direct["paint"], **edit)))
+        with self.assertRaises(ValueError):
+            timber.coating(dict(direct,material="KoreanPineRed"))
         clear = {"material": "NanmuOil", "finish": 21, "coat_load": 1.}
         self.assertEqual(timber.coating(clear), ("Tung oil", "", "", "", "1.00000"))
 
@@ -105,8 +115,8 @@ class RegisterTests(unittest.TestCase):
             material = line["material"]
             piece = {"tree": {"species":"Phoebe zhennan","heartwood_margin_mm":10.2},
                      "material": material, "foot_radius_mm": line["diameter_mm"]*.5,
-                     "finish":21 if material == "NanmuOil" else 22}
-            for invalid in (dict(piece,finish=20),dict(piece,foot_radius_mm=20.),
+                     "finish":{"NanmuOil":21, "NanmuVermilion":24}[material]}
+            for invalid in (dict(piece,finish=20),dict(piece,finish=22),dict(piece,foot_radius_mm=20.),
                             dict(piece,tree=dict(piece["tree"],heartwood_margin_mm=-.01))):
                 with self.assertRaises(ValueError):
                     timber.check_piece(invalid,xy+(20.,),rows.copy())

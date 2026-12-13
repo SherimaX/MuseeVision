@@ -2,7 +2,7 @@
 
 The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.
 
-2026-12-13  ·  T35 · Selecting huanghuali  ·  112 entries
+2026-12-13  ·  T36 · Vermilion over nanmu  ·  112 entries
 
 The interactive field guide includes locations, bindings, tree records, stock and references. Generate it from the two surveys using [the build notes](README.md).
 
@@ -39,7 +39,7 @@ The interactive field guide includes locations, bindings, tree records, stock an
 | 朱红油 · Vermilion oil colour | Applied | The two outer nanmu posts at the entrance to Chenghuai Hall |
 | 二朱油 · Vermilion with red earth | Applied | 64 painted pine posts at the gates, covered walks and side buildings |
 | 桐油清饰 · Wiped tung oil | Applied | Four principal columns under the roof of Chenghuai Hall |
-| 地仗 · Preparation beneath the oil | Applied | Under the paint on 66 round posts |
+| 地仗 · Preparation beneath the oil | Applied | Beneath the colour on 64 pine posts |
 | 红油饰 · Red door and lattice finish | Proxy | Doors, battens, lattice, screens, rails, lintels and secondary framing |
 | 暗红油饰 · Deep red soffit finish | Applied | Roof boarding, eave and flying rafters, screen cores |
 | 青绿油饰 · Blue-green finish | Applied | Rafters, bracket arms, beam ends and door pins |
