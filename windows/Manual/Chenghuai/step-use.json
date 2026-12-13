@@ -79,6 +79,13 @@
         "163": 135.5,
         "166": 143.15
       }
+    },
+    "rain": {
+      "water_mm": 0.121,
+      "fines_g_m2": 0.39,
+      "wind_ratio": 0.018,
+      "absorption_mm": 0.074,
+      "pitch_mm": 3.5
     }
   }
 }

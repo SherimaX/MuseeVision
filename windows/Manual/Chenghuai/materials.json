@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T29 · Wear on the ten stone flights",
+  "edition": "T30 · How the entrance steps weather",
   "date": "2026-12-13",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -103,6 +103,14 @@
     "gongstair": [
       "Prince Gong Mansion · stair photograph",
       "https://www.thepaper.cn/newsDetail_forward_24167257"
+    ],
+    "rainwash": [
+      "Runoff, deposition and weathering",
+      "https://graphics.stanford.edu/papers/flow/"
+    ],
+    "airborne": [
+      "Deposits on outdoor marble in Beijing",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC9459681/"
     ],
     "stairwear": [
       "Pressure and sliding work across a stone stair",
@@ -738,7 +746,7 @@
       "state": "Grown",
       "at": "Hall stairs, aprons, cheeks, side slabs, seats and screen plinths",
       "detail": "The 138 stone groups use a fine dolomitic marble based on Dashiwo qingbaishi. The 42 tread stones form 23 courses on ten flights. A 9 mm round softens each walking edge.",
-      "finish": "The dressed edges take a soft polish where people walk. In the design simulation a foot can land across a joint. Wear on the main flight reaches 0.42 mm. The 52 lime joints retain their own material.",
+      "finish": "The dressed edges take a soft polish where people walk. In the design simulation a foot can land across a joint. Wear on the main flight reaches 0.42 mm. Look below the rounded nose for fine vertical traces where a shower carried dust down each face. The 52 lime joints retain their own material.",
       "sections": [
         "StepStone"
       ],
@@ -747,6 +755,8 @@
         "dashiwo",
         "gongstair",
         "stairwear",
+        "rainwash",
+        "airborne",
         "dpm_stone",
         "stone"
       ]
