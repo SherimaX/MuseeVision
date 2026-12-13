@@ -2,7 +2,7 @@
 
 The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.
 
-2026-12-13  ·  T25 · Taihu limestone at the water pavilion  ·  111 entries
+2026-12-13  ·  T26 · Stone supports at the water pavilion  ·  112 entries
 
 The interactive field guide includes locations, bindings, tree records, stock and references. Generate it from the two surveys using [the build notes](README.md).
 
@@ -59,6 +59,7 @@ The interactive field guide includes locations, bindings, tree records, stock an
 | 青白石柱础 · Fangshan marble · bases | Grown | Column bases and drums beneath the frame |
 | 青白石阶条 · Fangshan marble · platform | Grown | Thresholds, gate and gallery, platform edges, steps and drum ornaments |
 | 金山花岗石 · Jinshan granite | Grown | Suzhou garden bridge, decks, landings, pier caps and piers |
+| 水榭石柱 · Jinshan granite · pavilion piers | Grown | Look below the west front of the water pavilion, across the pond from the path. |
 | 花厅月台 · Flower hall terrace · Jinshan granite | Grown | Between the open middle bay and the pond stair, reached by pebble paths on either side |
 | 花厅水阶 · Jinshan granite · water stair | Grown | Centre of the flower hall terrace, looking south over the pond |
 | 水阶东侧收口石 · Jinshan granite · stair return | Grown | East of the two water steps, where the level terrace meets the bank |

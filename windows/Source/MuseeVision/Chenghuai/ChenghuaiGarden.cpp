@@ -603,6 +603,28 @@ namespace ChenghuaiGardenBuild
 		}
 	}
 
+	// The three lengths of the existing front footing span the open water.
+	// Carry both of their joints and both timber posts down to the pond bed.
+	void BuildWaterPavilion(FChMeshes& Out)
+	{
+		const FHallSpec H = WaterPavilion();
+		TArray<double> Seats;
+		BuildHall(Out, H, &Seats);
+		Seats.Append(H.ColU);
+		Seats.Sort();
+		Kit::FPart& G = Out[CB::Granite];
+		constexpr double Soffit = -0.10, Top = Soffit - 0.006;
+		const FVector2D Half(0.20, 0.13);
+		for (const double U : Seats)
+		{
+			const FVector2D Centre(H.L.P(U, H.PlatformFront + 0.19, 0.0));
+			DressedStone(G, TEXT("Water pavilion pier"), Centre, Half, PondBed - 0.06, Top, 0.017, 0.004);
+			// The lime pad sits just inside the dressed edges on all four faces.
+			const FVector2D Pad(0.186, 0.116);
+			Kit::Box(G, TEXT("Lime pointing"), FVector(Centre - Pad, Top), FVector(Centre + Pad, Soffit));
+		}
+	}
+
 	void BuildGarden(FChMeshes& Out)
 	{
 		EngravedStones(Out);
@@ -613,7 +635,7 @@ namespace ChenghuaiGardenBuild
 		BuildHall(Out, Walk());
 		BuildHall(Out, FlowerHall());
 		Terrace(Out);
-		BuildHall(Out, WaterPavilion());
+		BuildWaterPavilion(Out);
 		ChenghuaiRockery::BuildRockery(Out);
 	}
 }

@@ -174,6 +174,57 @@ def check_terrace(rows):
     return dict(stones=len(pieces)-2, lime=len(joints), area_m2=7.65)
 
 
+def check_pavilion(rows):
+    """Follow both posts and the two measured head joints to piers in the water."""
+    from math import isclose, isfinite
+
+    def centre(row, axis):
+        return (float(row[axis+"0"])+float(row[axis+"1"]))/2
+
+    def at(value, target):
+        return isclose(float(value), float(target), abs_tol=.05)
+
+    def across(row, axis, x, margin=0.):
+        return float(row[axis+"0"])+margin <= x <= float(row[axis+"1"])-margin
+
+    piers = [s for s in rows if s["item"] == "Water pavilion pier"]
+    beds = [s for s in rows if s["item"] == "Lime pointing" and s["part"] == "Granite"
+            and 12950 < centre(s, "x") < 13500 and -50700 < centre(s, "y") < -46000]
+    course = [s for s in rows if s["item"] == "Platform footing" and s["part"] == "StoneKerb"
+              and at(s["x0"], 12950.) and at(s["x1"], 13135.)
+              and -50700 < centre(s, "y") < -46000]
+    posts = [s for s in rows if s["item"] == "Column" and at(centre(s, "x"), 13300.)
+             and -50700 < centre(s, "y") < -46000]
+    for group in (course, posts, piers, beds):
+        group.sort(key=lambda s: centre(s, "y"))
+    if (len(course), len(posts), len(piers), len(beds)) != (3, 2, 4, 4):
+        raise ValueError("Expect three front stones, two posts and four bedded water piers")
+    seats = [centre(s, "y") for s in posts]
+    for left, right in zip(course, course[1:]):
+        a, b = float(left["y1"]), float(right["y0"])
+        if not at(b-a, 3.) or not at(left["z0"], -100.) or not at(right["z0"], -100.):
+            raise ValueError("Check pavilion front course and head joints")
+        seats.append((a+b)/2)
+    joints = 0
+    for y, block, pad in zip(sorted(seats), piers, beds):
+        if (block["part"] != "Granite" or int(block["triangles"]) <= 12 or
+                not int(block["closed"]) or not int(pad["closed"]) or
+                not isfinite(float(block["z0"])) or float(block["z0"]) > -850.):
+            raise ValueError("Missing dressed stone between bed and pavilion")
+        if not at(y, centre(block, "y")) or not at(y, centre(pad, "y")):
+            raise ValueError("Pier misses a column or a beam joint")
+        if (not at(pad["z1"], -100.) or not at(pad["z0"], -106.) or
+                not at(block["z1"], pad["z0"])):
+            raise ValueError("Missing 6 mm lime bed above a water pier")
+        if (not all(across(block, k[0], float(pad[k]), 5.) for k in ("x0", "y0", "x1", "y1")) or
+                not across(pad, "x", centre(course[0], "x"), 20.) or
+                not across(pad, "x", centre(posts[0], "x"), 20.) or
+                not across(pad, "y", y, 100.)):
+            raise ValueError("Insufficient contact with front stone or post")
+        joints += 1
+    return dict(piers=len(piers), lime_beds=joints, axes_mm=[round(y, 2) for y in sorted(seats)])
+
+
 def check_bank_order(pieces, seats):
     """Check the identity and rigid placement of the surveyed foot and cap stones."""
     import math
@@ -272,5 +323,6 @@ if __name__ == "__main__":
     from bank_clearance import check_survey
     schedule = ap.parse_args().schedule
     measured = survey(schedule)
+    print(check_pavilion(measured))
     print(check_survey(measured, schedule.with_name("Chenghuai.stock")))
     print(check_bank(measured), check_masonry(measured), check_terrace(measured), check_return(measured))

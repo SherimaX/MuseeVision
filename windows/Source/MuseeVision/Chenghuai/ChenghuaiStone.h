@@ -32,7 +32,7 @@ namespace ChenghuaiStone
 
 	inline void Course(ChenghuaiKit::FPart& Stone, const TCHAR* Name, const ChenghuaiKit::FLocal& L,
 		double U0, double U1, double V0, double V1, double Base, double Top,
-		const TArray<double>* Columns = nullptr, bool bFoot = false)
+		const TArray<double>* Columns = nullptr, bool bFoot = false, TArray<double>* OutJoints = nullptr)
 	{
 		// The lower and upper courses are set out separately. In the visible
 		// row, keep the joints off the projected column seats.
@@ -80,6 +80,7 @@ namespace ChenghuaiStone
 				}
 			}
 			Joint = FMath::Clamp(Joint, Mid - 0.24 * Pitch, Mid + 0.24 * Pitch);
+			if (OutJoints) { OutJoints->Add(Joint); }
 			Set(Name, A, Joint - HalfSeam);
 			Set(TEXT("Lime pointing"), Joint - HalfSeam, Joint + HalfSeam);
 			A = Joint + HalfSeam;

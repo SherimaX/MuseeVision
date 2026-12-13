@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T25 · Taihu limestone at the water pavilion",
+  "edition": "T26 · Stone supports at the water pavilion",
   "date": "2026-12-13",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -311,6 +311,14 @@
     "bank_setting": [
       "Shanghai Landscaping and City Appearance Bureau · traditional stone setting",
       "https://lhsr.sh.gov.cn/jnylwh/20210430/30fff9dfa77d4174a750e7e3214b0fc4.html"
+    ],
+    "pavilion_frame": [
+      "Suzhou Gardens Bureau · beams and columns below a waterside pavilion",
+      "https://ylj.suzhou.gov.cn/szsylj/ylwh/201903/e2e2a80479bf46b7977a8c6ece126555.shtml"
+    ],
+    "furong": [
+      "BabelStone · Furong Pavilion seen across the pond in 1984",
+      "https://commons.wikimedia.org/wiki/File:Zhuozhengyuan_Furongxie_October_1984.jpg"
     ]
   },
   "records": [
@@ -790,6 +798,31 @@
         "jinshan_du"
       ],
       "items": "^Bridge "
+    },
+    {
+      "id": "pavilion-piers",
+      "category": "Stone",
+      "zh": "水榭石柱",
+      "name": "Jinshan granite · pavilion piers",
+      "state": "Grown",
+      "at": "Look below the west front of the water pavilion, across the pond from the path.",
+      "detail": "Four piers support the three lengths of the front stone course. The outer two stand below the timber posts. The inner two centre on the actual 3 mm joints in the course. The footing projects 40 mm past the face of a pier. Each pier is 400 mm deep and 260 mm wide, with 60 mm of embedment below the deepest bed. The spans and section are choices for this room.",
+      "finish": "The top is bedded in 6 mm of grey lime, set back 14 mm from each face. The warm-grey granite passes from open air to pond water at −280 mm. The moisture model uses the same Jinshan stone parameters as the steps.",
+      "sections": [
+        "Granite"
+      ],
+      "items": "^Water pavilion pier$",
+      "stock": [
+        "Jinshan"
+      ],
+      "sources": [
+        "pavilion_frame",
+        "furong",
+        "su_pond",
+        "su_cut",
+        "jinshan_du",
+        "capillary_granite"
+      ]
     },
     {
       "id": "flower-terrace",
@@ -1429,7 +1462,7 @@
       "name": "Flush grey lime pointing",
       "state": "Applied",
       "at": "Stairs, plinths and platform stone joints",
-      "detail": "The house has 52 groups of joints at stairs and 418 on platforms. At the flower hall water stair, four separate lime fills close two horizontal beds and the two upright joints. The widths there are our choice for this design. The terrace has a further 27 bed and head joint runs.",
+      "detail": "The house has 52 groups of joints at stairs and 418 on platforms. At the flower hall water stair, four separate lime fills close two horizontal beds and the two upright joints. The widths there are our choice for this design. The terrace has a further 27 bed and head joint runs. Four 6 mm beds seat the water pavilion’s front course on its piers.",
       "finish": "Follow the dressed stone nose. Keep the joint face nearly flush and its rough reflection separate from the stone.",
       "sections": [
         "StepStone",

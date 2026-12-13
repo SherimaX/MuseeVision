@@ -1,7 +1,7 @@
 """Regression examples for the flower hall stair and pond edge."""
 from pathlib import Path
 import unittest
-from water_stair import check_bank, check_bank_order, check_bank_stock, check_masonry, check_pond_order, check_return, check_stair_stock, check_terrace, survey
+from water_stair import check_bank, check_bank_order, check_bank_stock, check_masonry, check_pavilion, check_pond_order, check_return, check_stair_stock, check_terrace, survey
 
 
 def row(item, x0, y0, x1, y1, z1):
@@ -181,6 +181,47 @@ class BankStone(unittest.TestCase):
         self.stones[1]["location_mm"] = (1034., 2599., -70.)
         with self.assertRaisesRegex(ValueError, "footprint"):
             self.checked()
+
+
+class PavilionSupports(unittest.TestCase):
+    def setUp(self):
+        self.rows = []
+
+        def member(item, part, x0, y0, x1, y1, z0, z1):
+            self.rows.append(dict(row(item, x0, y0, x1, y1, z1),
+                                  part=part, z0=z0, triangles=444))
+
+        for a, b in [(-50700., -49101.5), (-49098.5, -47601.5), (-47598.5, -46000.)]:
+            member("Platform footing", "StoneKerb", 12950., a, 13135., b, -100., 30.)
+        for y in (-50300., -46400.):
+            member("Column", "Chestnut", 13200., y-100., 13400., y+100., 407., 2950.)
+        for y in (-50300., -49100., -47600., -46400.):
+            member("Water pavilion pier", "Granite", 12990., y-130., 13390., y+130., -910., -106.)
+            member("Lime pointing", "Granite", 13004., y-116., 13376., y+116., -106., -100.)
+
+    def test_four_supports(self):
+        self.assertEqual(check_pavilion(self.rows)["piers"], 4)
+
+    def test_dropped_beam_joint(self):
+        self.rows[1]["y1"] += 60
+        self.rows[2]["y0"] += 60
+        with self.assertRaisesRegex(ValueError, "misses"):
+            check_pavilion(self.rows)
+
+    def test_pier_above_bed(self):
+        self.rows[-2]["z0"] = -350
+        with self.assertRaisesRegex(ValueError, "dressed"):
+            check_pavilion(self.rows)
+
+    def test_floating_end(self):
+        self.rows[-1]["z1"] -= 3
+        with self.assertRaisesRegex(ValueError, "lime bed"):
+            check_pavilion(self.rows)
+
+    def test_short_pad(self):
+        self.rows[-1]["x1"] -= 100
+        with self.assertRaisesRegex(ValueError, "contact"):
+            check_pavilion(self.rows)
 
 
 if __name__ == "__main__":

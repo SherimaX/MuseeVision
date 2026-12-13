@@ -136,7 +136,8 @@ namespace ChenghuaiHall
 	FSection MakeSection(const FHallSpec& H);
 
 	/** Builds the whole building into the sections. */
-	void BuildHall(FChMeshes& Out, const FHallSpec& H);
+	// A platform on piers needs the actual front footing joints in its local U frame.
+	void BuildHall(FChMeshes& Out, const FHallSpec& H, TArray<double>* FrontFootJoints = nullptr);
 
 	/** The lattice pattern of a panel. */
 	enum class ELattice : uint8 { Grid, Lantern, StepBrocade, IceCrack };   // IceCrack: 冰裂纹, the Suzhou gardens' own

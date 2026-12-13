@@ -631,7 +631,7 @@ namespace ChenghuaiHall
 			return H.Steps.IsEmpty() ? KerbT : FMath::Max(KerbT, H.Floor / StairRisers(H.Floor));
 		}
 
-		void Platform(FChMeshes& Out, const FHallSpec& H)
+		void Platform(FChMeshes& Out, const FHallSpec& H, TArray<double>* FrontFootJoints)
 		{
 			const FLocal& L = H.L;
 			const double U0 = H.PlatformU0, U1 = H.PlatformU1, V0 = H.PlatformFront, V1 = H.PlatformBack, F = H.Floor;
@@ -641,12 +641,12 @@ namespace ChenghuaiHall
 			// A perimeter footing bears the exposed edge. Earth and the
 			// brick body occupy the centre of the platform.
 			auto& Trim = Out[CB::StoneKerb];
-			auto Foot = [&](double A, double B, double C, double D)
+			auto Foot = [&](double A, double B, double C, double D, TArray<double>* Joints = nullptr)
 			{
-				ChenghuaiStone::Course(Trim, TEXT("Platform footing"), L, A, B, C, D, -0.10, 0.03, nullptr, true);
+				ChenghuaiStone::Course(Trim, TEXT("Platform footing"), L, A, B, C, D, -0.10, 0.03, nullptr, true, Joints);
 			};
 			constexpr double Toe = 0.135;
-			Foot(U0 - FootOut, U1 + FootOut, V0 - FootOut, V0 + Toe);
+			Foot(U0 - FootOut, U1 + FootOut, V0 - FootOut, V0 + Toe, FrontFootJoints);
 			Foot(U0 - FootOut, U1 + FootOut, V1 - Toe, V1 + FootOut);
 			Foot(U0 - FootOut, U0 + Toe, V0 + Toe, V1 - Toe);
 			Foot(U1 - Toe, U1 + FootOut, V0 + Toe, V1 - Toe);
@@ -1565,10 +1565,11 @@ namespace ChenghuaiHall
 	}
 	using namespace HallBuild;
 
-	void BuildHall(FChMeshes& Out, const FHallSpec& H)
+	void BuildHall(FChMeshes& Out, const FHallSpec& H, TArray<double>* FrontFootJoints)
 	{
 		const FHallGeo G = MakeGeo(H);
-		if (H.bPlatform) { Platform(Out, H); }
+		if (FrontFootJoints) { FrontFootJoints->Reset(); }
+		if (H.bPlatform) { Platform(Out, H, FrontFootJoints); }
 		Steps(Out, H);
 		if (H.bColumns) { Columns(Out, H, G); }
 		Frame(Out, H, G);
