@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T43 · Rubbed joints in the garden",
+  "edition": "T47 · Red oil on the entrance posts",
   "date": "2026-12-13",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -427,6 +427,10 @@
     "brickWalk": [
       "Suzhou · Paired Garden covered walk and paving, April 2012",
       "https://4travel.jp/travelogue/10838641"
+    ],
+    "palaceBlend": [
+      "Beijing Tourism · Vermilion and red earth in historic architectural oil colours",
+      "https://www.visitbeijing.com.cn/article/4J79jfD8Q3r"
     ]
   },
   "records": [
@@ -459,7 +463,7 @@
       "state": "Grown",
       "at": "Six principal columns of Chenghuai Hall 澄懷堂",
       "detail": "Phoebe zhennan. Six individual Yibin climate histories give 106–123 years of growth. Each finished shaft fits in heartwood. 金丝 describes the figure sought in selected timber, not a separate species. The model does not certify the grade.",
-      "finish": "On the two eave posts the carpenter works from sixteen divisions, turning the tool between them and rubbing the ridges down before applying vermilion oil. Two facade posts and two rear posts carry transparent oil. The two rows, choice of figure and finishes belong to this design.",
+      "finish": "On the two eave posts the carpenter works from sixteen divisions, turning the tool between them and rubbing the ridges down before applying the vermilion and red earth oil colour. Two facade posts and two rear posts carry transparent oil. The two rows, choice of figure and finishes belong to this design.",
       "sections": [
         "RedPost",
         "NanmuPost"
@@ -587,12 +591,12 @@
     {
       "id": "post-red",
       "category": "Paint",
-      "zh": "朱红油与罩光油",
-      "name": "Vermilion with a clear oil dressing",
+      "zh": "朱砂、红土与罩光油",
+      "name": "Vermilion and red earth under clear oil",
       "state": "Applied",
       "at": "The two outer nanmu posts at the entrance to Chenghuai Hall",
-      "detail": "The two eave posts are stem 20 at the west and stem 21 at the east. Each has a 320 mm foot. The blades cut successive narrow flats into the same trunk. A raking view shows their softened ridges under the oil. Five finishing strokes per division and a final cut under 0.20 mm deep are design estimates. Some light passes through the colour and returns from the trunk. Each shaft shows its own grain.",
-      "finish": "The coloured pass averages about 39 µm on the west and 37 µm on the east. A clear dressing adds about 8 µm. The model lets small ripples in the clear film level out while the ridges left by the plane persist. The thicknesses and single coloured pass are design estimates. Munsell 7.5R 3/8 is a colour reference from a survey of Palace Museum exteriors. Walk round the post to compare the reflected sky above with the pale stone reflected at the foot.",
+      "detail": "The west and east eave posts come from stems 20 and 21. Each foot is 320 mm across. Raking light catches the long ridges left after the carpenter rounded each trunk. The model assumes five strokes per division and a final cut under 0.20 mm deep. The trunk reflects a little light back through the colour, so each shaft retains its own grain.",
+      "finish": "Red earth makes up 16% of the dry pigment by volume. Vermilion supplies the rest. This is our choice to approach the surveyed exterior colour Munsell 7.5R 3/8. The historic recipe describes proportions of prepared oils. The model uses modern pigment spectra and mixes their absorption and scattering before light reaches the wood. The single colour coat averages about 39 µm on the west and 37 µm on the east. A clear dressing of about 8 µm softens the smaller ripples. Look for a reflection of the sky high on the shaft and pale stone near the foot. The film thicknesses are estimates.",
       "sections": [
         "RedPost"
       ],
@@ -606,7 +610,9 @@
         "directOil",
         "chongjing",
         "topOil",
-        "flowOil"
+        "flowOil",
+        "pigmentCard",
+        "palaceBlend"
       ],
       "stock": [
         "NanmuVermilion"

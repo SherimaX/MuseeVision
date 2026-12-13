@@ -6,7 +6,8 @@
         -44000
       ],
       "diameter_mm": 320,
-      "material": "NanmuVermilion"
+      "material": "NanmuVermilion",
+      "red_earth_fraction": 0.16
     },
     {
       "centre_mm": [
@@ -14,7 +15,8 @@
         -44000
       ],
       "diameter_mm": 320,
-      "material": "NanmuVermilion"
+      "material": "NanmuVermilion",
+      "red_earth_fraction": 0.16
     }
   ],
   "NanmuPost": [

@@ -13,6 +13,9 @@ PALACE_PROFILE = "palace-D65-93bd8581d3401477b96c209dd4de285030558e777a8285c094f
 # SHA-256 of the 201-band oil coefficients and three scattering factors.
 DIRECT_PROFILE = "vermilion-wood-D65-c1752530c31679bc5b0baab44ad5244ca239075454d6d0f20f2130b202fddd73"
 
+# Separate K and S for the red earth mixed into the oil before the film calculation.
+EARTH_PROFILE = "red-ochre-KS-12925739166a74b9b1700bda5fb46ed12fa41996e55e8293439766ffa722b777"
+
 STOCK = {
     "KoreanPineRed": ("Pinus koraiensis", 22),
     "NanmuRed": ("Phoebe zhennan", 22),
@@ -27,6 +30,11 @@ def specified(orders):
         xy = tuple(line["centre_mm"])
         if xy in rows or len(xy) != 2 or line["material"] not in STOCK:
             raise ValueError("Duplicate or invalid column order")
+        if "red_earth_fraction" in line:
+            earth = line["red_earth_fraction"]
+            if (line["material"] != "NanmuVermilion" or type(earth) not in (int, float)
+                    or not 0. <= earth <= 1.):
+                raise ValueError(f"Check red earth in column order at {xy}")
         rows[xy] = line
     return rows
 
@@ -40,6 +48,9 @@ def check_piece(piece, center, rows):
     tree = piece["tree"]
     if piece["material"] != name or STOCK[name] != (tree["species"], piece["finish"]):
         raise ValueError(f"Species or finish disagrees with the cutting order at {center}")
+    if (piece["finish"] == 24 and
+            piece.get("paint", {}).get("red_earth_fraction") != line.get("red_earth_fraction", 0.)):
+        raise ValueError(f"Paint differs from the order at {center}")
     if tree["species"] == "Phoebe zhennan":
         margin = tree.get("heartwood_margin_mm", -1.)
         if not isfinite(margin) or margin < 0.:
@@ -60,11 +71,17 @@ def coating(piece):
     if piece["finish"] == 21 and not paint:
         return ("Tung oil", "", "", "", f"{load:.5f}")
     if piece["finish"] == 24:
-        if (piece.get("material")!="NanmuVermilion" or not paint
-                or paint.get("ground")!="turned_wood" or paint.get("binder")!="drying_oil"
-                or paint.get("red_earth_fraction")!=0. or paint.get("body")!="vermilion"
-                or paint.get("colour_passes")!=1 or paint.get("profile")!=DIRECT_PROFILE):
+        earth = paint.get("red_earth_fraction") if paint else None
+        if (piece.get("material") != "NanmuVermilion" or type(earth) not in (int, float)
+                or earth not in (0., .16) or paint.get("ground") != "turned_wood"
+                or paint.get("binder") != "drying_oil" or paint.get("profile") != DIRECT_PROFILE
+                or paint.get("body") != ("vermilion_red_earth" if earth else "vermilion")
+                or paint.get("earth_profile") != (EARTH_PROFILE if earth else None)
+                or paint.get("colour_passes") != 1):
             raise ValueError("Check the direct nanmu oil finish")
+        if earth:
+            return ("朱砂与红土 · 直饰", f"{100*earth:g}", "1",
+                    DIRECT_PROFILE + " + " + EARTH_PROFILE, f"{load:.5f}")
         return ("朱红油 · 直饰", "0", "1", DIRECT_PROFILE, f"{load:.5f}")
     if piece["finish"] != 22 or not paint or piece.get("material") not in ("NanmuRed","KoreanPineRed"):
         raise ValueError("Missing or incorrect coating record")

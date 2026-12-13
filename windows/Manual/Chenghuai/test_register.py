@@ -104,6 +104,15 @@ class RegisterTests(unittest.TestCase):
                 timber.coating(dict(direct, paint=dict(direct["paint"], **edit)))
         with self.assertRaises(ValueError):
             timber.coating(dict(direct,material="KoreanPineRed"))
+        blend = dict(direct["paint"], red_earth_fraction=.16, body="vermilion_red_earth",
+                     earth_profile=timber.EARTH_PROFILE)
+        self.assertEqual(timber.coating(dict(direct,paint=blend)),
+                         ("朱砂与红土 · 直饰","16","1",timber.DIRECT_PROFILE + " + " +
+                          timber.EARTH_PROFILE,"1.00000"))
+        for change in (dict(earth_profile=None),dict(earth_profile=timber.DIRECT_PROFILE),
+                       dict(red_earth_fraction=.80),dict(body="vermilion"),dict(red_earth_fraction=False)):
+            with self.assertRaises(ValueError):
+                timber.coating(dict(direct,paint=dict(blend,**change)))
         clear = {"material": "NanmuOil", "finish": 21, "coat_load": 1.}
         self.assertEqual(timber.coating(clear), ("Tung oil", "", "", "", "1.00000"))
 
@@ -116,6 +125,14 @@ class RegisterTests(unittest.TestCase):
             piece = {"tree": {"species":"Phoebe zhennan","heartwood_margin_mm":10.2},
                      "material": material, "foot_radius_mm": line["diameter_mm"]*.5,
                      "finish":{"NanmuOil":21, "NanmuVermilion":24}[material]}
+            if material == "NanmuVermilion":
+                self.assertEqual(line["red_earth_fraction"], .16)
+                piece["paint"] = dict(red_earth_fraction=line["red_earth_fraction"])
+                with self.assertRaisesRegex(ValueError,"Paint differs"):
+                    timber.check_piece(dict(piece,paint=dict(red_earth_fraction=0.)),xy+(20.,),rows.copy())
+            else:
+                with self.assertRaisesRegex(ValueError,"red earth"):
+                    timber.specified([dict(line,red_earth_fraction=.16)])
             for invalid in (dict(piece,finish=20),dict(piece,finish=22),dict(piece,foot_radius_mm=20.),
                             dict(piece,tree=dict(piece["tree"],heartwood_margin_mm=-.01))):
                 with self.assertRaises(ValueError):

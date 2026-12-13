@@ -2,7 +2,7 @@
 
 The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.
 
-2026-12-13  ·  T43 · Rubbed joints in the garden  ·  115 entries
+2026-12-13  ·  T47 · Red oil on the entrance posts  ·  115 entries
 
 The interactive field guide includes locations, bindings, tree records, stock and references. Generate it from the two surveys using [the build notes](README.md).
 
@@ -36,7 +36,7 @@ The interactive field guide includes locations, bindings, tree records, stock an
 
 | Material | Status | Location |
 | --- | --- | --- |
-| 朱红油与罩光油 · Vermilion with a clear oil dressing | Applied | The two outer nanmu posts at the entrance to Chenghuai Hall |
+| 朱砂、红土与罩光油 · Vermilion and red earth under clear oil | Applied | The two outer nanmu posts at the entrance to Chenghuai Hall |
 | 二朱油 · Vermilion with red earth | Applied | 64 painted pine posts at the gates, covered walks and side buildings |
 | 桐油清饰 · Wiped tung oil | Applied | Four principal columns under the roof of Chenghuai Hall |
 | 地仗 · Preparation beneath the oil | Applied | Beneath the colour on 64 pine posts |
