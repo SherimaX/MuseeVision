@@ -108,6 +108,58 @@ def check_pond_order(parts, order):
             raise ValueError(f"Check installed water level for {p['name']}")
 
 
+def check_terrace(rows):
+    """Check dressing envelopes at three heights, including the concealed hall projection."""
+    from collections import Counter
+    from itertools import combinations
+    names = {"Terrace footing": 5, "Terrace face": 6, "Terrace cap": 5, "Terrace paving": 7,
+             "Terrace core": 2}
+    pieces = [r for r in rows if r["item"] in names]
+    if Counter(r["item"] for r in pieces) != names:
+        raise ValueError("Missing member in the flower hall terrace")
+    joints = [r for r in rows if r["item"] == "Lime pointing" and r["part"] == "Granite"
+              and float(r["y0"]) < -53700.]
+    if len(joints) != 27:
+        raise ValueError("Missing bed or head joint")
+    for r in pieces + joints:
+        if not int(r["closed"]):
+            raise ValueError(f"Open member {r['item']} {r['group']}")
+        if r["item"] in names and r["item"] != "Terrace core":
+            if r["part"] != "Granite" or int(r["triangles"]) <= 12:
+                raise ValueError(f"Undressed stone {r['group']}")
+    # Plane bounds intentionally include the little rolls of the arrises.
+    def extent(p, axis):
+        return float(p[axis + "1"]) - float(p[axis + "0"])
+
+    def overlap(a, b, axis):
+        return (min(float(a[axis+"1"]), float(b[axis+"1"]))
+                - max(float(a[axis+"0"]), float(b[axis+"0"])))
+
+    for a, b in combinations(pieces + joints, 2):
+        if all(overlap(a, b, axis) > .05 for axis in "xyz"):
+            raise ValueError(f"Overlap between {a['item']} {a['group']} and {b['item']} {b['group']}")
+    for z, back in [(-25., -55150.), (95., -55200.), (240., -55200.)]:
+        level = [r for r in pieces + joints if float(r["z0"]) < z < float(r["z1"])]
+        if any(float(r["x0"]) < 8099.95 or float(r["x1"]) > 13200.05
+               or float(r["y0"]) < back-.05 or float(r["y1"]) > -53699.95 for r in level):
+            raise ValueError(f"Course enters a neighbour at {z} mm")
+        area = sum(extent(r, "x") * extent(r, "y") for r in level)
+        if abs(area - 5100. * (-53700.-back)) > 1000.:
+            raise ValueError(f"Incomplete course at {z} mm")
+    top = [r for r in pieces if r["item"] in {"Terrace paving", "Terrace cap"}]
+    if any(abs(float(r["z1"])-300.) > .05 for r in top):
+        raise ValueError("Uneven landing")
+    if not any(float(r["x0"]) <= 9800. and float(r["x1"]) >= 11500.
+               and abs(float(r["y1"])+53700.) < .05 for r in top):
+        raise ValueError("Cap joint at the head of the stair")
+    paths = [r for r in rows if r["item"] in {"Path kerb", "Pebble path"}
+             and float(r["y0"]) < -53700. and float(r["y1"]) > -55200.]
+    for key, x in [("x1", 8100.), ("x0", 13200.)]:
+        if sum(abs(float(r[key])-x) < .05 for r in paths) != 3:
+            raise ValueError("Path and two kerbs must finish against each end")
+    return dict(stones=len(pieces)-2, lime=len(joints), area_m2=7.65)
+
+
 def survey(path):
     with path.open(encoding="utf-8-sig", newline="") as source:
         return list(csv.DictReader(source, delimiter="\t"))
@@ -118,4 +170,4 @@ if __name__ == "__main__":
     ap.add_argument("schedule", type=Path, nargs="?",
                     default=Path(__file__).resolve().parents[2]/"Saved/Chenghuai.schedule.tsv")
     measured = survey(ap.parse_args().schedule)
-    print(check_bank(measured), check_masonry(measured))
+    print(check_bank(measured), check_masonry(measured), check_terrace(measured))

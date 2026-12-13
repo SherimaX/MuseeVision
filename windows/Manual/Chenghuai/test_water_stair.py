@@ -1,6 +1,7 @@
 """Regression examples for the flower hall stair and pond edge."""
+from pathlib import Path
 import unittest
-from water_stair import check_bank, check_pond_order, check_stair_stock
+from water_stair import check_bank, check_masonry, check_pond_order, check_stair_stock, check_terrace, survey
 
 
 def row(item, x0, y0, x1, y1, z1):
@@ -66,6 +67,38 @@ class WaterStair(unittest.TestCase):
             check_pond_order([dict(entry, bed_mm=0.)], order)
         with self.assertRaisesRegex(ValueError, "contact list"):
             check_pond_order([], order)
+
+
+SCHEDULE = Path(__file__).resolve().parents[2] / "Saved" / "Chenghuai.schedule.tsv"
+
+
+@unittest.skipUnless(SCHEDULE.is_file(), "Requires the local Unreal measurement")
+class SurveyedTerrace(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = survey(SCHEDULE)
+
+    def test_masonry(self):
+        self.assertEqual(check_masonry(self.rows)["dressed_blocks"], 4)
+        self.assertEqual(check_terrace(self.rows)["stones"], 23)
+
+    def test_footing_intrusion(self):
+        rows = [dict(r, y0=-55200.) if r["item"] == "Terrace footing" and abs(float(r["y0"])+55150.) < .05
+                else r for r in self.rows]
+        with self.assertRaisesRegex(ValueError, "neighbour"):
+            check_terrace(rows)
+
+    def test_skew_path_intrusion(self):
+        rows = [dict(r, x0=12995.) if r["item"] == "Path kerb" and abs(float(r["x0"])-13200.) < .05
+                else r for r in self.rows]
+        with self.assertRaisesRegex(ValueError, "Path"):
+            check_terrace(rows)
+
+    def test_missing_head_or_bed(self):
+        rows = [r for r in self.rows if not (r["part"] == "Granite" and r["item"] == "Lime pointing"
+                and abs(float(r["z0"])-164.) < .05)]
+        with self.assertRaisesRegex(ValueError, "bed"):
+            check_terrace(rows)
 
 
 if __name__ == "__main__":

@@ -161,8 +161,10 @@ namespace ChenghuaiGardenBuild
 
 	// ------------------------------------------------------------------------------------------------ paths
 
+	enum class ETerraceEnd : uint8 { None, West, East };
+
 	/** A path of pebble mosaic along a centre line, edged with bluestone kerbs, on the ground. */
-	void PathAlong(FChMeshes& Out, const TArray<FVector2D>& Centre, double Width)
+	void PathAlong(FChMeshes& Out, const TArray<FVector2D>& Centre, double Width, ETerraceEnd Meets)
 	{
 		FProfile Bed;
 		Bed.bClosed = true;
@@ -172,6 +174,17 @@ namespace ChenghuaiGardenBuild
 		{
 			TArray<Kit::FFrame> R = Run;
 			for (Kit::FFrame& F : R) { F.Origin.Z = Ground; }
+			// Scribe both the paving and the two kerbs to the face they meet.
+			// A square cut on the skew path would leave a wedge under the terrace.
+			auto Meet = [](Kit::FFrame& End, const Kit::FFrame& Neighbour, double X)
+			{
+				const FVector D = Neighbour.Origin - End.Origin;
+				check(FMath::Abs(D.X) > 1.e-6);
+				End.Origin += D * ((X - End.Origin.X) / D.X);
+				End.AxisA -= D * (End.AxisA.X / D.X);
+			};
+			if (Meets == ETerraceEnd::West && FVector2D(R.Last().Origin).Equals(Centre.Last())) { Meet(R.Last(), R[R.Num() - 2], CH::TerraceX0); }
+			if (Meets == ETerraceEnd::East && FVector2D(R[0].Origin).Equals(Centre[0])) { Meet(R[0], R[1], CH::TerraceX1); }
 			Kit::SweepSolid(Out[CB::GardenPebble], TEXT("Pebble path"), R, Bed);
 			for (const double Side : {-1.0, 1.0})
 			{
@@ -190,7 +203,12 @@ namespace ChenghuaiGardenBuild
 			{GP::GardenPath0, GP::GardenPath0Count}, {GP::GardenPath1, GP::GardenPath1Count}, {GP::GardenPath2, GP::GardenPath2Count},
 			{GP::GardenPath3, GP::GardenPath3Count}, {GP::GardenPath4, GP::GardenPath4Count}, {GP::GardenPath5, GP::GardenPath5Count},
 			{GP::GardenPath6, GP::GardenPath6Count}};
-		for (const auto& L : Lines) { PathAlong(Out, Poly(L.Key, L.Value), 0.95); }
+		for (const auto& L : Lines)
+		{
+			const ETerraceEnd End = L.Key == GP::GardenPath0 ? ETerraceEnd::West :
+				(L.Key == GP::GardenPath1 ? ETerraceEnd::East : ETerraceEnd::None);
+			PathAlong(Out, Poly(L.Key, L.Value), 0.95, End);
+		}
 	}
 
 	// ------------------------------------------------------------------------------------------------ the bridge
@@ -198,7 +216,7 @@ namespace ChenghuaiGardenBuild
 	/** A dressed horizontal stone. Round the *plan* corners of the footprint as well as the
 	 * arrises. For a landing, Exposed selects the outside corner of the turn. All straight
 	 * edges and their junctions with the quarter-rounds share positions and normals. */
-	void BridgeStone(Kit::FPart& Part, const TCHAR* Name, const FVector2D& Centre, const FVector2D& Half,
+	void DressedStone(Kit::FPart& Part, const TCHAR* Name, const FVector2D& Centre, const FVector2D& Half,
 					 double Bottom, double Top, double Radius, double Edge, const FVector2D& Exposed = FVector2D::ZeroVector)
 	{
 		if (Half.X <= Edge || Half.Y <= Edge || Top - Bottom <= 2.0 * Edge) { return; }
@@ -258,7 +276,7 @@ namespace ChenghuaiGardenBuild
 			auto Box = [&](const TCHAR* Name, double HA, double HX, double Z0, double Z1)
 			{
 				const FVector2D E = Along.GetAbs() * HA + Across.GetAbs() * HX;
-				BridgeStone(G, Name, P, E, Z0, Z1, 0.061, 0.014);
+				DressedStone(G, Name, P, E, Z0, Z1, 0.061, 0.014);
 			};
 			Box(TEXT("Bridge pier cap"), HalfAlong, HalfAcross, Top - Thick - 0.12, Top - Thick);
 			Box(TEXT("Bridge pier"), HalfAlong - 0.05, HalfAcross - 0.06, PondBed - 0.1, Top - Thick - 0.12);
@@ -282,7 +300,7 @@ namespace ChenghuaiGardenBuild
 					const double Lift = 0.0025 * ((Count++ * 7) % 3) - 0.0025;   // laid stone: never quite one plane
 					const FVector2D Mid = 0.5 * (P0 + P1) + N * (Side * 0.25 * (Gap + 2.0 * Half));
 					const FVector2D Extent = 0.5 * (P1 - P0).GetAbs() + N.GetAbs() * (0.5 * Half - 0.25 * Gap);
-					BridgeStone(G, TEXT("Bridge slab"), Mid, Extent, Top - Thick, Top + Lift, 0.026, 0.012);
+					DressedStone(G, TEXT("Bridge slab"), Mid, Extent, Top - Thick, Top + Lift, 0.026, 0.012);
 				}
 				if (p + 1 < Pieces) { Pier(S0 + D * (Len * (p + 1) / Pieces), D, N, 0.2, Half - 0.02); }
 			}
@@ -323,7 +341,7 @@ namespace ChenghuaiGardenBuild
 					High -= Trim.ComponentMax(FVector2D::ZeroVector);
 				}
 			}
-			BridgeStone(G, TEXT("Bridge landing"), 0.5 * (Low + High), 0.5 * (High - Low),
+			DressedStone(G, TEXT("Bridge landing"), 0.5 * (Low + High), 0.5 * (High - Low),
 						Top - Thick, Top + 0.0015 * (k % 2), 0.029, 0.014, Outward);
 			Pier(P, FVector2D(1, 0), FVector2D(0, 1), Half - 0.02, Half - 0.02);
 		}
@@ -403,7 +421,7 @@ namespace ChenghuaiGardenBuild
 		constexpr double Y = CH::TerraceY1, End = CH::WaterStairY;
 		auto Block = [&](const TCHAR* Name, double HalfWidth, double Y0, double Y1, double Base, double Top, double Corner, double Edge)
 		{
-			BridgeStone(Stone, Name, FVector2D(X, 0.5 * (Y0 + Y1)), FVector2D(HalfWidth, 0.5 * (Y1 - Y0)),
+			DressedStone(Stone, Name, FVector2D(X, 0.5 * (Y0 + Y1)), FVector2D(HalfWidth, 0.5 * (Y1 - Y0)),
 				Base, Top, Corner, Edge);
 		};
 		auto Bed = [&](double Width, double A, double B, double Z0, double Z1)
@@ -424,11 +442,82 @@ namespace ChenghuaiGardenBuild
 		}
 	}
 
-	/** The terrace (月台) before the flower hall, a step down from it and two to the garden. */
+	/** The flower hall's 月台. A packed core bears the paving. Each side has a
+	 * footing, a retaining course (侧塘) and a cap (阶沿). Stagger the heads
+	 * of successive courses and keep the middle cap wider than the stair. */
 	void Terrace(FChMeshes& Out)
 	{
-		Kit::Box(Out[CB::BlueStone], TEXT("Terrace"), FVector(CH::TerraceX0, CH::TerraceY1 - 1.5, -0.1), FVector(CH::TerraceX1, CH::TerraceY1, 0.3));
-		WaterStair(Out[CB::Granite]);
+		Kit::FPart& G = Out[CB::Granite];
+		// Keep the bridge and stair first in the cutting list when the paving changes.
+		WaterStair(G);
+
+		constexpr double West = CH::TerraceX0, East = CH::TerraceX1;
+		constexpr double Back = CH::TerraceY0, Front = CH::TerraceY1;
+		constexpr double FootBack = Back + 0.050;  // the hall's footing projects this far
+		constexpr double Face = 0.22, Coping = 0.30, Joint = 0.003;
+		constexpr double North = Back + Joint, South = Front - Coping - Joint;
+		constexpr double Left = West + Coping + Joint, Right = East - Coping - Joint;
+
+		auto Block = [&](const TCHAR* Name, double A, double B, double C, double D, double Lo, double Hi, double Edge)
+		{
+			DressedStone(G, Name, FVector2D((A + B) * 0.5, (C + D) * 0.5),
+				FVector2D((B - A) * 0.5, (D - C) * 0.5), Lo, Hi, 3.5 * Edge, Edge);
+		};
+		auto Lime = [&](double A, double B, double C, double D, double Lo, double Hi)
+		{
+			Kit::Box(G, TEXT("Lime pointing"), FVector(A, C, Lo), FVector(B, D, Hi));
+		};
+		// A run closes on its two ends. Head joints stand just below the walking face.
+		auto Course = [&](const TCHAR* Name, const TArray<double>& Ends, double C, double D, double Lo, double Hi, double Edge)
+		{
+			double A = Ends[0];
+			for (int32 K = 1; K < Ends.Num(); ++K)
+			{
+				const bool bJoint = K + 1 < Ends.Num();
+				const double B = Ends[K] - (bJoint ? 0.5 * Joint : 0.0);
+				Block(Name, A, B, C, D, Lo, Hi, Edge);
+				if (bJoint) { Lime(B, B + Joint, C + 0.002, D - 0.002, Lo, Hi - 0.0005); }
+				A = B + Joint;
+			}
+		};
+		auto Returns = [&](const TCHAR* Name, double Width, double C, double Lo, double Hi, double Edge)
+		{
+			for (double A : {West, East - Width})
+			{
+				Block(Name, A, A + Width, C, Front - Width - Joint, Lo, Hi, Edge);
+				Lime(A + 0.002, A + Width - 0.002, Front - Width - Joint, Front - Width, Lo, Hi - 0.0005);
+			}
+		};
+
+		// The bottom 130 mm stops against the hall footing. The course above
+		// returns over the projection. Leave all three stone faces outside the fill.
+		Kit::FPart& Earth = Out[CB::GardenGround];
+		Kit::Box(Earth, TEXT("Terrace core"), FVector(West + Face, FootBack, -0.10), FVector(East - Face, Front - Face, 0.164));
+		Kit::Box(Earth, TEXT("Terrace core"), FVector(West + Face, Back, 0.03), FVector(East - Face, FootBack, 0.164));
+		Course(TEXT("Terrace footing"), {West, West + 1.5, East - 1.5, East}, Front - Face, Front, -0.1, 0.03, 0.002);
+		Returns(TEXT("Terrace footing"), Face, FootBack, -0.1, 0.03, 0.002);
+		Lime(West + 0.002, East - 0.002, Front - Face, Front - 0.002, 0.03, 0.034);
+		for (double A : {West, East - Face}) { Lime(A, A + Face, Back, Front - Face, 0.03, 0.034); }
+		Course(TEXT("Terrace face"), {West, West + 1.20, CH::WaterStairX, East - 1.20, East},
+			   Front - Face, Front, 0.034, 0.164, 0.0025);
+		Returns(TEXT("Terrace face"), Face, Back, 0.034, 0.164, 0.0025);
+		Lime(West + 0.002, East - 0.002, Back, Front - 0.002, 0.164, 0.170);
+
+		// A 300 mm band frames a pair of broken-bond rows of 地坪石.
+		constexpr double HalfCap = CH::WaterStairHalf + 0.15;
+		Course(TEXT("Terrace cap"), {West, CH::WaterStairX - HalfCap, CH::WaterStairX + HalfCap, East},
+			   Front - Coping, Front, 0.17, 0.30, 0.0045);
+		Returns(TEXT("Terrace cap"), Coping, North, 0.17, 0.30, 0.0035);
+		constexpr double Mid = 0.5 * (North + South), Bay = (Right - Left) / 3.0;
+		Course(TEXT("Terrace paving"), {Left, Left + 0.5 * Bay, CH::WaterStairX, Right - 0.5 * Bay, Right},
+			   North, Mid - 0.5 * Joint, 0.17, 0.30, 0.0016);
+		Course(TEXT("Terrace paving"), {Left, Left + Bay, Right - Bay, Right},
+			   Mid + 0.5 * Joint, South, 0.17, 0.30, 0.0016);
+		Lime(West + 0.002, East - 0.002, Back, North, 0.17, 0.2995);
+		Lime(Left - Joint, Left, North, South, 0.17, 0.2995);
+		Lime(Right, Right + Joint, North, South, 0.17, 0.2995);
+		Lime(Left, Right, Mid - 0.5 * Joint, Mid + 0.5 * Joint, 0.17, 0.2995);
+		Lime(Left - Joint, Right + Joint, South, South + Joint, 0.17, 0.2995);
 	}
 
 	/**

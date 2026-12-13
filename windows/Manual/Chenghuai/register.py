@@ -231,7 +231,8 @@ def plan(geometry):
         if p in {"BrickFine", "BrickPointed", "BrickHairline", "PlasterWhite"} and label in {
                 "Wall", "Wall base", "Gable wall", "Back wall", "Porch wall", "Sill wall"}:
             pieces["wall"].add(box_cm(box))
-        elif p in {"FloorLarge", "FloorSmall"} or label in {"Floor", "Pavilion platform", "Terrace", "Terrace step"}:
+        elif p in {"FloorLarge", "FloorSmall"} or label in {
+                "Floor", "Pavilion platform", "Terrace cap", "Terrace paving", "Terrace step"}:
             pieces["floor"].add(box_cm(box))
         elif p == "PondBed" and label == "Pond bed":
             pieces["pond"].add(box_cm(box))

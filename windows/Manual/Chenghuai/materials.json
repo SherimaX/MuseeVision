@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T20 · Stone at the flower hall water stair",
+  "edition": "T20 · The terrace and water stair",
   "date": "2026-12-12",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -267,6 +267,18 @@
     "capillary_granite": [
       "Comparison granite · capillary measurements for Oporto stone",
       "https://horizon.documentation.ird.fr/exl-doc/pleins_textes/pleins_textes_7/b_fdi_53-54/010016472.pdf#page=5"
+    ],
+    "tai_ji": [
+      "Platform construction · facing a rammed earth core with stone",
+      "https://jjc.slxy.edu.cn/info/1992/2155.htm"
+    ],
+    "jiangnan_stone": [
+      "Jiangnan stonework · terrace edging and side facing",
+      "https://lhsr.sh.gov.cn/jnylwh/20211018/3a15c2977bdd4d1ab52f68770d381e94.html"
+    ],
+    "xiangshan_work": [
+      "Xiangshan builders · stone edging and granite paving",
+      "https://www.xiangshanbang.org.cn/news01/139.html"
     ]
   },
   "records": [
@@ -746,6 +758,29 @@
       "items": "^Bridge "
     },
     {
+      "id": "flower-terrace",
+      "category": "Stone",
+      "name": "Flower hall terrace · Jinshan granite",
+      "zh": "花厅月台",
+      "state": "Grown",
+      "at": "Between the open middle bay and the pond stair, reached by pebble paths on either side",
+      "detail": "The terrace is 5.10 × 1.50 m. Five footing pieces turn the corners beneath six stones facing the earth core. Five dressed stones form the upper border, with seven paving stones between the returns. The breadth of the central cap keeps both of its joints clear of the stair.",
+      "finish": "The 300 mm border protects the edge of the paving. A compacted core carries two rows of stones laid with alternating joints. The 3 mm head joints and 6 mm upper bed are design dimensions. The paths are cut to meet the outside faces.",
+      "sections": [
+        "Granite"
+      ],
+      "items": "^Terrace (footing|face|cap|paving)$",
+      "stock": [
+        "Jinshan"
+      ],
+      "sources": [
+        "su_cut",
+        "tai_ji",
+        "jiangnan_stone",
+        "xiangshan_work"
+      ]
+    },
+    {
       "id": "water-stair",
       "category": "Stone",
       "zh": "花厅水阶",
@@ -776,7 +811,7 @@
       "zh": "青石",
       "name": "Blue-grey stone",
       "state": "Proxy",
-      "at": "Garden paths, terrace paving, pavilion base, floors and platforms",
+      "at": "Garden paths, pavilion base, floors and platforms",
       "detail": "A shared generic stone currently covers several uses. Regional source and lithology have yet to be fixed for each. The paperweights are listed separately.",
       "finish": "Replace the shared surface with cuts specific to load, drainage and traffic.",
       "sections": [
@@ -1035,7 +1070,8 @@
         "Rockery",
         "CourtPaving",
         "CourtPath"
-      ]
+      ],
+      "items": "^(?!Terrace core$)"
     },
     {
       "id": "mainfloor",
@@ -1305,7 +1341,7 @@
       "name": "Flush grey lime pointing",
       "state": "Applied",
       "at": "Stairs, plinths and platform stone joints",
-      "detail": "The house has 52 groups of joints at stairs and 418 on platforms. At the flower hall water stair, four separate lime fills close two horizontal beds and the two upright joints. The widths there are our choice for this design.",
+      "detail": "The house has 52 groups of joints at stairs and 418 on platforms. At the flower hall water stair, four separate lime fills close two horizontal beds and the two upright joints. The widths there are our choice for this design. The terrace has a further 27 bed and head joint runs.",
       "finish": "Follow the dressed stone nose. Keep the joint face nearly flush and its rough reflection separate from the stone.",
       "sections": [
         "StepStone",
@@ -1402,7 +1438,25 @@
         "GardenGround"
       ],
       "actors": "^Pomegranate_[WE] soil$",
-      "materials": "^MI_Ch_GardenGround$"
+      "materials": "^MI_Ch_GardenGround$",
+      "items": "^(?!Terrace core$)"
+    },
+    {
+      "id": "terrace-core",
+      "category": "Garden",
+      "zh": "夯土台心",
+      "name": "Compacted earth core",
+      "state": "Applied",
+      "at": "Under the flower hall terrace",
+      "detail": "Two volumes redress the ground beneath the central paving. The rear volume sits on the 50 mm projection of the hall footing. The main fill rises from the bearing level to the underside of the lime bed.",
+      "finish": "The enclosed core uses the garden soil stock. The model represents its volume and bearing faces. Compaction and grain packing remain unmodelled.",
+      "sections": [
+        "GardenGround"
+      ],
+      "items": "^Terrace core$",
+      "sources": [
+        "tai_ji"
+      ]
     },
     {
       "id": "pot",

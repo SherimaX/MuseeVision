@@ -37,7 +37,7 @@ Each atlas texel is sampled at the corresponding 3D point in the measured solid.
 | --- | --- | ---: | ---: | --- |
 | StepStone | 77bcd15 | 190 | 2.452 | ed1b5598a0ff01ece21e07bd5871462afa31250300440e22e44fa0181ec851e9 |
 | StoneKerb | dd15a76 | 1205 | 2.654 | 80b65d119e75543b59e90d593602b1544bd7b8c841e5767dd7ace81381353e89 |
-| Granite | 2f36a59 | 32 | 0.671 | 568140fa457dc9a8405192c05b3ec1839376809b0455a7e3f9cdeb98f942a812 |
+| Granite | 2f36a59 | 82 | 0.895 | f81c418e25872c27877f9c41cf67a5797fe231a679ceaa11c486a42fbdfcb693 |
 
 Round scores and timings are in [the Aevum experiment log](https://github.com/SherimaX/Aevum/blob/codex/aevum-grown-20261212/UnrealTest/results/GROWN.md). The initial independent survey took 11.37 s and produced a byte-identical 17,288,818 byte survey to the in-bake version without loading the museum map or replacing a mesh.
 
@@ -328,3 +328,17 @@ A change to the terrace previously passed through the wall and rockery build. Th
 A one-time complete architecture bake is needed when changing from five static components to six. A first verification attempt stopped after 130.74 s because the check expected Glass instead of Glass_Translucent. The previous packages were restored and verified. The final split compiled in 16.07 s. The complete bake and map save took 162.21 s. The scene inventory of 1,739 other actors with 1,466 meshes matched after reopening. The same holds for the visitor guard, nine floor measurements and three capsule stops. This reload took 28.49 s.
 
 On repeat, the independent garden bake took **20.51 s** including 0.52 s to build the 15,386 triangle mesh. Compare 40.93 and 45.97 s for the geometry-only Structure passes. The level and other five packages had identical SHA-256 values before and after. Seven fixed views with hardware RT at 1920 × 1080, DLSS Quality and a 30 FPS cap took 87.78 s including cold launch and 42.0 s of capture. The median was 15 rendered and 30 displayed FPS with 13.93 ms GPU. Median absolute RGB differences in six comparison views were one or two 8-bit levels. Reflections change with the water. The stair remained **6.0/10** at the lower iteration cost.
+
+## T20e · Flower hall terrace
+
+[Platform sections](https://jjc.slxy.edu.cn/info/1992/2155.htm) distinguish the enclosed earth from the stone facing. The [Xiangshan builders](https://www.xiangshanbang.org.cn/news01/139.html) record the separate work of dressing the step edging and granite paving. See also [the terms for retaining stones and terrace paving, p. 118](https://zjt.hubei.gov.cn/zfxxgk/zc/qtzdgkwj/202212/P020221205728415227189.pdf#page=118). These precedents inform the construction. Chenghuai uses its own dimensions.
+
+The 5,100 × 1,500 mm terrace finishes at +300 mm. The five footing pieces stop against the projecting base of the hall. Six front and side stones turn the corner above them. Two measured volumes describe the earth fill without simulating compaction. Allow 4 mm for the lower bed and 6 mm for the upper. Cut five border pieces and seven paving stones 130 mm thick. The middle cap covers the full stair. The heads on successive rows break joint. There are 27 separate lime runs including the beds. At the sides both the kerbs and the pebble fields terminate on the terrace faces. The old east kerb projected 204 mm beneath the terrace.
+
+The installation retains all 32 cuts and fills of the bridge and stair. Each of 82 solids has measured corner bindings. The 8K sheet now has 492 projections. All three floor levels, all three visitor sweeps and the six untouched packages passed. Run `python -B Manual/Chenghuai/water_stair.py` from windows to check the courses and joints.
+
+Compared with [the stone landing on Tiger Hill](https://www.klook.com/en-SG/activity/12527-tiger-hill-ticket-suzhou-hangzhou/) and [the edge at the Lingering Garden](https://en.wikipedia.org/wiki/Lingering_Garden), the terrace rose from **3.9 to 5.8/10**. The joints now follow the individual stones. The surface still looks too uniformly granular. Exposed ground shows east of the lower steps.
+
+12 views with hardware RT at 1920 × 1080 and DLSS Quality, 30 FPS cap. 29.3 FPS rendered and displayed, median GPU 11.79 ms. Edit 0.02 s, compile 18.03 s, measure 20.28 s, grow and export 4.85 s, verified transfer 4.11 s, import and mesh 38.59 s, game 108.82 s with 48.2 s of capture. About 194.7 s total plus 24.57 s for a separate collision reload. Other Unreal work overlapped startup.
+
+The first 1080p view from behind the doors lost much of the joint detail near the centre. A separate 3840 × 2160 check resolved the granite across the same area. The green gap beside the steps was still present, including from directly above. Six 4K views took 90.08 s including 46.5 s of capture, median 12 rendered and 24 presented FPS at a 24 FPS cap, GPU 21.52 ms. Neither cap is a gameplay benchmark.
