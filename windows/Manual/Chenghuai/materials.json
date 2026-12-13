@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T39 · Ground clay under the garden roofs",
+  "edition": "T41 · Clear oil on the two entrance posts",
   "date": "2026-12-13",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -411,6 +411,14 @@
     "brickRub": [
       "Beijing · Ground brick and lime for fine paving, table D.1",
       "https://wwj.beijing.gov.cn/bjww/resource/cms/article/363732/655814/2018081316261092764.pdf#page=43"
+    ],
+    "topOil": [
+      "Beijing · A finishing pass of clear oil on red framing, p. 59",
+      "https://swj.beijing.gov.cn/zwgk/zfcg/zbcjgg/202408/P020240827603364564965.pdf#page=59"
+    ],
+    "flowOil": [
+      "Surface levelling · Film depth, wavelength and fluidity",
+      "https://www.stevenabbott.co.uk/practical-coatings/levelling.php"
     ]
   },
   "records": [
@@ -571,12 +579,12 @@
     {
       "id": "post-red",
       "category": "Paint",
-      "zh": "朱红油",
-      "name": "Vermilion oil colour",
+      "zh": "朱红油与罩光油",
+      "name": "Vermilion with a clear oil dressing",
       "state": "Applied",
       "at": "The two outer nanmu posts at the entrance to Chenghuai Hall",
       "detail": "The two eave posts are stem 20 at the west and stem 21 at the east. Each has a 320 mm foot. The blades cut successive narrow flats into the same trunk. A raking view shows their softened ridges under the oil. Five finishing strokes per division and a final cut under 0.20 mm deep are design estimates. Some light passes through the colour and returns from the trunk. Each shaft shows its own grain.",
-      "finish": "A single coloured film averages about 39 µm at the west post and 37 µm at the east. These are simulated thicknesses. The guide to the colour is Munsell 7.5R 3/8, chosen from a survey of Palace Museum exteriors. Compare the shaded side with the reflection of the open court.",
+      "finish": "The coloured pass averages about 39 µm on the west and 37 µm on the east. A clear dressing adds about 8 µm. The model lets small ripples in the clear film level out while the ridges left by the plane persist. The thicknesses and single coloured pass are design estimates. Munsell 7.5R 3/8 is a colour reference from a survey of Palace Museum exteriors. Walk round the post to compare the reflected sky above with the pale stone reflected at the foot.",
       "sections": [
         "RedPost"
       ],
@@ -588,7 +596,9 @@
         "oilPhoto",
         "colourSurvey",
         "directOil",
-        "chongjing"
+        "chongjing",
+        "topOil",
+        "flowOil"
       ],
       "stock": [
         "NanmuVermilion"
