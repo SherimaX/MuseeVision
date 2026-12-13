@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T16 · The splayed brickwork below the windows",
+  "edition": "T19 · The vermilion oil on the courtyard columns",
   "date": "2026-12-12",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -181,7 +181,7 @@
       "https://wwj.beijing.gov.cn/bjww/resource/cms/article/363732/552304/2018011517372538586.pdf#page=40"
     ],
     "oilGloss": [
-      "Tung oil on wood · Measured colour and surface roughness",
+      "Tung oil and cinnabar on wood · Colour at three pigment loadings and surface roughness",
       "https://doi.org/10.3390/coatings14121545"
     ],
     "oilPhoto": [
@@ -397,7 +397,7 @@
       "state": "Applied",
       "at": "The two outer nanmu posts at the entrance to Chenghuai Hall",
       "detail": "Three colour passes over a sealed ash ground total about 120 µm here. The vermilion model is calibrated to a preserved exterior column colour, Munsell 7.5R 3/8. This is a target drawn from a survey of Palace Museum architecture. Sun and shade change what the visitor sees.",
-      "finish": "The sky and trees appear in the moving highlight. The deeper colour belongs to the pigment and the ground. Compare the protected columns directly behind this pair to see the oiled heartwood.",
+      "finish": "Oil and pigment trade places in the upper two passes as the brush moves. We matched the lightness of three measured mixtures. The reflected sky moves with you. The change in pigment stays with the post.",
       "sections": [
         "RedPost"
       ],
@@ -421,7 +421,7 @@
       "state": "Applied",
       "at": "64 painted pine posts at the gates, covered walks and side buildings",
       "detail": "Red earth accounts for 28% of this digital pigment mix. That proportion is our choice for the secondary woodwork. These columns use the same scattering model as the two principal eave posts. Look along the west gallery to compare the sheen.",
-      "finish": "A drying oil surface reflects the courtyard. Relief varies with the ground, coat thickness and polishing. The digital pigment spectra use measurements on modern acrylic cards as a starting point.",
+      "finish": "The small change of colour between reflections comes from the proportion of oil and pigment. The mix uses the lightness response of cinnabar in oil. Spectra from modern pigment cards stand in for historical colours. Polishing and variations in the ground affect the highlight separately.",
       "sections": [
         "RedPost"
       ],

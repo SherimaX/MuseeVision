@@ -7,8 +7,8 @@ import hashlib
 from math import isfinite
 
 
-# SHA-256 of the linear uint16 response loaded on the saw for this installation.
-PALACE_PROFILE = "palace-D65-a8e1b0bdf84bac01d37b4703d4d83fc3900b57d60a43c86d3e32c341f2206e00"
+# SHA-256 of the three oil loadings in the linear uint16 response loaded on the saw for this installation.
+PALACE_PROFILE = "palace-D65-93bd8581d3401477b96c209dd4de285030558e777a8285c094f2b97808cb9c06"
 
 STOCK = {
     "KoreanPineRed": ("Pinus koraiensis", 22),

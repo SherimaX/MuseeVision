@@ -265,3 +265,19 @@ The control reproduced all six maps exactly after PNG decoding. The 66 shafts, c
 | Levelling three colour passes and a clear finish | 6.7 | 14.11 | 1.57 | 10.53 | 20.9 | 54.7 | 29.5 | 12.85 |
 
 Six views at 1920 × 1080, DLSS Quality with hardware RT, capped at 30. Totals include map staging and reload, with a cold game for the control. Shared trial setup took 2.90 s. The editor session stayed open for 318 s including GPU waits and review. The moisture and movement parameters are assumptions. Under that model the first change was only 0.68 micrometres RMS. The second cut flattened the surface too far. The third was indistinct. All 18 original inputs and Unreal files matched their backups on return. The only retained change concerns the [idle test session](Manual/Chenghuai/Live-cuts.md).
+
+## T19 · How much pigment stays in the brush stroke
+
+Both vermilion entrance columns and the other 64 painted posts keep their original trees, turning, ground and finish. The two colour coats over the pad exchange a local volume of pigment with the same volume of binder. The [three laboratory mixtures in Table 2](https://www.mdpi.com/2079-6412/14/12/1545) anchor the lightness response. Their effective pigment volume fractions are 13.1%, 18.5% and 25.3%. Particle packing and the amount transferred by the brush are estimates. The earth and vermilion mixture is a design choice.
+
+The [Aevum cut at 969857d](https://github.com/SherimaX/Aevum/blob/969857d/stone-fast/quarry/PAINT.md) exports pigment fraction in the blue channel of RedPost Optics. Its scattering response is already in the diffuse integral at each point. The other materials retain their existing channels. Reflection, normal and film thickness remain independent of this change. All 60,689,242 occupied samples retain their original tissue and film values.
+
+Of [nine trials](https://github.com/SherimaX/Aevum/blob/969857d/UnrealTest/results/GROWN.md), trial I lifted the pillars from 6.7 to **7.0/10**. The [corridor reference](https://k.sina.cn/article_5725496905_15544264900100hkok.html) has a little more change across the solid colour than the earlier cut. Matching all three laboratory colour coordinates caused pink spots. A lightness fit with smaller clusters left the reflections clear. The bright bands from the screen still look too broad in the shade. Looking up at the capital loses detail in direct sun.
+
+| Check | Cut s | Import s | Capture s | Total s | FPS | GPU ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Trial I, warm, 1080p | 1.41 | 9.36 | 25.3 | 45.74 | 29.8 | 18.86 |
+| Existing map, cold 4K | cached | cached | 40.3 | 68.70 | 24 | 26.25 |
+| Final export, cold 4K | 2.00 | 12.17 | 41.4 | 86.09 | 24 | 26.39 |
+
+Seven fixed cameras each, hardware RT, DLSS Quality, 30 FPS at 1080p and 24 at 4K for diagnosis. The last total includes 0.66 s of staging. A fresh growth plan added 3.40 s and the first kernel compile added 14.67 s separately. The final colour map is byte identical to trial I. The adjacent stone, timber cores and other wings received no colour correction.

@@ -2,7 +2,7 @@
 
 The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.
 
-2026-12-12  ·  T16 · The splayed brickwork below the windows  ·  106 entries
+2026-12-12  ·  T19 · The vermilion oil on the courtyard columns  ·  106 entries
 
 The interactive field guide includes locations, bindings, tree records, stock and references. Generate it from the two surveys using [the build notes](README.md).
 
