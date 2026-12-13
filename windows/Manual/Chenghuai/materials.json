@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T31 · Four fitted tables",
+  "edition": "T32 · Four Huanghuali trees",
   "date": "2026-12-13",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -351,6 +351,30 @@
     "mitres": [
       "Nelson-Atkins Museum of Art · Side Table",
       "https://art.nelson-atkins.org/objects/2064/side-table"
+    ],
+    "metwood": [
+      "The Met · Ming painting table, Dalbergia odorifera",
+      "https://www.metmuseum.org/art/collection/search/39614"
+    ],
+    "metdark": [
+      "The Met · Ming to Qing side table",
+      "https://www.metmuseum.org/art/collection/search/39613"
+    ],
+    "hwood": [
+      "Nanning · 46-year-old plantation measurements",
+      "https://zlxb.zafu.edu.cn/article/doi/10.11833/j.issn.2095-0756.2015.04.005"
+    ],
+    "hcolour": [
+      "The Plant Journal · Heartwood chemistry",
+      "https://pubmed.ncbi.nlm.nih.gov/41060291/"
+    ],
+    "hwax": [
+      "The Palace Museum · Waxing hardwood furniture",
+      "https://www.dpm.org.cn/protect/talk/203324.html"
+    ],
+    "hxylem": [
+      "CITESwoodID · Microscope identification",
+      "https://www.delta-intkey.com/citeswood/en/www/fabfaodo.htm"
     ]
   },
   "records": [
@@ -407,19 +431,27 @@
       "category": "Timber",
       "zh": "黄花梨",
       "name": "Huanghuali",
-      "state": "Selected",
+      "state": "Grown",
       "at": "The altar table in Chenghuai, the painting desks in Linchi and Linquan, and the tea table in Changnan",
-      "detail": "Dalbergia odorifera has been selected for 109 members. The frame, floating boards, sliding battens and leg joints are fitted. All four tables still wear the shared dark display finish.",
-      "finish": "Select clear heartwood for the long panel boards. Scrape the fibres and buff a thin coat of wax without pigment.",
+      "detail": "Each table comes from a distinct simulated Dalbergia odorifera trunk grown with a sequence of daily weather from Ledong, Hainan. The top boards come from consecutive slices on one side of the pith. The rails and legs come from the opposite side. The cutting list records the position of every part in its log.",
+      "finish": "A scraped, buffed surface with thin beeswax. The model varies wax retention with pore volume and relief. Recorded ages, remaining heartwood and finish describe the virtual pieces. The reference objects inspired their form.",
       "sections": [
-        "Nanmu"
+        "Huali"
       ],
-      "items": "^(Table (long rail|end rail|panel board|shoe|end tie|bridle leg|round leg)|Sliding batten|Scroll apron|Pierced end panel|Raised stretcher|Desk shaped apron|Desk corner bracket|Tea table stay)$",
       "sources": [
         "qiaotou",
         "huazhuo",
         "chazhuo",
-        "mitres"
+        "mitres",
+        "metwood",
+        "metdark",
+        "hwood",
+        "hcolour",
+        "hwax",
+        "hxylem"
+      ],
+      "stock": [
+        "HuanghualiWax"
       ]
     },
     {
@@ -446,7 +478,7 @@
       "zh": "深色木作",
       "name": "Dark display joinery",
       "state": "Proxy",
-      "at": "Screens, chairs, tables, display cases, stands and inkstone boxes",
+      "at": "Screens, chairs, display cases, stands and inkstone boxes",
       "detail": "The slot named Nanmu currently tints a wood image to look like dark zitan. Its internal name is unreliable as evidence of timber species.",
       "finish": "Dark reddish-purple, wax-like highlights. Individual boards still share a surface source.",
       "sections": [

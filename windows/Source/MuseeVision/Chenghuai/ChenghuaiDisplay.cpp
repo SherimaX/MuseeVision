@@ -210,7 +210,7 @@ namespace ChenghuaiDisplayImpl
 	void Table(FChMeshes& Out, const TCHAR* Room, const FLocal& L, double U0, double U1, double V0, double V1, double F, double H, bool bUpturned)
 	{
 		FPart& W = Out[CB::Nanmu];
-		if (ChenghuaiTable::Install(W, Room, L, U0, U1, V0, V1, F, H)) { return; }
+		if (ChenghuaiTable::Install(Out[CB::Huali], Room, L, U0, U1, V0, V1, F, H)) { return; }
 		// Keep the proxy for source checkouts without the local assemblies.
 		const double T = 0.035, Leg = 0.045, In = 0.06;
 		Kit::LRoundBox(W, TEXT("Table top"), L, U0, U1, V0, V1, F + H - T, F + H, 0.003);

@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 import re
 
+import furniture
 from paving import RUB, check_putty, check_rub
 from timber import COATING, coating
 from water_stair import check_bank_order, check_bank_stock, check_pond_order, check_stair_stock
@@ -44,7 +45,7 @@ def read_schedule(path):
 
 def read_stock(root, geometry):
     result, hashes = {}, {}
-    for family in ("Granite", "BankStone", "StepStone", "StoneKerb", "RedPost", "NanmuPost", "FloorLarge", "FloorSmall"):
+    for family in ("Granite", "BankStone", "StepStone", "StoneKerb", "RedPost", "NanmuPost", "Huali", "FloorLarge", "FloorSmall"):
         path = root / family / f"{family}.stock.json"
         stock = read_json(path)
         hashes[family] = digest(path)
@@ -56,6 +57,8 @@ def read_stock(root, geometry):
                 raise ValueError("Stale bank geometry")
             check_bank_order(stock["parts"], read_json(HERE / "bank.json"))
             check_bank_stock(stock["parts"], read_json(HERE / "pond.json")[family], geometry)
+        if family == "Huali":
+            furniture.check_order(path.parent, stock)
         if family in RUB:
             check_rub(family, stock)
             check_putty(family, stock)
@@ -112,11 +115,12 @@ def summarise_stock(keys, stock, tree_ledger):
     pieces = [stock[k] for k in sorted(keys) if k in stock]
     if not pieces:
         return None
-    trees = [tree_ledger[f'{p["part"]}/{p["number"]:02d}'] for p in pieces if "tree" in p]
+    trees = [tree_ledger[f'{p["part"]}/{p["number"]:02d}'] for p in pieces if "tree" in p and p["part"] != "Huali"]
     return {
         "materials": dict(Counter(p["material"] for p in pieces)),
         "sources": len({p["source"] for p in pieces}),
         "trees": trees,
+        "furniture": furniture.schedule(pieces),
         "finishes": {f: RUB[f] for f in sorted({p["part"] for p in pieces
                                                 if "kiln" in p})},
         "kiln": [

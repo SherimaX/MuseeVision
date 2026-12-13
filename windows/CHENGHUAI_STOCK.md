@@ -440,3 +440,31 @@ From the windows directory, use Python 3.13 with NumPy and manifold3d 4.0.0. Run
 The four assemblies passed 1,453 pair checks, 109 closed-surface checks and an independent repeat export. The new survey differs from the previous one by exactly 40 removed and 109 added members. The other 52,009 survey rows agree after omitting local group numbers. All ten views used the same cameras, daylight, display settings, 1920 × 1080 resolution, hardware Lumen, ray-traced shadows and 30 FPS cap.
 
 **Tables 3.0 → 4.5/10.** The painting desks no longer have squared feet and the altar has a legible pierced silhouette. The dark purple surface still hides the construction. The previous footage averaged 29.95 FPS and 11.23 ms GPU time. The fitted round measured 29.85 FPS and 13.59 ms. Setting out, fitting and copying took 0.65 s, compilation 10.75 s, survey 19.06 s, the frame bake 68.14 s and the game session 71.62 s. The measured steps total 170.22 s excluding design and the separate 61.95 s control.
+
+## T32 • Four trees for four tables
+
+The Huali stock slot uses the Aevum saw from commit b8a577b. Generate the
+four .chft files and their orders from the joinery plan first. Survey the
+installed geometry, then cut the Huali family with those orders and the
+corresponding Chenghuai.stock. Keep the Huali.chuv, Huali.stock.json and
+all seven maps together. Bake the Frame section and save the Chenghuai
+bindings on first installation. If only a finish changes and the layout hash
+is identical, import only the Huali maps.
+
+The commissioned layout contains 109 members across 3,186 charts. Rails,
+legs, board faces and pierced ends all sample their real positions in one
+trunk per room. The register checks piece counts, assignment, growth archive
+digest and cut coordinates. The live binding check covers 52,118 groups.
+The furniture change leaves the geometry and the earlier stock intact.
+
+Reference views for the upturned altar are [the Palace Museum table](https://www.dpm.org.cn/collection/gear/231887.html)
+and [the Met side table](https://www.metmuseum.org/art/collection/search/39613).
+Compare the other frames against [the painting desk](https://www.metmuseum.org/art/collection/search/39614)
+and [the open table](https://www.dpm.org.cn/collection/gear/229543.html).
+The first sawn set moved from 4.5 to 5.6/10 by eye. The legs and aprons
+remain too bright and the colour is too uniform across different trees.
+The matched 1080p hardware RT pass held its 30 FPS cap with a median
+11.50 ms GPU time. Integration and verification took 305.05 s of successful
+steps plus 80.07 s of superseded work and a 96.86 s independent control.
+This is an intermediate material trial. The walking build needs its own
+4K check.

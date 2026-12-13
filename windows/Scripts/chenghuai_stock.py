@@ -15,7 +15,7 @@ EAL = unreal.EditorAssetLibrary
 MEL = unreal.MaterialEditingLibrary
 ROOT = P.MATERIALS + "/Chenghuai"
 SOURCE = Path(P.PROJECT_DIR) / "SourceArt" / "Aevum"
-FAMILIES = {"StepStone", "StoneKerb", "BlueStone", "Granite", "BankStone", "FloorLarge", "FloorSmall", "RedPost", "NanmuPost"}
+FAMILIES = {"StepStone", "StoneKerb", "BlueStone", "Granite", "BankStone", "FloorLarge", "FloorSmall", "RedPost", "NanmuPost", "Huali"}
 
 
 def active(name):
@@ -97,8 +97,9 @@ def import_stock(family, rebuild=False):
     EAL.make_directory(path)
     images = {k: load_tex(folder, path, family, k, tools)
               for k in ("BaseColor", "Normal", "Optics", "Phases", "Height")}
-    if "fibre" in cut:
-        if family not in ("NanmuPost", "RedPost") or cut["fibre"] != "turned-u1":
+    if "fibre" in cut or family == "Huali":
+        formats = {"NanmuPost": "turned-u1", "RedPost": "turned-u1", "Huali": "sawn-u1"}
+        if family not in formats or cut.get("fibre") != formats[family]:
             raise ValueError("Unsupported wood fibre frame")
         images["Fibre"] = load_tex(folder, path, family, "Fibre", tools)
     # Only this family references the new master. Preserve the existing
@@ -109,9 +110,11 @@ def import_stock(family, rebuild=False):
     if not mat:
         mat = tools.create_asset(master_name, path, unreal.Material, unreal.MaterialFactoryNew())
         rebuild = True
-    is_wood = family in ("RedPost", "NanmuPost")
+    is_wood = family in ("RedPost", "NanmuPost", "Huali")
     is_brick = family in ("FloorLarge", "FloorSmall")
     version = aevum_physical.WOOD_VERSION if is_wood else aevum_physical.VERSION
+    if family == "Huali":
+        version = aevum_physical.WAX_VERSION
     if is_brick:
         version = aevum_physical.CERAMIC_VERSION
     if family == "BankStone":
@@ -128,7 +131,7 @@ def import_stock(family, rebuild=False):
     if replace_graph:
         MEL.delete_all_material_expressions(mat)
         aevum_physical.build(mat, images, displacement=connect_relief, timber=is_wood, ceramic=is_brick,
-                             karst=family == "BankStone")
+                             karst=family == "BankStone", wax=family == "Huali")
         EAL.set_metadata_tag(mat, "AevumGraph", version)
     if not MEL.has_material_usage(mat, nanite):
         raise RuntimeError("Parent cannot shade Nanite geometry " + family)

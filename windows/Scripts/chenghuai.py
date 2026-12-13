@@ -352,6 +352,8 @@ def specs():
     post = MAT.merged(red, BoardWidth=8.0, Specular=0.38)
     # Fitted stock takes precedence. Retain a plain, non-photographic
     # placeholder for a new checkout which has not sawn the billets yet.
+    # Fallback for a source checkout with joinery but without a fitted atlas.
+    out["Huali"] = MAT.spec("M_Ch_Wood", MAT.merged(post, Roughness=.38), {"BaseColor": (.299, .127, .065)})
     out["NanmuPost"] = MAT.spec("M_Ch_Wood", MAT.merged(post, Roughness=.39), {"BaseColor": (.327, .146, .064)})
     out["RedPost"] = MAT.spec("M_Ch_Wood", post, iron_red,
                               photo=("CH_POST", dict(contrast=0.65, normal=0.21, rough_influence=0.47, use_uv0=True)))

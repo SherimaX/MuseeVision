@@ -102,6 +102,15 @@ const tags = ids=> all(ids,id=>'<code class="chip">'+esc(id)+'</code> ');
 function stockInfo(r) {
   const s=r.stock;
   if(!s) return '';
+  if(s.furniture) {
+    const b=s.furniture;
+    return fold('Hainan heartwood  ·  '+b.logs.length+' trees',
+      '<p>The recorded ages are simulated. Diameters are measured across the stem at 1.30 m. The reserve is the smallest radial distance left after allowing 3 mm for the transition into sapwood.</p>'+
+      table(['Room','Age in years','Trunk Ø mm','Heartwood Ø mm','Pieces','Reserve mm','Tree seed','Record SHA-256'],b.logs))+
+      fold('From flitch to member  ·  '+b.parts.length+' cuts',
+      '<p>Group by room, then locate the flitch and strip. The three dimensions and corner coordinates refer to dry stock in millimetres. Z runs along the trunk. Every piece has its own volume, with a 3.2 mm saw kerf between adjacent blanks.</p>'+
+      table(['Room','Part','Member','Flitch / strip','Blank mm','Corner in log mm'],b.parts))
+  }
   if(s.trees.length) {
     const ages=s.trees.map(t=>Number(t.years)), d=s.trees.map(t=>Number(t.foot_dia_mm));
     return fold('Tree to column  ·  '+s.trees.length+' records',

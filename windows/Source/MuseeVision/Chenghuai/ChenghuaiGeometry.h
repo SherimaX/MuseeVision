@@ -58,6 +58,7 @@ namespace ChenghuaiBuild
 		RedPost,         // Round iron-red shafts. Appended to preserve saved part indices.
 		NanmuPost,       // Oiled main hall columns. Separate optical atlas at close viewing distances.
 		BankStone,       // 太湖石 collected along the pool. Keep the old material indices unchanged.
+		Huali,           // 黄花梨 sawn furniture. Each member retains its log coordinates.
 		PartCount
 	};
 

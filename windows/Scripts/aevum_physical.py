@@ -8,13 +8,14 @@ import unreal
 
 VERSION = "AevumSlab01"
 WOOD_VERSION = "AevumOil02"
+WAX_VERSION = "AevumWax01"
 CERAMIC_VERSION = "AevumJin02"
 KARST_VERSION = "AevumTaihu01"
 MEL = unreal.MaterialEditingLibrary
 S = unreal.MaterialSamplerType
 
 
-def build(mat, defaults, uv=None, normal=None, displacement=None, timber=False, ceramic=False, karst=False):
+def build(mat, defaults, uv=None, normal=None, displacement=None, timber=False, ceramic=False, karst=False, wax=False):
     def node(name, x, y, **attrs):
         expr = MEL.create_material_expression(mat, getattr(unreal, "MaterialExpression" + name), x, y)
         if not expr:
@@ -85,7 +86,7 @@ def build(mat, defaults, uv=None, normal=None, displacement=None, timber=False, 
         wire(film, mix, "Top")
         wire(scale(oil, .0029, -1310, 690), mix, "Top Thickness")
     elif timber:
-        # Tissue and ground behind a separate clear drying-oil interface.
+        # Tissue and ground behind a separate clear oil or wax interface.
         # The same height field is measured after levelling and polishing.
         n = normal(relief, node, wire) if normal else (relief, "RGB")
         stem = node("SubstrateSlabBSDF", -550, -700,
@@ -93,7 +94,7 @@ def build(mat, defaults, uv=None, normal=None, displacement=None, timber=False, 
         binder = node("SubstrateSlabBSDF", -550, 210,
                       sub_surface_type=unreal.MaterialSubSurfaceType.MSS_SIMPLE_VOLUME)
         wire((albedo, "RGB"), stem, "Diffuse Albedo")
-        # In the tall turned chart U is down the column. A subsurface
+        # U descends the stem on both turned and sawn sides. A subsurface
         # fibre sends light across its axis. Tilt that lower frame under
         # the clear interface. A negative anisotropy makes the narrow
         # dimension of the slope distribution run along the axis.
@@ -131,8 +132,8 @@ def build(mat, defaults, uv=None, normal=None, displacement=None, timber=False, 
             # These are parameters for an approximate second reflection,
             # not measured reflectances for a particular log.
             reflect = varying(reflect, node("Constant3Vector", -1100, -975,
-                              constant=unreal.LinearColor(.072, .047, .022, 1.)), -951)
-            blur = varying(blur, node("Constant", -1100, -750, r=.465), -795)
+                              constant=unreal.LinearColor(*((.040, .022, .014, 1.) if wax else (.072, .047, .022, 1.)))), -951)
+            blur = varying(blur, node("Constant", -1100, -750, r=.425 if wax else .465), -795)
             stretch = varying(stretch, node("Constant", -1100, -305, r=-.755), -440)
         wire(reflect, stem, "F0")
         wire(blur, stem, "Roughness")
@@ -148,9 +149,9 @@ def build(mat, defaults, uv=None, normal=None, displacement=None, timber=False, 
         mix = node("SubstrateVerticalLayering", -175, -85)
         wire(stem, mix, "Bottom")
         wire(binder, mix, "Top")
-        # The clear, upper portion of the film is about one fifth of the
-        # total load. Thickness is in cm, not mm.
-        wire(scale((fractions, "B"), .0048, -1320, 675), mix, "Top Thickness")
+        # The raised wax sits on the surface. Wiped oil mostly penetrates.
+        # Phases B encodes 0 to 0.24 mm. Layer thickness is in centimetres.
+        wire(scale((fractions, "B"), .024 if wax else .0048, -1320, 675), mix, "Top Thickness")
     elif karst:
         # Pore filling and iron absorption have already changed the diffuse
         # spectrum. Only the translucent carbonate has a long internal path.

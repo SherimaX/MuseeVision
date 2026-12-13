@@ -2,7 +2,7 @@
 
 The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.
 
-2026-12-13  ·  T31 · Four fitted tables  ·  112 entries
+2026-12-13  ·  T32 · Four Huanghuali trees  ·  112 entries
 
 The interactive field guide includes locations, bindings, tree records, stock and references. Generate it from the two surveys using [the build notes](README.md).
 
@@ -26,9 +26,9 @@ The interactive field guide includes locations, bindings, tree records, stock an
 | --- | --- | --- |
 | 红松 · Korean pine | Grown | Main court, side ranges, covered walks and gates |
 | 金丝楠 · Golden-thread nanmu | Grown | Six principal columns of Chenghuai Hall 澄懷堂 |
-| 黄花梨 · Huanghuali | Selected | The altar table in Chenghuai, the painting desks in Linchi and Linquan, and the tea table in Changnan |
+| 黄花梨 · Huanghuali | Grown | The altar table in Chenghuai, the painting desks in Linchi and Linquan, and the tea table in Changnan |
 | 紫檀 · Zitan screen facing | Selected | Fine screen rails, posts and lattice |
-| 深色木作 · Dark display joinery | Proxy | Screens, chairs, tables, display cases, stands and inkstone boxes |
+| 深色木作 · Dark display joinery | Proxy | Screens, chairs, display cases, stands and inkstone boxes |
 | 栗色木作 · Chestnut-coloured joinery | Proxy | Flower hall, pavilion, covered walk, brush pot, brushes and scroll rods |
 | 大木与小木 · Structural and fine timber | Proxy | Beams, rafters, brackets, doors, eaves, screens and lantern frames |
 
