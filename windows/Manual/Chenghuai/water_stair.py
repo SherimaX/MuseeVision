@@ -47,6 +47,31 @@ def check_bank(rows):
                 capsule_stop_before_edge_mm=50.)
 
 
+def check_masonry(rows):
+    """The step shoulders meet the backing at Y. A mortar bed closes each bearing."""
+    course = ("Water stair footing", "Water stair plinth", "Terrace step")
+    stones = [r for r in rows if r["item"] in course]
+    if len(stones) != 4 or any(int(s["triangles"]) <= 12 or not int(s["closed"]) for s in stones):
+        raise ValueError("Expected four dressed solids from bed to stair")
+    toe, base, top, low = sorted(stones, key=lambda r: (float(r["z0"]), float(r["y0"])))
+    if (toe["item"], base["item"]) != course[:2] or float(toe["z0"]) > -850.:
+        raise ValueError("Water stair foundation misses the pond bed")
+    joints = [r for r in rows if r["part"] == low["part"] and r["item"] == "Lime pointing"
+              and 9900. <= float(r["x0"]) < float(r["x1"]) <= 11400.
+              and -53700. <= float(r["y0"]) < float(r["y1"]) <= -53100.]
+    contacts = [("z", toe["z1"], base["z0"], 6.), ("z", base["z1"], top["z0"], 5.),
+                ("y", -53700., top["y0"], 3.), ("y", top["y1"], low["y0"], 3.)]
+    if len(joints) != 4 or abs(float(low["z0"])-float(top["z0"])) > .05:
+        raise ValueError("Both steps need a common bed and filled joints")
+    for axis, start, end, width in contacts:
+        match = [r for r in joints if abs(float(r[axis+"0"])-float(start)) < .05
+                 and abs(float(r[axis+"1"])-float(end)) < .05]
+        if (len(match) != 1 or abs(float(end)-float(start)-width) > .05
+                or float(match[0]["x1"])-float(match[0]["x0"]) < 1400.):
+            raise ValueError(f"Check the {width} mm lime joint at {start}")
+    return dict(dressed_blocks=len(stones), filled_joints=len(joints))
+
+
 def survey(path):
     with path.open(encoding="utf-8-sig", newline="") as source:
         return list(csv.DictReader(source, delimiter="\t"))
@@ -56,4 +81,5 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("schedule", type=Path, nargs="?",
                     default=Path(__file__).resolve().parents[2]/"Saved/Chenghuai.schedule.tsv")
-    print(check_bank(survey(ap.parse_args().schedule)))
+    measured = survey(ap.parse_args().schedule)
+    print(check_bank(measured), check_masonry(measured))

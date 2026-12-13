@@ -394,15 +394,41 @@ namespace ChenghuaiGardenBuild
 		return H;
 	}
 
+	/** Two full-width treads bedded on one waterside plinth. The upper stone
+	 * stands beside the lower one, with a filled joint under its arris.
+	 * The lower foundation continues through the bank and into the pond bed. */
+	void WaterStair(Kit::FPart& Stone)
+	{
+		constexpr double X = CH::WaterStairX, W = CH::WaterStairHalf;
+		constexpr double Y = CH::TerraceY1, End = CH::WaterStairY;
+		auto Block = [&](const TCHAR* Name, double HalfWidth, double Y0, double Y1, double Base, double Top, double Corner, double Edge)
+		{
+			BridgeStone(Stone, Name, FVector2D(X, 0.5 * (Y0 + Y1)), FVector2D(HalfWidth, 0.5 * (Y1 - Y0)),
+				Base, Top, Corner, Edge);
+		};
+		auto Bed = [&](double Width, double A, double B, double Z0, double Z1)
+		{
+			Kit::Box(Stone, TEXT("Lime pointing"), FVector(X - Width, A, Z0), FVector(X + Width, B, Z1));
+		};
+		Block(TEXT("Water stair footing"), W - 0.006, Y + 0.002, End - 0.006, PondBed - 0.040, -0.442, 0.029, 0.008);
+		Bed(W - 0.040, Y + 0.032, End - 0.052, -0.442, -0.436);
+		Block(TEXT("Water stair plinth"), W - 0.022, Y + 0.010, End - 0.034, -0.436, -0.033, 0.024, 0.007);
+		Bed(W - 0.040, Y + 0.032, End - 0.052, -0.033, -0.028);
+		for (int32 K = 0; K < 2; ++K)
+		{
+			const double Back = Y + K * CH::WaterTread;
+			const double Top = 0.20 - 0.10 * K;
+			Bed(W - 0.030, Back, Back + 0.003, -0.012, Top - 0.012);
+			Block(TEXT("Terrace step"), W, Back + 0.003, Back + CH::WaterTread, -0.028, Top,
+				K ? 0.027 : 0.019, K ? 0.011 : 0.008);
+		}
+	}
+
 	/** The terrace (月台) before the flower hall, a step down from it and two to the garden. */
 	void Terrace(FChMeshes& Out)
 	{
 		Kit::Box(Out[CB::BlueStone], TEXT("Terrace"), FVector(CH::TerraceX0, CH::TerraceY1 - 1.5, -0.1), FVector(CH::TerraceX1, CH::TerraceY1, 0.3));
-		for (int32 k = 1; k < 3; ++k)
-		{
-			Kit::Box(Out[CB::BlueStone], TEXT("Terrace step"), FVector(CH::WaterStairX - CH::WaterStairHalf, CH::TerraceY1 - 0.02 + CH::WaterTread * (k - 1), -0.08),
-				FVector(CH::WaterStairX + CH::WaterStairHalf, CH::TerraceY1 + CH::WaterTread * k, 0.3 - 0.1 * k));
-		}
+		WaterStair(Out[CB::BlueStone]);
 	}
 
 	/**

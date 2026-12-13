@@ -294,3 +294,11 @@ Seven fixed views revealed the piled bank rising through the axial stair. Two st
 | Open stair | 4.0 | 15.41 | 13.42 | 64.68 | 37.2 | 65.95 | 29.7 | 10.46 |
 
 The 159.46 s active round used 1080p, DLSS Quality and hardware ray tracing, limited to 30 FPS. The cold game time includes capture. The mesh-only bake left the original procedural stop in the saved map. The subsequent refresh of the Chenghuai actor and save took another 166.62 s and a separate reload took 17.40 s. The loaded guard coordinates match. The paths, labels, classes, transforms and static mesh bindings of 1,739 other actors agreed across the level save. The opening exposes an unsupported lower stone, an exaggerated sharp edge and a patch of earth that need further work.
+
+## T20b · Dress and bed the water stair
+
+The two stones still rise 100 mm at a time. Each stone spans 1,500 mm. Allow 297 mm of stone and a 3 mm joint per going. The arrises roll over 8 mm above and 11 mm below, with corners of 19 and 27 mm in plan. These dimensions are trial choices for the design. The principle of [setting individual tread stones on a built base](https://lhsr.sh.gov.cn/jnylwh/20211018/3a15c2977bdd4d1ab52f68770d381e94.html) also allows a narrow bed to be seen under the nose.
+
+The upper and lower blocks have separate shoulders. They sit on a 5 mm bed above a 403 mm plinth. A 6 mm joint bears on the lower footing, whose bottom is 40 mm below the nominal deep pond bed. The eight solids all closed, with two triangles to each measured edge and no intersecting positive-volume bounding boxes. Nine surface traces and three capsule sweeps passed after reopening the bake.
+
+Compared with the [Jinshan stone steps in Suzhou](https://www.yzwb.net/news/yysp/202508/t20250809_247897.html), the silhouettes and bearing improve from 4.0 to **5.2/10**. The generic surface still draws lines inside the single stones and a patch of earth shows beside the east end. Seven affected 1080p views at 29.9 FPS with DLSS Quality, hardware ray tracing and a 30 FPS cap took 38.0 s, median GPU 10.40 ms. The 128.96 s round included 10.21 s for edits and compilation, 10.41 s for measurement, 40.88 s to bake and 67.46 s for a cold game including capture. A separate collision check took 13.46 s.
