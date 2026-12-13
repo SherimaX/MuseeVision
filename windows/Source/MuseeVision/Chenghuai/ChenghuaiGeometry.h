@@ -22,7 +22,7 @@ namespace ChenghuaiBuild
 		PlasterRoom,     // 麻刀灰 · 大白 hemp-fibre lime, whitened: the rooms' walls inside
 		StoneKerb,       // 青白石 Fangshan stone: kerbs, steps, column bases, the gate's drums, the screen wall's heart
 		FloorLarge,      // 细墁金砖 · Suzhou fired floor bricks, main hall and ear rooms
-		FloorSmall,      // 尺四方砖 45 cm tiles, ground joints: side halls, front and rear rows, galleries, the gate hall
+		FloorSmall,      // 尺四方砖 41 cm tiles, ground joints: side halls, front and rear rows, galleries, the gate hall
 		CourtPaving,     // the courts' square paving bricks
 		CourtPath,       // 城砖 wall bricks on edge: the cross paths of the courts, the porch
 		GardenPebble,    // 花街铺地 pebble mosaic: the garden's paths
@@ -59,6 +59,7 @@ namespace ChenghuaiBuild
 		NanmuPost,       // Oiled main hall columns. Separate optical atlas at close viewing distances.
 		BankStone,       // 太湖石 collected along the pool. Keep the old material indices unchanged.
 		Huali,           // 黄花梨 sawn furniture. Each member retains its log coordinates.
+		GardenTile,      // 细方砖 ground on a sand bed in the roofed garden buildings. Append for saved indices.
 		PartCount
 	};
 

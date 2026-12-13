@@ -1,6 +1,7 @@
 #include "Chenghuai/ChenghuaiGeometry.h"
 
 #include "Chenghuai/ChenghuaiGardenPlan.h"
+#include "Chenghuai/ChenghuaiFloor.h"
 #include "Chenghuai/ChenghuaiHall.h"
 #include "Chenghuai/ChenghuaiParts.h"
 #include "Chenghuai/ChenghuaiPlan.h"
@@ -372,7 +373,9 @@ namespace ChenghuaiGardenBuild
 		H.Ridge = ERidge::None; H.Tiles = ChenghuaiRoof::ETiles::He;
 		H.bBackWall = false; H.bSealedBack = false; H.EaveFront = 0.55; H.EaveBack = 0.06;
 		for (int32 i = 0; i + 1 < H.ColU.Num(); ++i) { H.Bays.Add(EBay::Open); }
-		H.bPainted = false; H.bRafterEnds = false; H.TimberPart = CB::Chestnut; H.FloorPart = CB::BlueStone; H.PlatformPart = CB::BlueStone;
+		H.bPainted = false; H.bRafterEnds = false; H.TimberPart = CB::Chestnut;
+		H.FloorPart = CB::GardenTile; H.FloorModule = ChenghuaiFloor::SquareModule;
+		H.PlatformPart = CB::BlueStone;
 		H.PlatformFront = -0.15; H.PlatformBack = 1.28; H.PlatformU0 = -0.1; H.PlatformU1 = H.U1 + 0.1;
 		H.RoofU0 = -0.3; H.RoofU1 = H.U1 + 0.3;
 		return H;
@@ -395,7 +398,9 @@ namespace ChenghuaiGardenBuild
 		// Its 长窗 in the gardens' own lattice: cracked ice in the side bays, the lantern (灯景) in the open middle one.
 		H.Lattice = int32(ELattice::IceCrack); H.LatticeOpenBay = int32(ELattice::Lantern);
 		H.bPainted = false; H.bRafterEnds = false; H.TimberPart = CB::Chestnut;
-		H.WallPart = CB::PlasterWhite; H.BaseCourse = CB::BrickFine; H.FloorPart = CB::BlueStone; H.PlatformPart = CB::BlueStone;
+		H.WallPart = CB::PlasterWhite; H.BaseCourse = CB::BrickFine;
+		H.FloorPart = CB::GardenTile; H.FloorModule = ChenghuaiFloor::SquareModule;
+		H.PlatformPart = CB::BlueStone;
 		return H;
 	}
 
@@ -413,7 +418,9 @@ namespace ChenghuaiGardenBuild
 		H.bRolled = true; H.Tiles = ChenghuaiRoof::ETiles::He; H.Ridge = ERidge::Rolled;
 		H.bBackWall = false; H.bSealedBack = false; H.bBackColumns = true; H.EaveFront = 0.9; H.EaveBack = 0.1;
 		H.Bays = {EBay::Open};
-		H.bPainted = false; H.bRafterEnds = false; H.TimberPart = CB::Chestnut; H.FloorPart = CB::BlueStone; H.PlatformPart = CB::BlueStone;
+		H.bPainted = false; H.bRafterEnds = false; H.TimberPart = CB::Chestnut;
+		H.FloorPart = CB::GardenTile; H.FloorModule = ChenghuaiFloor::SquareModule;
+		H.PlatformPart = CB::BlueStone;
 		H.PlatformFront = -0.3; H.PlatformBack = 3.1; H.PlatformU0 = -0.05; H.PlatformU1 = 4.55;
 		H.RoofU0 = -0.55; H.RoofU1 = 5.05;
 		return H;

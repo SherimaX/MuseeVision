@@ -156,6 +156,9 @@ class RegisterTests(unittest.TestCase):
     def test_putty_order(self):
         from paving import PUTTY
         mix = PUTTY["FloorSmall"]
+        survey.check_putty("GardenTile", {"putty": PUTTY["GardenTile"]})
+        with self.assertRaises(ValueError):
+            survey.check_putty("GardenTile", {"putty": mix})
         survey.check_putty("FloorLarge", {})
         survey.check_putty("FloorSmall", {"putty": mix})
         with self.assertRaises(ValueError):
@@ -175,6 +178,20 @@ class RegisterTests(unittest.TestCase):
             paving.fit(slab, [("support", foot), ("brick", slab)])
         with self.assertRaises(ValueError):
             paving.fit(slab, [("support", foot), ("brick", paving.Box(1.1, 0, 0, 2, 2, 1))])
+
+    def test_garden_courses(self):
+        import paving
+        field = paving.FIELDS["GardenTile"][0]
+        x = (field.x + field.X) / 2.
+        y = (field.y + field.Y) / 2.
+        half = paving.JOINT_MM / 2.
+        vertical = paving.Box(x-half, field.y, 88., x+half, field.Y, 148.)
+        lines = [y+(i-41)*(410.+paving.JOINT_MM) for i in range(1,82)]
+        across = [paving.Box(field.x, a-half, 88., field.X, a+half, 148.) for a in lines]
+        paving.inspect_bond(field, [vertical]+across)
+        for damaged in (across, [vertical]+across[:-1]):
+            with self.assertRaisesRegex(ValueError,"out of line"):
+                paving.inspect_bond(field, damaged)
 
     def test_gallery_cross_joints(self):
         import paving

@@ -1,6 +1,6 @@
 {
   "title": "Chenghuai",
-  "edition": "T38 · Shaping the eave posts",
+  "edition": "T39 · Ground clay under the garden roofs",
   "date": "2026-12-13",
   "description": "The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.",
   "status": {
@@ -391,6 +391,26 @@
     "mingSaw": [
       "Palace Museum Journal · Selecting and sawing timber for a Ming painting table",
       "https://img.dpm.org.cn/Uploads/file/2025/04/25/1745547549RpiVOrgdU260.pdf#page=14"
+    ],
+    "suGround": [
+      "Suzhou Gardens Bureau · Floors, planting courts and covered walks",
+      "https://ylj.suzhou.gov.cn/szsylj/ylwh/201903/e2e2a80479bf46b7977a8c6ece126555.shtml"
+    ],
+    "astorPaving": [
+      "The Met · The roofed walk and the uncovered court",
+      "https://resources.metmuseum.org/resources/metpublications/pdf/A_Chinese_Garden_Court.pdf#page=52"
+    ],
+    "astorClay": [
+      "The Met · Preparing, fitting and finishing clay tiles",
+      "https://resources.metmuseum.org/resources/metpublications/pdf/A_Chinese_Garden_Court.pdf#page=64"
+    ],
+    "astorCompare": [
+      "The Astor Chinese Garden Court · Image and materials",
+      "https://www.metmuseum.org/art/collection/search/78870"
+    ],
+    "brickRub": [
+      "Beijing · Ground brick and lime for fine paving, table D.1",
+      "https://wwj.beijing.gov.cn/bjww/resource/cms/article/363732/655814/2018081316261092764.pdf#page=43"
     ]
   },
   "records": [
@@ -998,8 +1018,8 @@
       "zh": "青石",
       "name": "Blue-grey stone",
       "state": "Proxy",
-      "at": "Garden paths, pavilion base, floors and platforms",
-      "detail": "A shared generic stone currently covers several uses. Regional source and lithology have yet to be fixed for each. The paperweights are listed separately.",
+      "at": "Garden path kerbs, summit pavilion and platform bodies",
+      "detail": "The walk, flower hall and water pavilion now have their own fitted clay floors. The garden path kerbs, six summit bases, summit platform and three platform bodies still share this placeholder. The paperweights are listed separately.",
       "finish": "Replace the shared surface with cuts specific to load, drainage and traffic.",
       "sections": [
         "BlueStone"
@@ -1411,6 +1431,71 @@
       ],
       "sources": [
         "jointRub"
+      ]
+    },
+    {
+      "id": "garden-square",
+      "category": "Masonry",
+      "zh": "园林细方砖",
+      "name": "Ground grey tiles beneath the garden roofs",
+      "state": "Grown",
+      "at": "Covered garden walk, flower hall and water pavilion",
+      "detail": "The covered walk has 82 courses of two tiles. The flower hall has 19 by 9 tiles, the water pavilion 7 by 10. Each of the 405 units has its own firing history. Eight pieces turn around the seats of columns. A cut through a tile exposes the change in iron reduction and porosity between the face and core.",
+      "finish": "Follow the cool, closely fitted tiles under the roofs of the Astor Court. Its open courtyard uses a different pattern. The 410 mm square blanks, 60 mm finished thickness and rubbing treatment are design choices. A thin oil dressing leaves more of the clay visible than in the main hall.",
+      "sections": [
+        "GardenTile"
+      ],
+      "stock": [
+        "Fangzhuan"
+      ],
+      "sources": [
+        "suGround",
+        "astorPaving",
+        "astorClay",
+        "astorCompare",
+        "kiln"
+      ]
+    },
+    {
+      "id": "garden-joints",
+      "category": "Masonry",
+      "zh": "竹纤维桐油灰",
+      "name": "Lime, bamboo fibre and tung oil",
+      "state": "Applied",
+      "at": "Covered garden walk, flower hall and water pavilion",
+      "detail": "The finisher presses the binder into a 0.71 mm joint and strikes the surface flush. The Astor Court crew allowed two weeks before grinding. A half joint meets the outer kerb. Below the rubbed face, the binder remains lime, bamboo fibre and tung oil.",
+      "finish": "The relative volumes of 1 part lime, 0.08 fibre and 0.34 oil are estimates. Chalk stands in for the dry lime. For the thin face we borrow the practice of matching a fine brick repair with grinding dust. Each building contributes its own fired powder. Four volumes per volume of lime and retention down to 0.25 mm are a trial interpretation of the polishing process.",
+      "sections": [
+        "GardenTile"
+      ],
+      "stock": [
+        "OilPutty"
+      ],
+      "sources": [
+        "astorClay",
+        "suGround",
+        "pigmentCard",
+        "brickRub"
+      ]
+    },
+    {
+      "id": "garden-sand",
+      "category": "Masonry",
+      "zh": "夯实砂垫层",
+      "name": "Compacted sand beneath the tiles",
+      "state": "Applied",
+      "at": "Covered garden walk, flower hall and water pavilion",
+      "detail": "Each raised platform carries a 66 mm bed beneath its fitted clay surface. In the walk, for example, the supporting structure ends at 22 mm above the garden datum. Sand fills the interval up to 88 mm. The tile face finishes at 148 mm, leaving a 2 mm rise to the stone border.",
+      "finish": "The finished volumes follow the measured post seats. The dry grain colour and moisture are estimates. The model represents tamped bedding as one continuous layer per building.",
+      "sections": [
+        "GardenTile"
+      ],
+      "stock": [
+        "PackedSand"
+      ],
+      "sources": [
+        "astorClay",
+        "suGround"
       ]
     },
     {

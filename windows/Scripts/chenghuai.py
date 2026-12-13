@@ -306,6 +306,11 @@ def specs():
     # The larger, more often rubbed bricks under the main hall and the smaller ones in the galleries.
     out["FloorLarge"] = floor_tile(0.54, (0.129, 0.121, 0.097), 0.378, 0.44, 0.14, 1.24, 0.58, 0.88)
     out["FloorSmall"] = floor_tile(0.45, (0.142, 0.134, 0.113), 0.415, 0.32, 0.185, 1.08, 0.52, 0.78)
+    # A plain clay placeholder serves only during first installation.
+    # Ground units, bed and joint come from the measured kiln order.
+    plain_clay = MAT.merged(MAT.QUIET_DRAWN, MAT.NO_JOINTS, MAT.UNBROKEN,
+                            StrataAmount=0.0, VeinAmount=0.0, Roughness=0.5, ClearCoat=0.0)
+    out["GardenTile"] = MAT.spec("M_Ch_Stone", plain_clay, {"BaseColor": lin(0x6F7070)})
     # (Round 3: the courts' paving worn and patchy as in the references: the drift 0.08 -> 0.2, the traffic's polish and
     # the photograph's contrast up, a little more moss.)
     court = MAT.merged(NJ, UB, StrataAmount=0.0, PoreAmount=0.0, BlockTone=0.0, MacroScale=4.0, MacroVariation=0.2, Roughness=0.42,

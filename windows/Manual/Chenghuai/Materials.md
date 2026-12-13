@@ -2,7 +2,7 @@
 
 The Beijing house, its Suzhou garden and the objects within. A working survey of the Chinese wing only.
 
-2026-12-13  ·  T38 · Shaping the eave posts  ·  112 entries
+2026-12-13  ·  T39 · Ground clay under the garden roofs  ·  115 entries
 
 The interactive field guide includes locations, bindings, tree records, stock and references. Generate it from the two surveys using [the build notes](README.md).
 
@@ -63,7 +63,7 @@ The interactive field guide includes locations, bindings, tree records, stock an
 | 花厅月台 · Flower hall terrace · Jinshan granite | Grown | Between the open middle bay and the pond stair, reached by pebble paths on either side |
 | 花厅水阶 · Jinshan granite · water stair | Grown | Centre of the flower hall terrace, looking south over the pond |
 | 水阶东侧收口石 · Jinshan granite · stair return | Grown | East of the two water steps, where the level terrace meets the bank |
-| 青石 · Blue-grey stone | Proxy | Garden paths, pavilion base, floors and platforms |
+| 青石 · Blue-grey stone | Proxy | Garden path kerbs, summit pavilion and platform bodies |
 | 镇纸 · Stone paperweights | Proxy | Writing surfaces |
 | 太湖石驳岸 · Taihu limestone · pond edge | Grown | The garden pond, from the water stair to the two bridge abutments and the water pavilion |
 | 太湖石 · Taihu limestone · hill and display specimens | Proxy | The garden hill, Shixiong 石兄 and the altar specimen |
@@ -100,6 +100,9 @@ The interactive field guide includes locations, bindings, tree records, stock an
 | 方砖油灰 · 烟子 · Oil putty with lampblack | Applied | Entrance, front and rear rows, east and west side halls, covered walks and festooned gate |
 | 细墁方砖 · Fine-laid square grey bricks | Grown | Entrance, front and rear rows, east and west side halls, covered walks and festooned gate |
 | 方砖灰泥垫层 · Bedding at the side rooms and walks | Applied | Entrance, front and rear rows, east and west side halls, covered walks and festooned gate |
+| 园林细方砖 · Ground grey tiles beneath the garden roofs | Grown | Covered garden walk, flower hall and water pavilion |
+| 竹纤维桐油灰 · Lime, bamboo fibre and tung oil | Applied | Covered garden walk, flower hall and water pavilion |
+| 夯实砂垫层 · Compacted sand beneath the tiles | Applied | Covered garden walk, flower hall and water pavilion |
 | 院地青砖 · Court paving | Proxy | Outdoor court fields |
 | 立砖甬路 · Edge-laid path brick | Proxy | Formal courtyard paths |
 | 干摆砖 · Closely fitted grey brick | Applied | Wall plinths, gate, screen wall, moon gate ring, mouldings and stair bedding |

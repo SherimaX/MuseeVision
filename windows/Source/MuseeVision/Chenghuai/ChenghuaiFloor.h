@@ -119,13 +119,17 @@ namespace ChenghuaiFloor
 	inline void Lay(CB::FChMeshes& Out, const CB::FPavingField& Area)
 	{
 		const FBox& Field = Area.Bounds;
-		const bool bSquare = Area.Part == CB::FloorSmall;
+		const bool bGarden = Area.Part == CB::GardenTile;
+		const bool bSquare = Area.Part == CB::FloorSmall || bGarden;
+		// Local ground clay rests on tamped sand. Continue the square
+		// joint through each roofed bay, as at the Astor Court.
+		const TCHAR* Bedding = bGarden ? TEXT("Sand bed") : TEXT("Lime bed");
 		const TCHAR* Brick = bSquare ? TEXT("Square brick") : TEXT("Jin brick");
 		const TArray<FBox> Holes = Sockets(Out, Field, bSquare);
 		auto& Floor = Out[Area.Part];
 		const FVector Lo = Field.Min, Hi = Field.Max;
 		const double Bed = Hi.Z - (bSquare ? 0.060 : 0.080);
-		Fit(Floor, TEXT("Lime bed"), FBox(Lo, FVector(Hi.X, Hi.Y, Bed)), Holes);
+		Fit(Floor, Bedding, FBox(Lo, FVector(Hi.X, Hi.Y, Bed)), Holes);
 		for (const FBox& H : Holes)
 		{
 			// A post seat can bear within the bed or above it. Fit has
@@ -133,7 +137,7 @@ namespace ChenghuaiFloor
 			const double From = H.Min.Z < Bed - 1.e-6 ? Lo.Z : Bed;
 			if (H.Min.Z > From + 1.e-6)
 			{
-				Fit(Floor, TEXT("Lime bed"), FBox(FVector(H.Min.X, H.Min.Y, From), FVector(H.Max.X, H.Max.Y, H.Min.Z)), Holes);
+				Fit(Floor, Bedding, FBox(FVector(H.Min.X, H.Min.Y, From), FVector(H.Max.X, H.Max.Y, H.Min.Z)), Holes);
 			}
 		}
 

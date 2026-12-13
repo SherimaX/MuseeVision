@@ -15,7 +15,7 @@ EAL = unreal.EditorAssetLibrary
 MEL = unreal.MaterialEditingLibrary
 ROOT = P.MATERIALS + "/Chenghuai"
 SOURCE = Path(P.PROJECT_DIR) / "SourceArt" / "Aevum"
-FAMILIES = {"StepStone", "StoneKerb", "BlueStone", "Granite", "BankStone", "FloorLarge", "FloorSmall", "RedPost", "NanmuPost", "Huali"}
+FAMILIES = {"StepStone", "StoneKerb", "BlueStone", "Granite", "BankStone", "FloorLarge", "FloorSmall", "GardenTile", "RedPost", "NanmuPost", "Huali"}
 
 
 def active(name):
@@ -111,7 +111,7 @@ def import_stock(family, rebuild=False):
         mat = tools.create_asset(master_name, path, unreal.Material, unreal.MaterialFactoryNew())
         rebuild = True
     is_wood = family in ("RedPost", "NanmuPost", "Huali")
-    is_brick = family in ("FloorLarge", "FloorSmall")
+    is_brick = family in ("FloorLarge", "FloorSmall", "GardenTile")
     version = aevum_physical.WOOD_VERSION if is_wood else aevum_physical.VERSION
     if family == "Huali":
         version = aevum_physical.WAX_VERSION

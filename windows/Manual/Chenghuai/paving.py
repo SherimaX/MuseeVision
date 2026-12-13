@@ -20,6 +20,8 @@ JOINT_MM = 10./14.
 # Retain the surface schedule independently from the generated cutting lists.
 RUB = {"FloorLarge": {"ink": 0, "oil": 1, "polishing": 1.72, "arris": 1,
                       "traffic": 0, "abrasion": 0, "specks": 0, "oil_aging": 0.81},
+       "GardenTile": {"ink": 0, "oil": 0.36, "polishing": 1.21, "arris": 0.53,
+                      "traffic": 0, "abrasion": 0, "specks": 0, "oil_aging": 0.38},
        "FloorSmall": {"ink": 0, "oil": 0.85, "polishing": 1.02, "arris": 1.89,
                       "traffic": 0, "abrasion": 0, "specks": 0, "oil_aging": 0.64}}
 
@@ -29,7 +31,9 @@ def check(truth, reason):
         raise ValueError(reason)
 
 
-PUTTY = {"FloorSmall": {"lime": 1., "flour": 2., "lampblack": .7, "tung": 2.5,
+PUTTY = {"GardenTile": {"lime": 1., "bamboo": .08, "tung": .34, "powder": 4.,
+                        "dry_ks": [.0738194, .14879887, .35022692]},
+         "FloorSmall": {"lime": 1., "flour": 2., "lampblack": .7, "tung": 2.5,
                         "scatter_ratio": 3, "dry_ks": [5.7588423, 4.5340508, 4.2056123]}}
 
 
@@ -67,6 +71,11 @@ class Box:
 # lowest elevation is the top of the platform, including the 2 mm
 # overlap of the platform body with its kerb, where present.
 FIELDS = {
+    "GardenTile": (
+        Box(2610, -56060, 22, 3360, -22740, 148),       # covered walk
+        Box(6890, -59110, 322, 14410, -55540, 448),    # flower hall
+        Box(13340, -50310, 222, 16060, -46390, 348),   # water pavilion
+    ),
     "FloorLarge": (
         Box(-14360, -51560, 602, -4040, -43640, 748),
         Box(-17360, -50560, 372, -15040, -45640, 498),
@@ -101,7 +110,39 @@ GALLERIES = dict(zip(FIELDS["FloorSmall"][5:15], [
 ]))
 
 
+# Independent shop drawing, x and y counts before trimming to the kerb.
+GARDEN_COURSES = dict(zip(FIELDS["GardenTile"], [(2,82), (19,9), (7,10)]))
+
+
+def inspect_square_courses(field, joints, seats):
+    """Measure the lines through every course, including the two cut ends."""
+    for axis, (u,v) in enumerate(((0,1),(1,0))):
+        def local(b):
+            lo, hi = b.corners()
+            return lo[u], hi[u], lo[v], hi[v]
+        start, stop, first, last = local(field)
+        count, width = GARDEN_COURSES[field][u], GARDEN_COURSES[field][v]
+        # Midpoints of the actual edge returns stay well clear of
+        # intersecting joint lines, even on the narrow covered walk.
+        along = [start]+[(start+stop)*.5+(i-count*.5)*(410.+JOINT_MM)
+                         for i in range(1,count)]+[stop]
+        across = [(first+last)*.5+(i-width*.5)*(410.+JOINT_MM) for i in range(1,width)]
+        excluded = [local(s) for s in seats if s.Z > field.Z-60.]
+        measured = [local(j) for j in joints]
+        for a,b in zip(along,along[1:]):
+            p = (a+b)*.5
+            expected = [x for x in across if not any(i <= p <= k and j <= x <= l
+                                                    for i,k,j,l in excluded)]
+            actual = sorted({(c+d)*.5 for lo,hi,c,d in measured
+                             if lo < p < hi and abs(d-c-JOINT_MM) < .001})
+            check(len(actual)==len(expected) and all(abs(x-y)<.001 for x,y in zip(actual,expected)),
+                  f"Square courses out of line on axis {axis} at {p:.3f} mm")
+
+
 def inspect_bond(field, joints, seats=()):
+    if field in GARDEN_COURSES:
+        inspect_square_courses(field, joints, seats)
+        return
     if field not in GALLERIES:
         return
     n, first = GALLERIES[field]
@@ -161,7 +202,7 @@ def solids(path, family):
 
 def footprints(path, family):
     names = {"Column base", "Sill wall", "Back wall base"}
-    if family == "FloorSmall":
+    if family in {"FloorSmall", "GardenTile"}:
         names.update({"Kerb side", "Drum base", "Back wall plaster"})
     with path.open(encoding="utf-8-sig") as f:
         return [Box(*(float(row[k]) for k in ("x0", "y0", "z0", "x1", "y1", "z1")))
@@ -206,6 +247,15 @@ def inspect(saved, source, family="FloorLarge"):
     check_putty(family, cuts)
     check(uv[:4] == b"CH01" and hashlib.sha256(uv[4:]).hexdigest() == cuts["sha256"],
           "Mismatched layout")
+    if family == "GardenTile":
+        beds = {p["number"] for p in cuts["parts"] if p["material"] == "PackedSand"}
+        mixes = cuts.get("grindings", [])
+        check(len(beds)==len(mixes)==3 and beds=={v["bed"] for v in mixes}
+              and sorted(v["fired"] for v in mixes)==[70,164,171],
+              "Check the grinding record for each sand bed")
+        for v in mixes:
+            check(v["powder_mm3"]>0 and len(v["surface_ks"])==3 and
+                  all(.5 < a < 6. for a in v["surface_ks"]), "Check the rubbed joint")
     order = {row["number"]: row for row in cuts["parts"]}
     check(len(order) == len(cuts["parts"]), "Duplicate order")
     obstructions = footprints(saved/"Chenghuai.schedule.tsv", family)
@@ -214,6 +264,7 @@ def inspect(saved, source, family="FloorLarge"):
     brick, material, depth = {
         "FloorLarge": ("Jin brick", "Jinzhuan", 80),
         "FloorSmall": ("Square brick", "Fangzhuan", 60),
+        "GardenTile": ("Square brick", "Fangzhuan", 60),
     }[family]
     for key, name, bounds, solids_here in solids(saved/"Chenghuai.stock", family):
         row = order.pop(key)
@@ -250,7 +301,8 @@ def inspect(saved, source, family="FloorLarge"):
                 joint = min(box.X-box.x, box.Y-box.y)
                 check(min(abs(joint-JOINT_MM), abs(joint-JOINT_MM*.5)) < .001, f"Joint width {key}")
         else:
-            check(name == "Lime bed" and row["material"] == "GreyLime", f"Unexpected piece {key}")
+            bed = ("Sand bed", "PackedSand") if family == "GardenTile" else ("Lime bed", "GreyLime")
+            check((name, row["material"]) == bed, f"Unexpected piece {key}")
         pieces.append((name, row, solids_here))
     check(not order, "Unlaid pieces")
     totals = Counter()
@@ -287,6 +339,8 @@ if __name__ == "__main__":
         totals = inspect(args.saved, args.source or ROOT/"SourceArt/Aevum"/family, family)
         if family == "FloorLarge":
             check(totals == dict(rooms=3, bricks=366, returns=32, supports=11), f"Check room revision {totals}")
-        else:
+        elif family == "FloorSmall":
             check(totals == dict(rooms=16, bricks=2273, returns=129, supports=59), f"Check gallery revision {totals}")
+        elif family == "GardenTile":
+            check(totals == dict(rooms=3, bricks=405, returns=8, supports=6), f"Check Suzhou revision {totals}")
         print(f"{family} passed {dict(totals)}")

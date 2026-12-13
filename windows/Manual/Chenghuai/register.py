@@ -45,7 +45,7 @@ def read_schedule(path):
 
 def read_stock(root, geometry):
     result, hashes = {}, {}
-    for family in ("Granite", "BankStone", "StepStone", "StoneKerb", "RedPost", "NanmuPost", "Huali", "FloorLarge", "FloorSmall"):
+    for family in ("Granite", "BankStone", "StepStone", "StoneKerb", "RedPost", "NanmuPost", "Huali", "FloorLarge", "FloorSmall", "GardenTile"):
         path = root / family / f"{family}.stock.json"
         stock = read_json(path)
         hashes[family] = digest(path)
@@ -240,7 +240,7 @@ def plan(geometry):
         if p in {"BrickFine", "BrickPointed", "BrickHairline", "PlasterWhite"} and label in {
                 "Wall", "Wall base", "Gable wall", "Back wall", "Porch wall", "Sill wall"}:
             pieces["wall"].add(box_cm(box))
-        elif p in {"FloorLarge", "FloorSmall"} or label in {
+        elif p in {"FloorLarge", "FloorSmall", "GardenTile"} or label in {
                 "Floor", "Pavilion platform", "Terrace cap", "Terrace paving", "Terrace step"}:
             pieces["floor"].add(box_cm(box))
         elif p == "PondBed" and label == "Pond bed":

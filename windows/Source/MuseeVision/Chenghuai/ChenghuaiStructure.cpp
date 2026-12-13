@@ -34,7 +34,7 @@ namespace ChenghuaiActor
 		TEXT("Rockery"), TEXT("PondBed"), TEXT("BlueStone"), TEXT("Granite"), TEXT("StepStone"), TEXT("Engraved"),
 		TEXT("RedLacquer"), TEXT("RafterRed"), TEXT("PaintedBeam"), TEXT("GreenLacquer"), TEXT("BlackLacquer"), TEXT("Nanmu"), TEXT("Chestnut"),
 		TEXT("Paper"), TEXT("Brass"), TEXT("Plaques"), TEXT("CaseSilk"), TEXT("CaseLamp"), TEXT("LanternSilk"),
-		TEXT("Tiles"), TEXT("RoofMortar"), TEXT("Ridges"), TEXT("Glass"), TEXT("Guard"), TEXT("RedPost"), TEXT("NanmuPost"), TEXT("BankStone"), TEXT("Huali")};
+		TEXT("Tiles"), TEXT("RoofMortar"), TEXT("Ridges"), TEXT("Glass"), TEXT("Guard"), TEXT("RedPost"), TEXT("NanmuPost"), TEXT("BankStone"), TEXT("Huali"), TEXT("GardenTile")};
 
 #if WITH_EDITOR
 	/** Each Aevum corner references the original measured position. Reject
@@ -122,7 +122,7 @@ namespace ChenghuaiActor
 		}
 		FString Survey(TEXT("# Chenghuai cut survey 1 | millimetres | triangle vertex order\n"));
 		FString Joints;
-		for (int32 Id : {CB::StepStone, CB::Granite, CB::BankStone, CB::StoneKerb, CB::BlueStone, CB::FloorLarge, CB::FloorSmall, CB::RedPost, CB::NanmuPost, CB::Huali, CB::RedLacquer, CB::Chestnut, CB::Nanmu})
+		for (int32 Id : {CB::StepStone, CB::Granite, CB::BankStone, CB::StoneKerb, CB::BlueStone, CB::FloorLarge, CB::FloorSmall, CB::GardenTile, CB::RedPost, CB::NanmuPost, CB::Huali, CB::RedLacquer, CB::Chestnut, CB::Nanmu})
 		{
 			const bool bJoinery = Id == CB::RedLacquer || Id == CB::Chestnut || Id == CB::Nanmu;
 			if (bJoinery && !bGuide) { continue; }
@@ -165,7 +165,7 @@ namespace ChenghuaiActor
 		if (Part == CB::FloorLarge || Part == CB::FloorSmall) { return EGroup::Paving; }
 		// The terrace, bank and path edges change together. The heavy rockery can stay baked.
 		if (Part == CB::Granite || Part == CB::BankStone || Part == CB::BlueStone || Part == CB::PondBed ||
-			Part == CB::GardenGround || Part == CB::GardenPebble) { return EGroup::GardenStone; }
+			Part == CB::GardenGround || Part == CB::GardenPebble || Part == CB::GardenTile) { return EGroup::GardenStone; }
 		if (Part <= CB::Engraved) { return EGroup::Structure; }
 		if (Part <= CB::LanternSilk || Part == CB::RedPost || Part == CB::NanmuPost || Part == CB::Huali) { return EGroup::Frame; }
 		if (Part <= CB::Ridges) { return EGroup::Roof; }
@@ -780,7 +780,7 @@ void AChenghuaiStructure::BuildProcedural()
 		return true;
 	};
 #if WITH_EDITOR
-	for (const int32 Id : {ChenghuaiBuild::StepStone, ChenghuaiBuild::Granite, ChenghuaiBuild::BankStone, ChenghuaiBuild::StoneKerb, ChenghuaiBuild::BlueStone, ChenghuaiBuild::FloorLarge, ChenghuaiBuild::FloorSmall, ChenghuaiBuild::RedPost, ChenghuaiBuild::NanmuPost, ChenghuaiBuild::Huali})
+	for (const int32 Id : {ChenghuaiBuild::StepStone, ChenghuaiBuild::Granite, ChenghuaiBuild::BankStone, ChenghuaiBuild::StoneKerb, ChenghuaiBuild::BlueStone, ChenghuaiBuild::FloorLarge, ChenghuaiBuild::FloorSmall, ChenghuaiBuild::GardenTile, ChenghuaiBuild::RedPost, ChenghuaiBuild::NanmuPost, ChenghuaiBuild::Huali})
 	{
 		if (Needed(PartComponent(Id)) && !CHA::ApplyCuts(Meshes, Id))
 		{
