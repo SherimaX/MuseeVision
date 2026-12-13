@@ -123,6 +123,9 @@ namespace Chenghuai
 	constexpr double FlowerHallX0 = 7.0, FlowerHallX1 = 14.3, FlowerHallN = -59.1, FlowerHallS = -55.5;
 	constexpr double FlowerHallCols[2] = {9.0, 12.3};
 	constexpr double TerraceX0 = 8.1, TerraceX1 = 13.2, TerraceY0 = -55.2, TerraceY1 = -53.7;
+	/** The centre of the water stair lies on the hall axis. Share the clear opening with the bank and guard. */
+	constexpr double WaterStairX = 0.5 * (TerraceX0 + TerraceX1), WaterStairHalf = 0.75;
+	constexpr double WaterTread = 0.30, WaterStairY = TerraceY1 + 2 * WaterTread;
 	/** The water pavilion 水榭 · 知魚 on the pond's east edge; the hexagonal pavilion 亭 · 見山 on the rockery. */
 	constexpr double WaterPavX0 = 13.0, WaterPavX1 = 16.4, WaterPavY0 = -50.6, WaterPavY1 = -46.1;
 	constexpr double HexCX = 10.6, HexCY = -28.3, HexR = 1.7, HexColR = 1.45;

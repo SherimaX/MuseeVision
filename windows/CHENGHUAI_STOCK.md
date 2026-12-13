@@ -281,3 +281,16 @@ Of [nine trials](https://github.com/SherimaX/Aevum/blob/969857d/UnrealTest/resul
 | Final export, cold 4K | 2.00 | 12.17 | 41.4 | 86.09 | 24 | 26.39 |
 
 Seven fixed cameras each, hardware RT, DLSS Quality, 30 FPS at 1080p and 24 at 4K for diagnosis. The last total includes 0.66 s of staging. A fresh growth plan added 3.40 s and the first kernel compile added 14.67 s separately. The final colour map is byte identical to trial I. The adjacent stone, timber cores and other wings received no colour correction.
+
+## T20a · Clear the water stair
+
+Use [the garden bureau's discussion of banks and platforms](https://ylj.suzhou.gov.cn/szsylj/ylwh/201903/e4c58ee8bdc846df95bb493cf544727c.shtml) to read the contrast between naturally stacked banks and the dressed stone beneath a waterside building. The [three-step bridge at the Master of the Nets Garden](https://www.yzwb.net/news/yysp/202508/t20250809_247897.html) is a local example of cut Jinshan stone and steps meeting a small pond. The museum landing has a different plan and purpose.
+
+Seven fixed views revealed the piled bank rising through the axial stair. Two stones in its opening came out. Flanking stones moved as whole objects, using their actual extrema with 12 mm left at the masonry. The cut lists for the building and the joinery are byte identical to the previous ones. The new [survey check](Manual/Chenghuai/water_stair.py) rejected the former arrangement and confirmed the clear width of 1,500 mm. At x = 10,650 mm the visitor stop moved off the stone. Its pond-side face is at y = −52,800 mm.
+
+| Bank | Grade / 10 | Edit and compile s | Survey s | Mesh bake s | Capture s | Cold game s | FPS | GPU ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Previous | 2.5 | cached | cached | cached | 37.7 | 67.32 | 29.8 | 10.02 |
+| Open stair | 4.0 | 15.41 | 13.42 | 64.68 | 37.2 | 65.95 | 29.7 | 10.46 |
+
+The 159.46 s active round used 1080p, DLSS Quality and hardware ray tracing, limited to 30 FPS. The cold game time includes capture. The mesh-only bake left the original procedural stop in the saved map. The subsequent refresh of the Chenghuai actor and save took another 166.62 s and a separate reload took 17.40 s. The loaded guard coordinates match. The paths, labels, classes, transforms and static mesh bindings of 1,739 other actors agreed across the level save. The opening exposes an unsupported lower stone, an exaggerated sharp edge and a patch of earth that need further work.

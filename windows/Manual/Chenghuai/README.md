@@ -38,7 +38,8 @@ The optional development hook records the active wing after the last view. Wait 
 ```powershell
 python -B Manual/Chenghuai/timber.py
 python -B Manual/Chenghuai/paving.py
-python -B Manual/Chenghuai/test_register.py
+python -B Manual/Chenghuai/water_stair.py
+python -B -m unittest discover -s Manual/Chenghuai -p "test*.py"
 python -B Manual/Chenghuai/register.py --bindings Saved/Live/shots/register-example/bindings.json --index
 ```
 
@@ -57,3 +58,9 @@ The post identifier includes the atlas family and group number. Match between re
 The `#sill-wall` entry links the front and back of the window plinth to its measured brick seat. In the windows directory, run `python -B Manual/Chenghuai/sills.py` after a fresh survey. The program checks the three solids for every bay against their fitted dimensions.
 
 Use the five camera poses in `sills.py` at the specified hour and lens. Request `MI_Ch_BrickFine` with `wait_material` in the live shots JSON. Pass the capture folder to `sills.py --shots` to check for bright slits in the backlit corners. The image test uses Pillow. For visual review, also check from the outside in daylight. A change in exposure or pose invalidates the brightness comparison.
+
+### Pond landing · 花厅月台
+
+The two 300 mm goings at the south front of the flower hall lead down towards the pond. Check the stair from the hall, the two sides and just above the water. Run [the clearance check](water_stair.py) on a fresh survey. It compares the measured extents of every bank stone with the landing and the two steps. It also checks the position and the continuous span in plan of the concealed visitor stop.
+
+The barrier is procedural and stays on the actor. After changing the barrier, run a Chenghuai structure bake with a level save and reload the map. A selective mesh bake leaves the previous barrier on disk. In local millimetres its landward face should now be at y = −52,850 on the stair axis. The 300 mm visitor radius then puts the centre 50 mm behind the last stone edge.

@@ -209,6 +209,10 @@ namespace ChenghuaiRockery
 		const double Axis = CH::Bridge[End][1], Side = FMath::Sign(C.Y - Axis);
 		const bool bAtBridge = FMath::Abs(C.X - CH::Bridge[End][0]) < 1.7;
 		if (bAtBridge && FMath::Abs(C.Y - Axis) < CH::BridgeHalfWidth - 0.12) { return; }
+		// The formal landing replaces the natural bank on the hall axis.
+		// Keep the same stations and seeds around the rest of the pond.
+		const bool bAtStair = C.Y < CH::WaterStairY + 1.0 && C.X > CH::TerraceX0 - 1.0 && C.X < CH::TerraceX1 + 1.0;
+		if (bAtStair && FMath::Abs(C.X - CH::WaterStairX) < 0.55) { return; }
 		Part.Begin(TEXT("Edge rock"));
 		auto Sp = [](double X, double E) { return FMath::Sign(X) * FMath::Pow(FMath::Abs(X), E); };
 		auto At = [&](double U, double V) -> FVector
@@ -261,8 +265,23 @@ namespace ChenghuaiRockery
 		// Each stone its own tone, and wet-dark from a hand above the water down (M_Ch_StoneRelief's VertexTone).
 		const double Tone = 0.72 + 0.28 * Kit::Hash01(Seed, 57);
 		FMeshData& M = Part.M;
+		const int32 First = M.Positions.Num() - (NU + 1) * (NV + 1);
+		if (bAtStair)
+		{
+			// Set whole rocks to either side of the stair, with space for
+			// bedding against the masonry. Measure the actual broken outline.
+			FBox Bounds(ForceInit);
+			for (int32 i = First; i < M.Positions.Num(); ++i) { Bounds += M.Positions[i] / SalonKit::MetresToCm; }
+			constexpr double Joint = 0.012;
+			const double DX = C.X < CH::WaterStairX
+				? FMath::Min(0.0, CH::WaterStairX - CH::WaterStairHalf - Joint - Bounds.Max.X)
+				: FMath::Max(0.0, CH::WaterStairX + CH::WaterStairHalf + Joint - Bounds.Min.X);
+			const double DY = FMath::Max(0.0, CH::TerraceY1 + Joint - Bounds.Min.Y);
+			const FVector Shift = FVector(DX, DY, 0.0) * SalonKit::MetresToCm;
+			for (int32 i = First; i < M.Positions.Num(); ++i) { M.Positions[i] += Shift; }
+		}
 		while (M.Colors.Num() < M.Positions.Num()) { M.Colors.Add(FColor::White); }
-		for (int32 i = M.Positions.Num() - (NU + 1) * (NV + 1); i < M.Positions.Num(); ++i)
+		for (int32 i = First; i < M.Positions.Num(); ++i)
 		{
 			// The generated mesh stores centimetres. Site geometry and water level are in metres.
 			const FVector P = M.Positions[i] / SalonKit::MetresToCm;

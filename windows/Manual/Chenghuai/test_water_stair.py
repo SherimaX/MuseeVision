@@ -1,0 +1,47 @@
+"""Regression examples for the flower hall stair and pond edge."""
+import unittest
+from water_stair import check_bank
+
+
+def row(item, x0, y0, x1, y1, z1):
+    return dict(item=item, group=0, closed=1, x0=x0, y0=y0, x1=x1, y1=y1, z1=z1)
+
+
+class WaterStair(unittest.TestCase):
+    def setUp(self):
+        self.rows = [
+            row("Terrace step", 9900, -53697, 11400, -53400, 200),
+            row("Terrace step", 9900, -53397, 11400, -53100, 100),
+            row("Edge rock", 8619, -53688, 9888, -52801, 261),
+            row("Edge rock", 11412, -53688, 12998, -52581, 193),
+            row("Pond guard", 9710, -52850, 10263, -52800, 1100),
+            row("Pond guard", 10263, -52850, 10819, -52800, 1100),
+            row("Pond guard", 10819, -52850, 11370, -52800, 1100),
+        ]
+
+    def test_laid_bank(self):
+        self.assertEqual(check_bank(self.rows)["rock_clearance_mm"], 12.)
+
+    def test_rock_through_lower_step_only(self):
+        self.rows.append(row("Edge rock", 10100, -53250, 11000, -52900, 280))
+        with self.assertRaisesRegex(ValueError, "bedding"):
+            check_bank(self.rows)
+
+    def test_rock_through_landing(self):
+        self.rows[2]["y0"] = -53812
+        with self.assertRaisesRegex(ValueError, "enters the terrace"):
+            check_bank(self.rows)
+
+    def test_buried_or_missing_guard(self):
+        for change in [dict(y0=-53139), dict(x0=10320), dict(y1=-52600)]:
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "stop"):
+                check_bank([dict(p, **change) if i == 5 else p for i, p in enumerate(self.rows)])
+
+    def test_rise_and_go(self):
+        for change in [dict(x1=11350), dict(y1=-53000), dict(z1=105), dict(closed=0)]:
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "setting out"):
+                check_bank([dict(p, **change) if i == 1 else p for i, p in enumerate(self.rows)])
+
+
+if __name__ == "__main__":
+    unittest.main()

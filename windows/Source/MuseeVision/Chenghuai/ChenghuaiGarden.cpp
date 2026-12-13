@@ -126,7 +126,7 @@ namespace ChenghuaiGardenBuild
 		}
 		// Rocks along the edge (湖石驳岸): irregular blocks sitting on the bank, reaching a little over the water.
 		ChenghuaiRockery::EdgeRocks(Out[CB::Rockery], Edge, Ground, CH::WaterLevel);
-		// The visitor's guard: a low fence 0.4 m in over the water all round (not drawn), open where the zigzag bridge
+		// The visitor's guard: a low fence 0.25 m in over the water all round (not drawn), open where the zigzag bridge
 		// leaves the bank (a guard across its ends kept the visitor off it).
 		auto NearBridge = [](const FVector2D& P)
 		{
@@ -140,9 +140,20 @@ namespace ChenghuaiGardenBuild
 			}
 			return false;
 		};
+		auto GuardPoint = [&](int32 I)
+		{
+			FVector2D P = Edge[I] + Inward(I) * 0.25;
+			// Let the visitor stand on the last tread. A 300 mm capsule stops
+			// 50 mm before the nose against the inside face of the 50 mm rail.
+			if (P.Y < CH::WaterStairY + 0.275 && FMath::Abs(P.X - CH::WaterStairX) < CH::WaterStairHalf + 0.25)
+			{
+				P.Y = CH::WaterStairY + 0.275;
+			}
+			return P;
+		};
 		for (int32 i = 0; i < N; ++i)
 		{
-			const FVector2D A = Edge[i] + Inward(i) * 0.25, B = Edge[(i + 1) % N] + Inward((i + 1) % N) * 0.25;
+			const FVector2D A = GuardPoint(i), B = GuardPoint((i + 1) % N);
 			if (NearBridge(A) || NearBridge(B) || NearBridge(0.5 * (A + B))) { continue; }
 			Kit::Member(Out[CB::Guard], TEXT("Pond guard"), FVector(A.X, A.Y, 0.5), FVector(B.X, B.Y, 0.5), FVector(0, 0, 1), 1.2, 0.05);
 		}
@@ -389,7 +400,8 @@ namespace ChenghuaiGardenBuild
 		Kit::Box(Out[CB::BlueStone], TEXT("Terrace"), FVector(CH::TerraceX0, CH::TerraceY1 - 1.5, -0.1), FVector(CH::TerraceX1, CH::TerraceY1, 0.3));
 		for (int32 k = 1; k < 3; ++k)
 		{
-			Kit::Box(Out[CB::BlueStone], TEXT("Terrace step"), FVector(9.9, CH::TerraceY1 - 0.02 + 0.3 * (k - 1), -0.08), FVector(11.4, CH::TerraceY1 + 0.3 * k, 0.3 - 0.1 * k));
+			Kit::Box(Out[CB::BlueStone], TEXT("Terrace step"), FVector(CH::WaterStairX - CH::WaterStairHalf, CH::TerraceY1 - 0.02 + CH::WaterTread * (k - 1), -0.08),
+				FVector(CH::WaterStairX + CH::WaterStairHalf, CH::TerraceY1 + CH::WaterTread * k, 0.3 - 0.1 * k));
 		}
 	}
 
