@@ -340,7 +340,6 @@ namespace ChenghuaiActor
 }
 
 namespace CHA = ChenghuaiActor;
-namespace CB = ChenghuaiBuild;
 
 AChenghuaiStructure::AChenghuaiStructure()
 {
@@ -444,7 +443,7 @@ AChenghuaiStructure::AChenghuaiStructure()
 		PP->Settings.ColorGammaShadows = FVector4(1.14, 1.14, 1.14, 1.0);
 	}
 
-	const TArray<CB::FChLight> L = CB::Lights();
+	const TArray<ChenghuaiBuild::FChLight> L = ChenghuaiBuild::Lights();
 	for (int32 i = 0; i < L.Num(); ++i)
 	{
 		URectLightComponent* Light = CreateDefaultSubobject<URectLightComponent>(*FString::Printf(TEXT("Lamp%03d"), i));
@@ -456,7 +455,7 @@ AChenghuaiStructure::AChenghuaiStructure()
 	const TCHAR* Folder = TEXT("/Game/Museum/Materials/Chenghuai");
 	const TCHAR* Materials = TEXT("/Game/Museum/Materials");
 	const TCHAR* Usd = TEXT("/Game/Museum/Materials/USD");
-	for (int32 p = 0; p < CB::PartCount; ++p)
+	for (int32 p = 0; p < ChenghuaiBuild::PartCount; ++p)
 	{
 		PartMaterials.Add(CHA::Soft(CHA::MaterialPath(Folder, *FString::Printf(TEXT("MI_Ch_%s"), CHA::PartNames[p]))));
 	}
@@ -464,14 +463,14 @@ AChenghuaiStructure::AChenghuaiStructure()
 	const FString Stone = CHA::MaterialPath(Usd, TEXT("MI_stone_grey")), Plaster = CHA::MaterialPath(Materials, TEXT("M_Plaster"));
 	const FString Timber = CHA::MaterialPath(Usd, TEXT("MI_timber_dark_r70")), Tile = CHA::MaterialPath(Usd, TEXT("MI_roof_tiles"));
 	const FString Coping = CHA::MaterialPath(Usd, TEXT("MI_roof_coping")), Glass0 = CHA::MaterialPath(Materials, TEXT("M_Glass"));
-	for (int32 p = 0; p < CB::PartCount; ++p)
+	for (int32 p = 0; p < ChenghuaiBuild::PartCount; ++p)
 	{
 		FString F = Stone;
-		if (p == CB::PlasterWhite || p == CB::PlasterRoom || p == CB::Paper) { F = Plaster; }
+		if (p == ChenghuaiBuild::PlasterWhite || p == ChenghuaiBuild::PlasterRoom || p == ChenghuaiBuild::Paper) { F = Plaster; }
 		else if (CHA::ComponentOf(p) == CHA::EGroup::Frame) { F = Timber; }
-		else if (p == CB::Tiles) { F = Tile; }
-		else if (p == CB::RoofMortar || p == CB::Ridges) { F = Coping; }
-		else if (p == CB::Glass) { F = Glass0; }
+		else if (p == ChenghuaiBuild::Tiles) { F = Tile; }
+		else if (p == ChenghuaiBuild::RoofMortar || p == ChenghuaiBuild::Ridges) { F = Coping; }
+		else if (p == ChenghuaiBuild::Glass) { F = Glass0; }
 		Fallbacks.Add(CHA::Soft(F));
 	}
 	WaterMaterial = CHA::Soft(CHA::MaterialPath(Folder, TEXT("MI_Ch_Pond")));   // (Scripts/chenghuai.py: a still, green-brown Suzhou pond)
@@ -490,7 +489,7 @@ TArray<FString> AChenghuaiStructure::GetReplacedImportPrims()
 TArray<FString> AChenghuaiStructure::GetPartNames()
 {
 	TArray<FString> Out;
-	for (int32 p = 0; p < CB::PartCount; ++p) { Out.Add(CHA::PartNames[p]); }
+	for (int32 p = 0; p < ChenghuaiBuild::PartCount; ++p) { Out.Add(CHA::PartNames[p]); }
 	return Out;
 }
 
@@ -508,7 +507,7 @@ TArray<FVector2D> AChenghuaiStructure::GetPondOutline()
 bool AChenghuaiStructure::WriteCutSurvey()
 {
 #if WITH_EDITOR
-	return CHA::RecordStock(CB::BuildMeshes());
+	return CHA::RecordStock(ChenghuaiBuild::BuildMeshes());
 #else
 	return false;
 #endif
@@ -516,7 +515,7 @@ bool AChenghuaiStructure::WriteCutSurvey()
 
 bool AChenghuaiStructure::WriteGeometryObj(const FString& Path)
 {
-	const CB::FChMeshes Meshes = CB::BuildMeshes();
+	const ChenghuaiBuild::FChMeshes Meshes = ChenghuaiBuild::BuildMeshes();
 	FString Text;
 	CHA::WriteObj(Meshes, Text);
 	return FFileHelper::SaveStringToFile(Text, *Path);
@@ -625,9 +624,9 @@ void AChenghuaiStructure::UpdateCourtExposure(float DeltaSeconds)
 		// Leave PIE, network play and shared viewports alone.
 		bInRange = bNearHall && World->WorldType == EWorldType::Game
 			&& World->GetNetMode() == NM_Standalone && World->GetNumPlayerControllers() == 1;
-		if (bNearHall && !bFloorRequested && PartMaterials.IsValidIndex(CB::FloorLarge))
+		if (bNearHall && !bFloorRequested && PartMaterials.IsValidIndex(ChenghuaiBuild::FloorLarge))
 		{
-			if (UMaterialInterface* Floor = PartMaterials[CB::FloorLarge].Get())
+			if (UMaterialInterface* Floor = PartMaterials[ChenghuaiBuild::FloorLarge].Get())
 			{
 				Floor->SetForceMipLevelsToBeResident(false, false, 10.f);
 				bFloorRequested = true;
@@ -648,7 +647,7 @@ void AChenghuaiStructure::UpdateCourtExposure(float DeltaSeconds)
 		const bool bSide = bOnSite && Plan.Z > -1.5 && !bNearHall && bRoom;
 		if (bSide && !bSideRequested)
 		{
-			for (int32 Id : {CB::BrickFine, CB::FloorSmall, CB::RedPost})
+			for (int32 Id : {ChenghuaiBuild::BrickFine, ChenghuaiBuild::FloorSmall, ChenghuaiBuild::RedPost})
 			{
 				if (UMaterialInterface* Facing = PartMaterials.IsValidIndex(Id) ? PartMaterials[Id].Get() : nullptr)
 				{
@@ -749,7 +748,7 @@ UProceduralMeshComponent* AChenghuaiStructure::PartComponent(int32 Part) const
 
 void AChenghuaiStructure::BuildProcedural()
 {
-	CB::FChMeshes Meshes = CB::BuildMeshes();
+	ChenghuaiBuild::FChMeshes Meshes = ChenghuaiBuild::BuildMeshes();
 	// A selective mesh round tags the other render groups just for
 	// the commandlet. Keep the shared layout, but avoid creating those
 	// sections and cooking their collision. Water and guards normally
@@ -764,7 +763,7 @@ void AChenghuaiStructure::BuildProcedural()
 		return true;
 	};
 #if WITH_EDITOR
-	for (const int32 Id : {CB::StepStone, CB::Granite, CB::StoneKerb, CB::BlueStone, CB::FloorLarge, CB::FloorSmall, CB::RedPost, CB::NanmuPost})
+	for (const int32 Id : {ChenghuaiBuild::StepStone, ChenghuaiBuild::Granite, ChenghuaiBuild::StoneKerb, ChenghuaiBuild::BlueStone, ChenghuaiBuild::FloorLarge, ChenghuaiBuild::FloorSmall, ChenghuaiBuild::RedPost, ChenghuaiBuild::NanmuPost})
 	{
 		if (Needed(PartComponent(Id)) && !CHA::ApplyCuts(Meshes, Id))
 		{
@@ -787,7 +786,7 @@ void AChenghuaiStructure::BuildProcedural()
 	TMap<UProceduralMeshComponent*, int32> LastSolid;
 	if (IsRunningCommandlet())
 	{
-		for (int32 p = 0; p < CB::PartCount; ++p)
+		for (int32 p = 0; p < ChenghuaiBuild::PartCount; ++p)
 		{
 			UProceduralMeshComponent* C = PartComponent(p);
 			if (Needed(C) && IsSolid(C) && !Meshes[p].M.Indices.IsEmpty())
@@ -796,13 +795,13 @@ void AChenghuaiStructure::BuildProcedural()
 			}
 		}
 	}
-	for (int32 p = 0; p < CB::PartCount; ++p)
+	for (int32 p = 0; p < ChenghuaiBuild::PartCount; ++p)
 	{
 		UProceduralMeshComponent* Component = PartComponent(p);
 		if (Needed(Component))
 		{
 			const bool bCollision = IsSolid(Component) || Component == Guard;
-			if (p == CB::BrickFine) { CHA::BrickArrises(Meshes[p].M, CHA::PartNames[p]); }
+			if (p == ChenghuaiBuild::BrickFine) { CHA::BrickArrises(Meshes[p].M, CHA::PartNames[p]); }
 			const int32* Last = LastSolid.Find(Component);
 			if (Last && p == *Last)
 			{
@@ -821,7 +820,7 @@ void AChenghuaiStructure::BuildProcedural()
 void AChenghuaiStructure::ApplyMaterials()
 {
 	UMaterialInterface* Last = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Museum/Materials/M_Plaster.M_Plaster"))).LoadSynchronous();
-	for (int32 p = 0; p < CB::PartCount; ++p)
+	for (int32 p = 0; p < ChenghuaiBuild::PartCount; ++p)
 	{
 		UMaterialInterface* M = PartMaterials.IsValidIndex(p) ? PartMaterials[p].LoadSynchronous() : nullptr;
 		if (!M && Fallbacks.IsValidIndex(p)) { M = Fallbacks[p].LoadSynchronous(); }
@@ -839,7 +838,7 @@ void AChenghuaiStructure::ApplyMaterials()
 
 void AChenghuaiStructure::PlaceLights()
 {
-	const TArray<CB::FChLight> L = CB::Lights();
+	const TArray<ChenghuaiBuild::FChLight> L = ChenghuaiBuild::Lights();
 	// A saved level may restore a shorter component array over the constructor's list. Resolve
 	// appended default subobjects by their stable names before setting transforms and intensity.
 	for (int32 i = Lamps.Num(); i < L.Num(); ++i)
@@ -853,7 +852,7 @@ void AChenghuaiStructure::PlaceLights()
 	{
 		URectLightComponent* Light = Lamps[i];
 		if (!Light) { continue; }
-		const CB::FChLight& S = L[i];
+		const ChenghuaiBuild::FChLight& S = L[i];
 		Light->SetRelativeLocationAndRotation(S.Centre * MuseePlan::Cm, FRotationMatrix::MakeFromXY(S.Facing, S.Along).Rotator());
 		Light->SetSourceWidth(S.Width * MuseePlan::Cm);
 		Light->SetSourceHeight(S.Height * MuseePlan::Cm);
@@ -875,7 +874,7 @@ void AChenghuaiStructure::PlaceLights()
 void AChenghuaiStructure::UpdateLights(float Daylight)
 {
 	LastDaylight = Daylight;
-	const TArray<CB::FChLight> L = CB::Lights();
+	const TArray<ChenghuaiBuild::FChLight> L = ChenghuaiBuild::Lights();
 	for (int32 i = 0; i < Lamps.Num() && i < L.Num(); ++i)
 	{
 		URectLightComponent* Light = Lamps[i];
