@@ -81,6 +81,21 @@ void AMuseeSky::OnConstruction(const FTransform& Transform)
 	Refresh();
 }
 
+void AMuseeSky::PreRegisterAllComponents()
+{
+	Super::PreRegisterAllComponents();
+	// The single-layer water volume reads the first registered directional
+	// light from the view, separately from the forward shading priority.
+	// A level saved while the moon is up may otherwise register it first.
+	// BeginPlay calls Refresh, which restores the current lunar visibility
+	// after the daylight source is registered. Editor lighting is untouched.
+	const UWorld* World = GetWorld();
+	if (World && World->IsGameWorld() && !HasActorBegunPlay() && MoonLight && !MoonLight->IsRegistered())
+	{
+		MoonLight->SetVisibility(false);
+	}
+}
+
 void AMuseeSky::BeginPlay()
 {
 	Super::BeginPlay();

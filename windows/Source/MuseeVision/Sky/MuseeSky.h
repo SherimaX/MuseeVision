@@ -49,6 +49,7 @@ class MUSEEVISION_API AMuseeSky : public AActor
 public:
 	AMuseeSky();
 
+	virtual void PreRegisterAllComponents() override;
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void OnConstruction(const FTransform& Transform) override;
